@@ -1,0 +1,38 @@
+[pack]
+id = "academic"
+name = "Academic Writing"
+domain = "academic"
+version = "0.1.0"
+description = "Hedging balance, formal register, and concise scholarly prose"
+always_on = false
+
+[[rules]]
+id = "AC001"
+name = "excessive-hedging-stack"
+category = "clarity"
+severity = "warning"
+pattern = '\bit could perhaps be argued that\b|\bseemingly somewhat\b'
+case_insensitive = true
+message = "Stacked hedging ('{match}') weakens your thesis."
+suggestions = ["Use a single precise qualifier"]
+slm_prompt = "Rewrite this academic claim with measured, concise scholarly hedging."
+
+[[rules]]
+id = "AC002"
+name = "informal-a-lot-of"
+category = "style"
+severity = "info"
+pattern = '\ba lot of\b'
+case_insensitive = true
+message = "'{match}' is informal for academic prose; use 'many', 'numerous', or 'considerable'."
+suggestions = ["Replace with 'many'", "Replace with 'considerable'"]
+
+[[rules]]
+id = "AC003"
+name = "unsupported-superlative"
+category = "clarity"
+severity = "warning"
+pattern = '\b(?:proves beyond doubt|undeniably proves|always true)\b'
+case_insensitive = true
+message = "Absolute claim '{match}' may overstate empirical evidence."
+suggestions = ["Qualify the claim with scope or supporting citations"]

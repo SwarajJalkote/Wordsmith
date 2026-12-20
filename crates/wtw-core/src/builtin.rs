@@ -1,0 +1,214 @@
+use crate::mask::ExclusionMask;
+use crate::pack::preserve_leading_case;
+use crate::types::{Category, Diagnostic, Severity, TextIndex};
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+
+const BUILTIN_PACK_ID: &str = "general";
+
+fn common_typos() -> &'static HashMap<&'static str, &'static str> {
+    static TYPOS: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    TYPOS.get_or_init(|| {
+        HashMap::from([
+            ("accomodate", "accommodate"),
+            ("acheive", "achieve"),
+            ("adress", "address"),
+            ("alot", "a lot"),
+            ("arguement", "argument"),
+            ("becuase", "because"),
+            ("begining", "beginning"),
+            ("beleive", "believe"),
+            ("calender", "calendar"),
+            ("commited", "committed"),
+            ("concious", "conscious"),
+            ("definately", "definitely"),
+            ("embarass", "embarrass"),
+            ("enviroment", "environment"),
+            ("existance", "existence"),
+            ("explaination", "explanation"),
+            ("foriegn", "foreign"),
+            ("goverment", "government"),
+            ("happend", "happened"),
+            ("immediatly", "immediately"),
+            ("independant", "independent"),
+            ("langauge", "language"),
+            ("maintainance", "maintenance"),
+            ("neccessary", "necessary"),
+            ("occured", "occurred"),
+            ("occurence", "occurrence"),
+            ("persistant", "persistent"),
+            ("priviledge", "privilege"),
+            ("publically", "publicly"),
+            ("realy", "really"),
+            ("recieve", "receive"),
+            ("refered", "referred"),
+            ("relevent", "relevant"),
+            ("seperate", "separate"),
+            ("successfull", "successful"),
+            ("teh", "the"),
+            ("tommorow", "tomorrow"),
+            ("truely", "truly"),
+            ("untill", "until"),
+            ("wierd", "weird"),
+            ("writting", "writing"),
+        ])
+    })
+}
+
+/// Runs fast deterministic Rust-native checks (repeated consecutive words and common typos)
+/// when the `general` pack is active.
+pub fn run_builtin_checks(
+    text: &str,
+    index: &TextIndex<'_>,
+    mask: &ExclusionMask,
+    disabled_rules: &HashSet<String>,
+) -> Vec<Diagnostic> {
+    let mut diags = Vec::new();
+    let check_repeated = !disabled_rules.contains("CLR-0310");
+    let check_typos = !disabled_rules.contains("GRM-0101");
+
+    if !check_repeated && !check_typos {
+        return diags;
+    }
+
+    let typos = common_typos();
+    let mut prev_word: Option<(usize, usize, &str)> = None;
+    let mut word_start: Option<usize> = None;
+
+    for (idx, ch) in text.char_indices() {
+        let is_word_char = ch.is_alphabetic() || ch == '\'';
+        if is_word_char {
+            if word_start.is_none() {
+                word_start = Some(idx);
+            }
+        } else if let Some(start) = word_start.take() {
+            let word = &text[start..idx];
+            if !mask.overlaps(start, idx) {
+                inspect_word(
+                    text,
+                    start,
+                    idx,
+                    word,
+                    &mut prev_word,
+                    check_repeated,
+                    check_typos,
+                    typos,
+                    index,
+                    &mut diags,
+                );
+            } else {
+                prev_word = None;
+            }
+            if !ch.is_whitespace() {
+                prev_word = None;
+            }
+        } else if !ch.is_whitespace() {
+            prev_word = None;
+        }
+    }
+
+    if let Some(start) = word_start {
+        let end = text.len();
+        let word = &text[start..end];
+        if !mask.overlaps(start, end) {
+            inspect_word(
+                text,
+                start,
+                end,
+                word,
+                &mut prev_word,
+                check_repeated,
+                check_typos,
+                typos,
+                index,
+                &mut diags,
+            );
+        }
+    }
+
+    diags
+}
+
+#[allow(clippy::too_many_arguments)]
+fn inspect_word<'a>(
+    text: &'a str,
+    start: usize,
+    end: usize,
+    word: &'a str,
+    prev_word: &mut Option<(usize, usize, &'a str)>,
+    check_repeated: bool,
+    check_typos: bool,
+    typos: &HashMap<&'static str, &'static str>,
+    index: &TextIndex<'_>,
+    diags: &mut Vec<Diagnostic>,
+) {
+    let lower = word.to_ascii_lowercase();
+
+    if check_typos {
+        if let Some(&correction) = typos.get(lower.as_str()) {
+            let fixed = preserve_leading_case(word, correction);
+            diags.push(Diagnostic {
+                rule_id: "GRM-0101".to_string(),
+                rule_name: "common-typo".to_string(),
+                pack_id: BUILTIN_PACK_ID.to_string(),
+                category: Category::Grammar,
+                severity: Severity::Error,
+                span: index.span(start, end),
+                matched_text: word.to_string(),
+                message: format!("Possible typo: '{word}' → '{fixed}'."),
+                replacement: Some(fixed.clone()),
+                suggestions: vec![format!("Replace with '{fixed}'")],
+                slm_prompt: None,
+            });
+        }
+    }
+
+    if check_repeated {
+        if let Some((prev_start, prev_end, prev_str)) = *prev_word {
+            // Only flag when separated strictly by horizontal spaces (not newlines/punctuation).
+            let between = &text[prev_end..start];
+            if !between.is_empty()
+                && !between.contains('\n')
+                && word.len() >= 2
+                && prev_str.eq_ignore_ascii_case(word)
+            {
+                let full_match = &text[prev_start..end];
+                if lower == "very" {
+                    diags.push(Diagnostic {
+                        rule_id: "CLR-0310".to_string(),
+                        rule_name: "repeated-intensifier".to_string(),
+                        pack_id: BUILTIN_PACK_ID.to_string(),
+                        category: Category::Clarity,
+                        severity: Severity::Warning,
+                        span: index.span(prev_start, end),
+                        matched_text: full_match.to_string(),
+                        message: "Intensifier repeated. One stronger word reads cleaner."
+                            .to_string(),
+                        replacement: Some(preserve_leading_case(prev_str, "extremely")),
+                        suggestions: vec![
+                            "Replace with 'extremely'".to_string(),
+                            format!("Remove repeated '{word}'"),
+                        ],
+                        slm_prompt: None,
+                    });
+                } else {
+                    diags.push(Diagnostic {
+                        rule_id: "CLR-0310".to_string(),
+                        rule_name: "repeated-word".to_string(),
+                        pack_id: BUILTIN_PACK_ID.to_string(),
+                        category: Category::Clarity,
+                        severity: Severity::Warning,
+                        span: index.span(prev_start, end),
+                        matched_text: full_match.to_string(),
+                        message: format!("Repeated word '{word}'."),
+                        replacement: Some(prev_str.to_string()),
+                        suggestions: vec![format!("Keep a single '{prev_str}'")],
+                        slm_prompt: None,
+                    });
+                }
+            }
+        }
+    }
+
+    *prev_word = Some((start, end, word));
+}

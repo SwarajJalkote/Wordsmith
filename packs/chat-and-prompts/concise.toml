@@ -1,0 +1,61 @@
+[pack]
+id = "chat-and-prompts"
+name = "Casual & Concise"
+domain = "messaging"
+version = "0.1.0"
+description = "Direct, friendly, low-filler phrasing for Slack, iMessage, and chat"
+always_on = false
+
+[[rules]]
+id = "CH001"
+name = "drop-just-checking-in"
+category = "clarity"
+severity = "warning"
+pattern = '\bjust wanted to (?:check in|follow up|ping you)\b'
+case_insensitive = true
+message = "Lead with your specific question or ask instead of '{match}'."
+suggestions = ["State the specific update or question directly"]
+slm_prompt = "Rewrite this message opener to be direct, warm, and concise."
+
+[[rules]]
+id = "CH002"
+name = "trim-hedge-fillers"
+category = "style"
+severity = "info"
+pattern = '\b(?:kind of|sort of|to be completely honest)\b'
+case_insensitive = true
+message = "Hedge phrase '{match}' softens your point unnecessarily."
+suggestions = ["Remove '{match}' for clearer chat messages"]
+
+[[rules]]
+id = "CH003"
+name = "wordy-in-the-event-that"
+category = "clarity"
+severity = "warning"
+pattern = '\bin the event that\b'
+case_insensitive = true
+message = "Use 'if' in casual chat."
+replacement = "if"
+suggestions = ["Replace with 'if'"]
+
+[[rules]]
+id = "CH004"
+name = "wordy-please-dont-hesitate"
+category = "style"
+severity = "info"
+pattern = '''\b(?:please do not hesitate to|please don't hesitate to)\b'''
+case_insensitive = true
+message = "'{match}' sounds overly stiff for chat."
+replacement = "feel free to"
+suggestions = ["Replace with 'feel free to'"]
+
+[[rules]]
+id = "CH005"
+name = "wordy-as-soon-as-possible"
+category = "clarity"
+severity = "info"
+pattern = '\bat your earliest convenience\b'
+case_insensitive = true
+message = "Be specific about timing or use 'when you can'."
+replacement = "when you can"
+suggestions = ["Replace with 'when you can'", "Give a concrete timeframe"]

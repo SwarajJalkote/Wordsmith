@@ -1,0 +1,6 @@
+target/
+.build/
+.swiftpm/
+*.xcframework/
+*.DS_Store
+*.gguf

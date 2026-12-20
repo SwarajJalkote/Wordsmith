@@ -1,0 +1,72 @@
+[pack]
+id = "tech-docs"
+name = "Technical Docs"
+domain = "technical-documentation"
+version = "0.1.0"
+description = "Active voice, API naming, concise steps"
+always_on = false
+
+[[rules]]
+id = "TD001"
+name = "avoid-weasel-words"
+category = "clarity"
+severity = "warning"
+pattern = '\b(?:simply|just|obviously|easily|trivial|basically)\b'
+case_insensitive = true
+message = "Avoid minimizing language like '{match}'. It can frustrate readers if a step fails."
+suggestions = ["Remove the word", "Explain the exact prerequisite instead"]
+slm_prompt = "Rewrite this technical sentence without minimizing words while preserving exact details."
+
+[[rules]]
+id = "TD002"
+name = "prefer-active-voice"
+category = "style"
+severity = "info"
+pattern = '\b(?:is|are|was|were|been|being)\s+[a-z]+ed\s+by\b'
+case_insensitive = true
+message = "Prefer active voice in technical documentation for clearer subject-action mapping."
+suggestions = ["Make the actor the grammatical subject"]
+slm_prompt = "Rewrite this technical sentence in active voice while preserving exact API terminology."
+
+[[rules]]
+id = "TD003"
+name = "wordy-facilitate-utilization"
+category = "clarity"
+severity = "warning"
+pattern = '\bin order to facilitate the utilization of\b'
+case_insensitive = true
+message = "Replace bureaucratic phrasing with direct active language."
+replacement = "to use"
+suggestions = ["Replace with 'to use'"]
+
+[[rules]]
+id = "TD004"
+name = "prefer-use-over-utilize"
+category = "clarity"
+severity = "warning"
+pattern = '\butili[sz]e\b'
+case_insensitive = true
+message = "Prefer 'use' over '{match}'."
+replacement = "use"
+suggestions = ["Replace with 'use'"]
+
+[[rules]]
+id = "TD005"
+name = "api-name-camel-case"
+category = "grammar"
+severity = "error"
+pattern = '\b[a-z]+(?:_[a-z0-9]+)+\b'
+case_insensitive = false
+message = "Prose identifier '{match}' uses snake_case; wrap code in backticks or use camelCase."
+suggestions = ["Wrap `{match}` in backticks or convert to camelCase"]
+
+[[rules]]
+id = "TD006"
+name = "avoid-future-tense-will"
+category = "style"
+severity = "info"
+pattern = '\bwill\s+(return|throw|emit|send|create|delete)\b'
+case_insensitive = true
+message = "Use present tense ('{1}s') when describing deterministic API behavior."
+replacement = "$1s"
+suggestions = ["Use present tense instead of 'will {1}'"]

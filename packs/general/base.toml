@@ -1,0 +1,128 @@
+[pack]
+id = "general"
+name = "General Prose"
+domain = "general"
+version = "0.1.0"
+description = "Core grammar, spelling, clarity, and punctuation rules"
+always_on = true
+
+[[rules]]
+id = "GRM-0142"
+name = "subject-verb-we-has"
+category = "grammar"
+severity = "error"
+pattern = '\b(we|they|you)\s+has\b'
+case_insensitive = true
+message = "Subject-verb agreement: '{1}' takes 'have'."
+replacement = "$1 have"
+suggestions = ["Replace with '$1 have'"]
+
+[[rules]]
+id = "GRM-0508"
+name = "confusable-youre-possessive"
+category = "grammar"
+severity = "error"
+pattern = '''\b(you're)\s+(calendar|schedule|team|plan|email|message|account|code|repo|file|work|time|opinion|feedback|turn)\b'''
+case_insensitive = true
+message = "Possessive needed: use 'your', not 'you're'."
+replacement = "your $2"
+suggestions = ["Replace with 'your $2'"]
+
+[[rules]]
+id = "GRM-0103"
+name = "confusable-their-there"
+category = "grammar"
+severity = "error"
+pattern = '\btheir\s+(is|are|was|were|seems|appears)\b'
+case_insensitive = true
+message = "Use 'there {1}' instead of 'their {1}'."
+replacement = "there $1"
+suggestions = ["Replace with 'there $1'"]
+
+[[rules]]
+id = "GRM-0104"
+name = "confusable-your-welcome"
+category = "grammar"
+severity = "error"
+pattern = '\byour\s+welcome\b'
+case_insensitive = true
+message = "Use the contraction \"you're welcome\"."
+replacement = "you're welcome"
+suggestions = ["Replace with \"you're welcome\""]
+
+[[rules]]
+id = "GRM-0105"
+name = "no-double-negatives"
+category = "grammar"
+severity = "error"
+pattern = '\b(?:not\s+uncommon|cannot\s+fail\s+to)\b'
+case_insensitive = true
+message = "Double negatives like '{match}' can confuse readers."
+suggestions = ["State the point positively"]
+slm_prompt = "Rewrite this sentence to eliminate the double negative clearly."
+
+[[rules]]
+id = "CLR-0219"
+name = "redundant-discuss-about"
+category = "clarity"
+severity = "warning"
+pattern = '\b(discuss(?:es|ed|ing)?)\s+about\b'
+case_insensitive = true
+message = "'Discuss' is transitive; drop 'about'."
+replacement = "$1"
+suggestions = ["Replace with '$1'"]
+
+[[rules]]
+id = "CLR-0087"
+name = "wordy-make-a-decision"
+category = "clarity"
+severity = "warning"
+pattern = '\bmake a decision on whether or not to\b'
+case_insensitive = true
+message = "Wordy phrase. A single verb says it faster."
+replacement = "decide whether to"
+suggestions = ["Replace with 'decide whether to'"]
+
+[[rules]]
+id = "CLR-0088"
+name = "wordy-in-order-to"
+category = "clarity"
+severity = "warning"
+pattern = '\bin order to\b'
+case_insensitive = true
+message = "Shorten 'in order to' to 'to' for tighter phrasing."
+replacement = "to"
+suggestions = ["Replace with 'to'"]
+
+[[rules]]
+id = "CLR-0089"
+name = "wordy-whether-or-not"
+category = "clarity"
+severity = "warning"
+pattern = '\bwhether or not\b'
+case_insensitive = true
+message = "Usually 'whether' alone carries the same meaning."
+replacement = "whether"
+suggestions = ["Replace with 'whether'"]
+
+[[rules]]
+id = "CLR-0090"
+name = "wordy-at-this-point-in-time"
+category = "clarity"
+severity = "warning"
+pattern = '\bat this point in time\b'
+case_insensitive = true
+message = "Wordy time phrase. Use 'now' or 'currently'."
+replacement = "now"
+suggestions = ["Replace with 'now'", "Replace with 'currently'"]
+
+[[rules]]
+id = "CLR-0091"
+name = "wordy-due-to-the-fact-that"
+category = "clarity"
+severity = "warning"
+pattern = '\bdue to the fact that\b'
+case_insensitive = true
+message = "Replace wordy '{match}' with 'because'."
+replacement = "because"
+suggestions = ["Replace with 'because'"]

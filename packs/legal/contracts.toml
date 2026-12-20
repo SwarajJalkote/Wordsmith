@@ -1,0 +1,60 @@
+[pack]
+id = "legal"
+name = "Legal & Contracts"
+domain = "legal"
+version = "0.1.0"
+description = "Ambiguous obligations, archaic phrasing, and defined-term checks"
+always_on = false
+
+[[rules]]
+id = "LG001"
+name = "avoid-ambiguous-shall"
+category = "clarity"
+severity = "warning"
+pattern = '\bshall\b'
+case_insensitive = true
+message = "'shall' is ambiguous in modern drafting (obligation vs. future intent). Prefer 'must' or 'will'."
+suggestions = ["Replace with 'must' for an obligation", "Replace with 'may' for discretion"]
+
+[[rules]]
+id = "LG002"
+name = "avoid-and-or"
+category = "clarity"
+severity = "warning"
+pattern = '\band/or\b'
+case_insensitive = true
+message = "'and/or' introduces interpretive ambiguity in contracts."
+suggestions = ["Use 'A, B, or both' for precision"]
+
+[[rules]]
+id = "LG003"
+name = "modernize-archaic-legalese"
+category = "style"
+severity = "info"
+pattern = '\b(?:heretofore|hereinafter|aforesaid|wherein|witnesseth)\b'
+case_insensitive = true
+message = "Archaic term '{match}' reduces readability without adding legal force."
+suggestions = ["Replace with plain English"]
+slm_prompt = "Modernize this legal sentence into plain, enforceable English without altering obligations."
+
+[[rules]]
+id = "LG004"
+name = "plain-prior-to"
+category = "clarity"
+severity = "warning"
+pattern = '\bprior to\b'
+case_insensitive = true
+message = "Prefer 'before' over '{match}'."
+replacement = "before"
+suggestions = ["Replace with 'before'"]
+
+[[rules]]
+id = "LG005"
+name = "plain-subsequent-to"
+category = "clarity"
+severity = "warning"
+pattern = '\bsubsequent to\b'
+case_insensitive = true
+message = "Prefer 'after' over '{match}'."
+replacement = "after"
+suggestions = ["Replace with 'after'"]

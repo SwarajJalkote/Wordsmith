@@ -1,0 +1,48 @@
+[pack]
+id = "prompt-optimizer"
+name = "AI Prompt Optimizer"
+domain = "ai-prompts"
+version = "0.1.0"
+description = "Removes filler and sharpens constraints for LLM prompts"
+always_on = false
+
+[[rules]]
+id = "PR001"
+name = "remove-politeness-preamble"
+category = "style"
+severity = "info"
+pattern = '\b(?:hello,?\s+)?could you please\b'
+case_insensitive = true
+message = "Direct imperatives produce cleaner, shorter AI prompts than '{match}'."
+suggestions = ["Start directly with the action verb"]
+
+[[rules]]
+id = "PR002"
+name = "avoid-vague-effort-words"
+category = "clarity"
+severity = "warning"
+pattern = '\b(?:please try to|if possible|as best as you can)\b'
+case_insensitive = true
+message = "'{match}' weakens prompt constraints; state a clear requirement or fallback."
+suggestions = ["State the exact constraint or fallback condition"]
+slm_prompt = "Tighten this prompt instruction into an explicit, unambiguous constraint."
+
+[[rules]]
+id = "PR003"
+name = "trim-make-sure-that"
+category = "clarity"
+severity = "warning"
+pattern = '\bmake sure (?:that )?you\b'
+case_insensitive = true
+message = "Drop '{match}' and state the requirement directly."
+suggestions = ["Start with the imperative verb"]
+
+[[rules]]
+id = "PR004"
+name = "avoid-vague-etc"
+category = "clarity"
+severity = "warning"
+pattern = '\band so on\b|\betc\b\.?'
+case_insensitive = true
+message = "Open-ended '{match}' leaves output boundaries ambiguous for the model."
+suggestions = ["Enumerate the exact categories or items needed"]

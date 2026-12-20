@@ -1,0 +1,39 @@
+[pack]
+id = "professional-email"
+name = "Executive / Formal"
+domain = "business-email"
+version = "0.1.0"
+description = "Confident, concise, and clear business communication"
+always_on = false
+
+[[rules]]
+id = "EM001"
+name = "avoid-weak-apology"
+category = "style"
+severity = "info"
+pattern = '\b(?:sorry to bother you|just checking in)\b'
+case_insensitive = true
+message = "Avoid unnecessary self-deprecation ('{match}'); state your purpose confidently."
+suggestions = ["Replace with a direct, courteous opening"]
+
+[[rules]]
+id = "EM002"
+name = "avoid-per-my-last-email"
+category = "style"
+severity = "warning"
+pattern = '\bper my last email\b'
+case_insensitive = true
+message = "'{match}' often reads as passive-aggressive."
+suggestions = ["Restate the key point neutrally"]
+slm_prompt = "Rewrite this email follow-up to sound polite, constructive, and direct."
+
+[[rules]]
+id = "EM003"
+name = "wordy-reach-out"
+category = "clarity"
+severity = "info"
+pattern = '\breach out to\b'
+case_insensitive = true
+message = "Consider 'contact', 'message', or 'email' for crisper business writing."
+replacement = "contact"
+suggestions = ["Replace with 'contact'"]
