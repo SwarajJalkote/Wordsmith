@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What'sTheWord – Overlay Popover</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','-apple-system','SF Pro Text','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}
+</script>
+<style>
+.err{text-decoration:underline wavy #DC2626;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.clr{text-decoration:underline dotted #D97706;text-underline-offset:4px;text-decoration-thickness:2px;background:rgba(217,119,6,.12);border-radius:3px;box-shadow:0 0 0 2px rgba(217,119,6,.12)}
+</style>
+</head>
+<body class="font-sans text-[#111827] bg-gradient-to-br from-[#E9EBF5] via-[#F3F4F8] to-[#F7EFE4] min-h-screen overflow-x-hidden">
+
+<header id="header" class="h-8 flex items-center justify-between px-4 text-[13px] bg-white/55 backdrop-blur-xl border-b border-[#E5E7EB]/70">
+  <div class="flex items-center gap-5">
+    <i class="fa-brands fa-apple"></i>
+    <span class="font-semibold">Mail</span>
+    <span class="hidden md:inline">File</span><span class="hidden md:inline">Edit</span><span class="hidden md:inline">View</span><span class="hidden md:inline">Message</span><span class="hidden md:inline">Window</span>
+  </div>
+  <div class="flex items-center gap-4">
+    <span class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/70 border border-[#E5E7EB]">
+      <span class="w-4 h-4 rounded bg-[#4F46E5] text-white text-[10px] font-semibold flex items-center justify-center">W</span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+    </span>
+    <span class="hidden sm:inline">Tue 9:41 AM</span>
+  </div>
+</header>
+
+<main id="stage" class="px-4 py-8 md:py-12 flex justify-center">
+
+  <!-- Mail compose window (muted, inactive-looking content) -->
+  <section id="mail-window" class="w-full max-w-[880px] bg-white/90 rounded-xl border border-[#E5E7EB] shadow-[0_24px_60px_-16px_rgba(17,24,39,0.18)]">
+    <div id="mail-toolbar" class="h-12 flex items-center px-4 gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] rounded-t-xl">
+      <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+      <span class="mx-auto text-[13px] text-gray-500 font-medium">New Message</span>
+      <i class="fa-regular fa-paper-plane text-gray-400"></i>
+    </div>
+    <div id="mail-meta" class="px-6 md:px-10 text-[13px] text-gray-400">
+      <div class="flex gap-3 py-2.5 border-b border-[#F0F1F3]"><span class="w-14">To:</span><span class="text-gray-600">Marcus Hale &lt;marcus@northbeam.co&gt;</span></div>
+      <div class="flex gap-3 py-2.5 border-b border-[#F0F1F3]"><span class="w-14">Cc:</span><span></span></div>
+      <div class="flex gap-3 py-2.5 border-b border-[#F0F1F3]"><span class="w-14">Subject:</span><span class="text-gray-600">Migration timeline and reporting API</span></div>
+    </div>
+
+    <div id="text-box" class="relative px-6 md:px-10 pt-6 pb-24 min-h-[460px]">
+      <div id="body-text" class="relative text-[16px] leading-8 text-gray-700">
+        <p class="mb-4">Hi Marcus,</p>
+        <p class="mb-4">Thanks for your patience while we finalized the plan. To be candid, <span class="err">their is no guarantee</span> that the full migration lands by Friday, so we suggest a staged rollout <span id="target" class="clr">in order to facilitate the utilization of</span> the new reporting API across your regional teams.</p>
+        <p class="mb-4">I'm happy to walk through the details on a quick call whenever suits you.</p>
+        <p>Kind regards,<br>Sam Rivera</p>
+
+        <!-- Popover (anchored below amber phrase) -->
+        <div id="popover" role="dialog" aria-label="Writing suggestion" class="absolute left-0 top-[130px] w-[420px] max-w-full z-20 bg-white/80 backdrop-blur-2xl backdrop-saturate-150 rounded-2xl border border-white/70 ring-1 ring-[#E5E7EB] shadow-[0_24px_48px_-12px_rgba(17,24,39,0.28),0_4px_12px_rgba(17,24,39,0.06)]">
+          <span id="pop-caret" class="absolute -top-1.5 left-10 w-3 h-3 rotate-45 bg-white/90 border-l border-t border-[#E5E7EB]"></span>
+          <div id="pop-header" class="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5">
+            <span class="flex items-center gap-1.5 text-[12px] font-medium text-[#B45309] bg-[#D97706]/10 rounded-full pl-2 pr-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity • Tech Docs Pack</span>
+            <span class="flex items-center gap-2">
+              <span class="font-mono text-[11px] text-gray-500 bg-gray-100 rounded px-1.5 py-0.5">wordy-phrase</span>
+              <span class="flex items-center gap-1 text-[11px] font-medium text-[#059669] bg-[#10B981]/10 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Local • <span class="font-mono">3ms</span></span>
+            </span>
+          </div>
+
+          <div id="pop-diff" class="mx-4 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] px-3.5 py-3">
+            <span class="text-[14px] text-gray-400 line-through decoration-gray-300">in order to facilitate the utilization of</span>
+            <i class="fa-solid fa-arrow-right text-[11px] text-gray-400"></i>
+            <span class="text-[14px] font-semibold text-[#4F46E5] bg-[#4F46E5]/10 rounded-md px-2 py-0.5">to use</span>
+          </div>
+
+          <p id="pop-explain" class="px-4 mt-3 text-[13px] text-gray-500 leading-5">Replace bureaucratic phrasing with direct active language.</p>
+
+          <div id="pop-actions" class="flex items-center gap-2 px-4 py-3.5 mt-1">
+            <button class="flex items-center gap-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[13px] font-medium rounded-full pl-4 pr-3 py-1.5 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.5)]">Apply <kbd class="font-mono text-[11px] bg-white/20 rounded px-1.5 py-0.5">⌘↩</kbd></button>
+            <button class="flex items-center gap-2 text-gray-600 hover:bg-black/5 text-[13px] font-medium rounded-full pl-3.5 pr-3 py-1.5">Ignore <kbd class="font-mono text-[11px] text-gray-500 bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">Esc</kbd></button>
+            <button title="Add to Dictionary" aria-label="Add to Dictionary" class="ml-auto w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:bg-black/5 border border-transparent hover:border-[#E5E7EB]"><i class="fa-solid fa-book-medical text-[13px]"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status pill -->
+      <div id="status-pill" class="absolute bottom-4 right-4 md:right-6 flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/80 ring-1 ring-[#E5E7EB] shadow-[0_8px_20px_-6px_rgba(17,24,39,0.2)]">
+        <span class="w-6 h-6 rounded-lg bg-[#4F46E5] text-white text-[11px] font-semibold flex items-center justify-center">W</span>
+        <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#DC2626] text-white text-[11px] font-mono font-medium flex items-center justify-center">2</span>
+        <span class="text-[12px] font-medium text-gray-600">Tech Docs</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var t=document.getElementById('target'), pop=document.getElementById('popover'), box=document.getElementById('body-text'), caret=document.getElementById('pop-caret');
+  function place(){
+    var b=box.getBoundingClientRect(), r=t.getClientRects(), last=r[r.length-1]||t.getBoundingClientRect(), first=r[0];
+    var top=last.bottom-b.top+12;
+    var left=Math.max(0,Math.min(first.left-b.left-24,b.width-pop.offsetWidth));
+    pop.style.top=top+'px'; pop.style.left=left+'px';
+    var cx=Math.max(16,Math.min(first.left-b.left+24-left,pop.offsetWidth-32));
+    caret.style.left=cx+'px';
+  }
+  place(); window.addEventListener('resize',place);
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(place);}
+})();
+</script>
+</body>
+</html>
