@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+    <script>
+        window.FontAwesomeConfig = {
+          autoReplaceSvg: 'nest'
+        };
+      </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What'sTheWord – App Routing &amp; Privacy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','-apple-system','SF Pro Text','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}
+</script>
+</head>
+<body class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
+
+<div id="app-window" class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[820px]">
+
+  <aside id="sidebar" class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
+    <div class="h-14 flex items-center px-4 gap-2">
+      <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+    </div>
+    <div class="px-4 pb-3 flex items-center gap-2.5">
+      <span class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
+      <span class="text-[14px] font-semibold">What'sTheWord</span>
+    </div>
+    <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
+      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-gauge-high w-4 text-center text-gray-400"></i>Overview</a>
+      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-layer-group w-4 text-center text-gray-400"></i>Rule Packs</a>
+      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i class="fa-solid fa-route w-4 text-center"></i>App Routing</a>
+      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-microchip w-4 text-center text-gray-400"></i>Local AI Engine</a>
+      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-book w-4 text-center text-gray-400"></i>Custom Dictionary</a>
+      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp; Permissions</a>
+    </nav>
+    <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
+      <div class="flex items-center gap-2 text-[12px] font-medium"><i class="fa-brands fa-rust text-gray-700"></i>Rust Engine <span class="font-mono text-[11px] text-gray-500">v0.4</span></div>
+      <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
+    </div>
+  </aside>
+
+  <main id="main" class="flex-1 min-w-0 flex flex-col bg-[#F9FAFB]">
+    <div id="page-header" class="px-5 sm:px-8 pt-6 pb-5 bg-white border-b border-[#E5E7EB]">
+      <h1 class="text-[22px] font-semibold tracking-tight">App Routing &amp; Privacy</h1>
+      <p class="mt-1 text-[14px] text-gray-500 max-w-[640px]">Automatically switch rule packs or pause checking based on the app you're typing in.</p>
+    </div>
+
+    <div class="flex-1 px-5 sm:px-8 py-6 space-y-5">
+
+      <!-- Banner -->
+      <div id="status-banner" class="rounded-xl bg-[#10B981]/[0.08] border border-[#10B981]/25 px-4 py-3.5 grid sm:grid-cols-2 gap-3 sm:gap-6">
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-full bg-[#10B981] text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-check text-sm"></i></span>
+          <div><div class="text-[13px] font-semibold text-[#065F46]">macOS Accessibility Permission Granted</div><div class="text-[12px] text-[#047857]/80 mt-0.5">Reads only the focused text field of the active app.</div></div>
+        </div>
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-full bg-white border border-[#10B981]/30 text-[#10B981] flex items-center justify-center shrink-0"><i class="fa-solid fa-user-shield text-sm"></i></span>
+          <div><div class="text-[13px] font-semibold text-[#065F46]"><span class="font-mono text-[12px]">AXSecureTextField</span> Protection: Always On</div><div class="text-[12px] text-[#047857]/80 mt-0.5">Never reads password fields.</div></div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <section id="routing-table" class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden">
+        <div id="table-head" class="hidden md:grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-4 px-5 py-2.5 bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] uppercase tracking-wide font-medium text-gray-400">
+          <div>Application</div><div>Mode</div><div>Assigned Rule Pack</div><div class="text-right">Action</div>
+        </div>
+
+        <ul class="divide-y divide-[#F0F1F3]">
+          <!-- Obsidian -->
+          <li class="row grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-x-4 gap-y-3 items-center px-5 py-3.5">
+            <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-[10px] bg-gradient-to-br from-[#8B5CF6] to-[#6D28D9] text-white flex items-center justify-center"><i class="fa-regular fa-gem"></i></span><div><div class="text-[14px] font-medium">Obsidian</div><div class="font-mono text-[11px] text-gray-400">md.obsidian</div></div></div>
+            <div><span class="mode inline-flex items-center gap-1.5 text-[12px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Active</span></div>
+            <div class="relative"><select class="appearance-none w-full bg-white border border-[#E5E7EB] hover:border-gray-300 rounded-lg pl-3 pr-8 py-2 text-[13px] focus:outline-none focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5]/50"><option>Technical Docs</option><option>General Prose</option><option>Casual &amp; Concise</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i></div>
+            <div class="md:text-right"><button class="pause-btn text-[12px] font-medium text-gray-600 bg-black/[0.04] hover:bg-black/[0.08] rounded-lg px-3 py-1.5"><i class="fa-solid fa-pause text-[10px] mr-1.5"></i><span>Pause</span></button></div>
+          </li>
+          <!-- Slack -->
+          <li class="row grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-x-4 gap-y-3 items-center px-5 py-3.5">
+            <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-[10px] bg-white border border-[#E5E7EB] flex items-center justify-center"><i class="fa-brands fa-slack text-[20px] text-[#4A154B]"></i></span><div><div class="text-[14px] font-medium">Slack</div><div class="font-mono text-[11px] text-gray-400">com.tinyspeck.slackmacgap</div></div></div>
+            <div><span class="mode inline-flex items-center gap-1.5 text-[12px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Active</span></div>
+            <div class="relative"><select class="appearance-none w-full bg-white border border-[#E5E7EB] hover:border-gray-300 rounded-lg pl-3 pr-8 py-2 text-[13px] focus:outline-none focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5]/50"><option>Casual &amp; Concise</option><option>General Prose</option><option>Technical Docs</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i></div>
+            <div class="md:text-right"><button class="pause-btn text-[12px] font-medium text-gray-600 bg-black/[0.04] hover:bg-black/[0.08] rounded-lg px-3 py-1.5"><i class="fa-solid fa-pause text-[10px] mr-1.5"></i><span>Pause</span></button></div>
+          </li>
+          <!-- Mail -->
+          <li class="row grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-x-4 gap-y-3 items-center px-5 py-3.5">
+            <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-[10px] bg-gradient-to-b from-[#60A5FA] to-[#2563EB] text-white flex items-center justify-center"><i class="fa-solid fa-envelope"></i></span><div><div class="text-[14px] font-medium">Apple Mail</div><div class="font-mono text-[11px] text-gray-400">com.apple.mail</div></div></div>
+            <div><span class="mode inline-flex items-center gap-1.5 text-[12px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Active</span></div>
+            <div class="relative"><select class="appearance-none w-full bg-white border border-[#E5E7EB] hover:border-gray-300 rounded-lg pl-3 pr-8 py-2 text-[13px] focus:outline-none focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5]/50"><option>Executive / Formal</option><option>General Prose</option><option>Legal &amp; Contracts</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i></div>
+            <div class="md:text-right"><button class="pause-btn text-[12px] font-medium text-gray-600 bg-black/[0.04] hover:bg-black/[0.08] rounded-lg px-3 py-1.5"><i class="fa-solid fa-pause text-[10px] mr-1.5"></i><span>Pause</span></button></div>
+          </li>
+          <!-- AI -->
+          <li class="row grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-x-4 gap-y-3 items-center px-5 py-3.5">
+            <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-[10px] bg-[#111827] text-white flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></span><div><div class="text-[14px] font-medium">ChatGPT / Claude</div><div class="font-mono text-[11px] text-gray-400">2 apps</div></div></div>
+            <div><span class="mode inline-flex items-center gap-1.5 text-[12px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Active</span></div>
+            <div class="relative"><select class="appearance-none w-full bg-white border border-[#E5E7EB] hover:border-gray-300 rounded-lg pl-3 pr-8 py-2 text-[13px] focus:outline-none focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5]/50"><option>AI Prompt Optimizer</option><option>General Prose</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i></div>
+            <div class="md:text-right"><button class="pause-btn text-[12px] font-medium text-gray-600 bg-black/[0.04] hover:bg-black/[0.08] rounded-lg px-3 py-1.5"><i class="fa-solid fa-pause text-[10px] mr-1.5"></i><span>Pause</span></button></div>
+          </li>
+          <!-- 1Password -->
+          <li class="grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-x-4 gap-y-3 items-center px-5 py-3.5 bg-[#DC2626]/[0.03]">
+            <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-[10px] bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white flex items-center justify-center"><i class="fa-solid fa-key"></i></span><div><div class="text-[14px] font-medium">1Password</div><div class="font-mono text-[11px] text-gray-400">com.1password.1password</div></div></div>
+            <div class="flex flex-wrap items-center gap-1.5"><span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-gray-600 bg-gray-100 rounded-full px-2.5 py-1">Paused</span><span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#B91C1C] bg-[#DC2626]/10 border border-[#DC2626]/20 rounded-full px-2 py-1"><i class="fa-solid fa-lock text-[9px]"></i>Hard-Blocked</span></div>
+            <div class="flex items-center gap-2 bg-gray-50 border border-[#E5E7EB] rounded-lg px-3 py-2 text-[13px] text-gray-500"><i class="fa-solid fa-ban text-[11px] text-[#DC2626]"></i>Never Inspect</div>
+            <div class="md:text-right"><span class="inline-flex items-center gap-1.5 text-[12px] text-gray-400"><i class="fa-solid fa-lock text-[10px]"></i>Locked</span></div>
+          </li>
+          <!-- Terminal -->
+          <li class="row grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_110px] gap-x-4 gap-y-3 items-center px-5 py-3.5">
+            <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-[10px] bg-[#1F2937] text-[#10B981] flex items-center justify-center"><i class="fa-solid fa-terminal"></i></span><div><div class="text-[14px] font-medium">Terminal / iTerm2</div><div class="font-mono text-[11px] text-gray-400">2 apps</div></div></div>
+            <div class="flex flex-wrap items-center gap-1.5"><span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-gray-600 bg-gray-100 rounded-full px-2.5 py-1">Paused</span><span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-600 bg-gray-100 border border-gray-200 rounded-full px-2 py-1"><i class="fa-solid fa-shield text-[9px]"></i>Shielded</span></div>
+            <div class="relative"><select class="appearance-none w-full bg-white border border-[#E5E7EB] hover:border-gray-300 rounded-lg pl-3 pr-8 py-2 text-[13px] text-gray-500 focus:outline-none focus:ring-4 focus:ring-[#4F46E5]/10 focus:border-[#4F46E5]/50"><option>Disabled</option><option>Technical Docs</option></select><i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i></div>
+            <div class="md:text-right"><button class="text-[12px] font-medium text-[#4F46E5] bg-[#4F46E5]/[0.08] hover:bg-[#4F46E5]/15 rounded-lg px-3 py-1.5">Enable</button></div>
+          </li>
+        </ul>
+      </section>
+
+      <div id="bottom-bar" class="flex flex-wrap items-center justify-between gap-3">
+        <button class="flex items-center gap-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[13px] font-medium rounded-lg px-3.5 py-2 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.45)]"><i class="fa-solid fa-plus text-[11px]"></i>Add Application Override</button>
+        <p class="text-[12px] text-gray-400 flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i>Unlisted apps use your default pack. Overrides are stored on this Mac only.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.pause-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    var row=b.closest('.row'),m=row.querySelector('.mode'),paused=m.dataset.p!=='1';
+    m.dataset.p=paused?'1':'';
+    m.className='mode inline-flex items-center gap-1.5 text-[12px] font-medium rounded-full px-2.5 py-1 '+(paused?'text-gray-600 bg-gray-100':'text-[#047857] bg-[#10B981]/10');
+    m.innerHTML='<span class="w-1.5 h-1.5 rounded-full '+(paused?'bg-gray-400':'bg-[#10B981]')+'"></span>'+(paused?'Paused':'Active');
+    b.innerHTML='<i class="fa-solid '+(paused?'fa-play':'fa-pause')+' text-[10px] mr-1.5"></i><span>'+(paused?'Resume':'Pause')+'</span>';
+  });
+});
+</script>
+</body>
+</html>
