@@ -12,7 +12,7 @@
 No subscriptions. No cloud keystroke logging. No Electron bloat.
 
 
-<img width="1440" height="1024" alt="image" src="https://github.com/user-attachments/assets/a8d2c48c-c2f6-48b0-aae7-893dcf31c7a2" />
+<img width="960" height="540" alt="Wordsmith demo" src="uxpilot/videos/video-from-screens.gif" />
 
 ---
 
