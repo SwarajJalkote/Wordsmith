@@ -1,211 +1,346 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
-    <script>
-        window.FontAwesomeConfig = {
-          autoReplaceSvg: 'nest'
-        };
-      </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wordsmith – Domain Rule Packs</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>
-tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','-apple-system','SF Pro Text','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}
-</script>
-<style>
-.pad-box{font-family:Inter,sans-serif;font-size:15px;line-height:28px;padding:14px 16px;white-space:pre-wrap;word-wrap:break-word;letter-spacing:0}
-.mk{color:transparent;text-decoration-line:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-.mk-err{text-decoration-style:wavy;text-decoration-color:#DC2626;background:rgba(220,38,38,.08)}
-.mk-warn{text-decoration-style:dotted;text-decoration-color:#D97706;background:rgba(217,119,6,.10)}
-.mk-info{text-decoration-style:solid;text-decoration-color:#4F46E5;background:rgba(79,70,229,.08)}
-</style>
+  <meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+  <script>
+    window.FontAwesomeConfig = {
+      autoReplaceSvg: 'nest'
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordsmith – Domain Rule Packs</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'SF Pro Text', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } }
+  </script>
+  <style>
+    .pad-box {
+      font-family: Inter, sans-serif;
+      font-size: 15px;
+      line-height: 28px;
+      padding: 14px 16px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      letter-spacing: 0
+    }
+
+    .mk {
+      color: transparent;
+      text-decoration-line: underline;
+      text-underline-offset: 5px;
+      text-decoration-thickness: 2px
+    }
+
+    .mk-err {
+      text-decoration-style: wavy;
+      text-decoration-color: #DC2626;
+      background: rgba(220, 38, 38, .08)
+    }
+
+    .mk-warn {
+      text-decoration-style: dotted;
+      text-decoration-color: #D97706;
+      background: rgba(217, 119, 6, .10)
+    }
+
+    .mk-info {
+      text-decoration-style: solid;
+      text-decoration-color: #4F46E5;
+      background: rgba(79, 70, 229, .08)
+    }
+  </style>
 </head>
-<body class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
 
-<div id="app-window" class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[820px]">
+<body
+  class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
 
-  <!-- Sidebar -->
-  <aside id="sidebar" class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
-    <div class="h-14 flex items-center px-4 gap-2">
-      <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
-    </div>
-    <div class="px-4 pb-3 flex items-center gap-2.5">
-      <span class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
-      <span class="text-[14px] font-semibold">Wordsmith</span>
-    </div>
-    <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-gauge-high w-4 text-center text-gray-400"></i>Overview</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i class="fa-solid fa-layer-group w-4 text-center"></i>Rule Packs</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-route w-4 text-center text-gray-400"></i>App Routing</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-microchip w-4 text-center text-gray-400"></i>Local AI Engine</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-book w-4 text-center text-gray-400"></i>Custom Dictionary</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp; Permissions</a>
-    </nav>
-    <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
-      <div class="flex items-center gap-2 text-[12px] font-medium"><i class="fa-brands fa-rust text-gray-700"></i>Rust Engine <span class="font-mono text-[11px] text-gray-500">v0.4</span></div>
-      <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
-    </div>
-  </aside>
+  <div id="app-window"
+    class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[820px]">
 
-  <!-- Main -->
-  <main id="main" class="flex-1 min-w-0 flex flex-col">
-    <div id="topbar" class="flex flex-wrap items-center gap-3 px-5 sm:px-7 py-4 border-b border-[#E5E7EB] bg-white">
-      <h1 class="text-[20px] font-semibold tracking-tight mr-auto">Domain Rule Packs</h1>
-      <div class="relative w-full sm:w-[280px] order-3 sm:order-none">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
-        <input type="search" placeholder="Search rules or packs..." class="w-full bg-[#F3F4F6] rounded-lg pl-8 pr-3 py-2 text-[13px] placeholder-gray-400 border border-transparent focus:outline-none focus:bg-white focus:border-[#4F46E5]/50 focus:ring-4 focus:ring-[#4F46E5]/10">
+    <!-- Sidebar -->
+    <aside id="sidebar"
+      class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
+      <div class="h-14 flex items-center px-4 gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span
+          class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
       </div>
-      <button class="flex items-center gap-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[13px] font-medium rounded-lg px-3.5 py-2 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.45)]"><i class="fa-solid fa-plus text-[11px]"></i>Import TOML Pack</button>
-    </div>
+      <div class="px-4 pb-3 flex items-center gap-2.5">
+        <span
+          class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
+        <span class="text-[14px] font-semibold">Wordsmith</span>
+      </div>
+      <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-gauge-high w-4 text-center text-gray-400"></i>Overview</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i
+            class="fa-solid fa-layer-group w-4 text-center"></i>Rule Packs</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-route w-4 text-center text-gray-400"></i>App Routing</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-microchip w-4 text-center text-gray-400"></i>Local AI Engine</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-book w-4 text-center text-gray-400"></i>Custom Dictionary</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp; Permissions</a>
+      </nav>
+      <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
+        <div class="flex items-center gap-2 text-[12px] font-medium"><i class="fa-brands fa-rust text-gray-700"></i>Rust
+          Engine <span class="font-mono text-[11px] text-gray-500">v0.4</span></div>
+        <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span
+            class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
+      </div>
+    </aside>
 
-    <div id="split" class="flex-1 flex flex-col xl:flex-row min-h-0 bg-[#F9FAFB]">
-
-      <!-- Packs list -->
-      <section id="packs-list" class="xl:w-[340px] shrink-0 p-4 sm:p-5 space-y-3 xl:border-r border-[#E5E7EB]">
-        <div class="flex items-center justify-between px-1 text-[11px] uppercase tracking-wide text-gray-400 font-medium"><span>4 packs</span><span class="font-mono normal-case">269 rules</span></div>
-
-        <article id="pack-tech" class="rounded-xl bg-white border border-[#4F46E5]/40 ring-4 ring-[#4F46E5]/[0.08] p-4">
-          <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-lg bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0"><i class="fa-solid fa-code"></i></span>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2"><h3 class="text-[14px] font-semibold">Technical Docs</h3>
-                <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" checked class="peer sr-only" aria-label="Technical Docs"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></div>
-              <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-500">142 rules</span><span class="text-[#4F46E5] font-medium">• Active</span></div>
-              <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Active voice, API naming, concise steps</p>
-            </div>
-          </div>
-        </article>
-
-        <article id="pack-legal" class="rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-4">
-          <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-scale-balanced"></i></span>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2"><h3 class="text-[14px] font-semibold">Legal &amp; Contracts</h3>
-                <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" checked class="peer sr-only" aria-label="Legal and Contracts"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></div>
-              <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-500">88 rules</span><span class="text-gray-500">• Enabled</span></div>
-              <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Ambiguous obligations, defined-term drift</p>
-            </div>
-          </div>
-        </article>
-
-        <article id="pack-academic" class="rounded-xl bg-white/60 border border-[#E5E7EB] hover:border-gray-300 p-4">
-          <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-lg bg-gray-100 text-gray-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-graduation-cap"></i></span>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2"><h3 class="text-[14px] font-semibold text-gray-500">Academic Writing</h3>
-                <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" class="peer sr-only" aria-label="Academic Writing"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></div>
-              <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-400">64 rules</span><span class="text-gray-400">• Disabled</span></div>
-              <p class="mt-1.5 text-[12px] text-gray-400 leading-5">Hedging, citation style, passive balance</p>
-            </div>
-          </div>
-        </article>
-
-        <article id="pack-prompt" class="rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-4">
-          <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2"><h3 class="text-[14px] font-semibold">AI Prompt Optimizer</h3>
-                <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" checked class="peer sr-only" aria-label="AI Prompt Optimizer"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></div>
-              <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-500">35 rules</span><span class="text-gray-500">• Enabled</span></div>
-              <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Removes filler, sharpens constraints</p>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <!-- Detail pane -->
-      <section id="pack-detail" class="flex-1 min-w-0 p-4 sm:p-5 flex flex-col gap-4">
-        <div id="detail-header" class="flex flex-wrap items-center justify-between gap-3 px-1">
-          <div>
-            <h2 class="text-[17px] font-semibold flex items-center gap-2">Technical Docs <span class="font-mono text-[11px] font-normal text-gray-500 bg-gray-100 rounded px-1.5 py-0.5">technical-docs.toml</span></h2>
-            <p class="text-[12px] text-gray-500 mt-0.5">142 rules · showing top 5 by hits this week</p>
-          </div>
-          <div class="flex items-center gap-1 text-[11px] text-gray-500">
-            <span class="flex items-center gap-1 mr-2"><span class="w-2 h-2 rounded-full bg-[#DC2626]"></span>Error</span>
-            <span class="flex items-center gap-1 mr-2"><span class="w-2 h-2 rounded-full bg-[#D97706]"></span>Clarity</span>
-            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#4F46E5]"></span>Style</span>
-          </div>
+    <!-- Main -->
+    <main id="main" class="flex-1 min-w-0 flex flex-col">
+      <div id="topbar" class="flex flex-wrap items-center gap-3 px-5 sm:px-7 py-4 border-b border-[#E5E7EB] bg-white">
+        <h1 class="text-[20px] font-semibold tracking-tight mr-auto">Domain Rule Packs</h1>
+        <div class="relative w-full sm:w-[280px] order-3 sm:order-none">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+          <input type="search" placeholder="Search rules or packs..."
+            class="w-full bg-[#F3F4F6] rounded-lg pl-8 pr-3 py-2 text-[13px] placeholder-gray-400 border border-transparent focus:outline-none focus:bg-white focus:border-[#4F46E5]/50 focus:ring-4 focus:ring-[#4F46E5]/10">
         </div>
+        <button
+          class="flex items-center gap-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[13px] font-medium rounded-lg px-3.5 py-2 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.45)]"><i
+            class="fa-solid fa-plus text-[11px]"></i>Import TOML Pack</button>
+      </div>
 
-        <ul id="rule-list" class="rounded-xl bg-white border border-[#E5E7EB] divide-y divide-[#F0F1F3] overflow-hidden">
-          <li class="flex items-center gap-3 px-4 py-3"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0"></span>
-            <div class="flex-1 min-w-0"><div class="font-mono text-[13px] font-medium">avoid-weasel-words</div><div class="text-[12px] text-gray-500 truncate">Flags “basically”, “simply”, “very”, “quite”.</div></div>
-            <span class="hidden sm:inline font-mono text-[11px] text-gray-400">128 hits</span>
-            <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="weasel" type="checkbox" checked class="rule-toggle peer sr-only" aria-label="avoid-weasel-words"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></li>
-          <li class="flex items-center gap-3 px-4 py-3"><span class="w-2.5 h-2.5 rounded-full bg-[#4F46E5] shrink-0"></span>
-            <div class="flex-1 min-w-0"><div class="font-mono text-[13px] font-medium">prefer-active-voice</div><div class="text-[12px] text-gray-500 truncate">Rewrite “was configured by” as direct subject–verb.</div></div>
-            <span class="hidden sm:inline font-mono text-[11px] text-gray-400">96 hits</span>
-            <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="passive" type="checkbox" checked class="rule-toggle peer sr-only" aria-label="prefer-active-voice"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></li>
-          <li class="flex items-center gap-3 px-4 py-3"><span class="w-2.5 h-2.5 rounded-full bg-[#DC2626] shrink-0"></span>
-            <div class="flex-1 min-w-0"><div class="font-mono text-[13px] font-medium">no-double-negatives</div><div class="text-[12px] text-gray-500 truncate">“not uncommon”, “cannot fail to” confuse readers.</div></div>
-            <span class="hidden sm:inline font-mono text-[11px] text-gray-400">22 hits</span>
-            <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="negneg" type="checkbox" checked class="rule-toggle peer sr-only" aria-label="no-double-negatives"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></li>
-          <li class="flex items-center gap-3 px-4 py-3"><span class="w-2.5 h-2.5 rounded-full bg-[#DC2626] shrink-0"></span>
-            <div class="flex-1 min-w-0"><div class="font-mono text-[13px] font-medium">api-name-camel-case</div><div class="text-[12px] text-gray-500 truncate">Public API identifiers must not use snake_case.</div></div>
-            <span class="hidden sm:inline font-mono text-[11px] text-gray-400">41 hits</span>
-            <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="snake" type="checkbox" checked class="rule-toggle peer sr-only" aria-label="api-name-camel-case"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></li>
-          <li class="flex items-center gap-3 px-4 py-3"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0"></span>
-            <div class="flex-1 min-w-0"><div class="font-mono text-[13px] font-medium">concise-steps</div><div class="text-[12px] text-gray-500 truncate">“in order to” → “to”, “utilize” → “use”.</div></div>
-            <span class="hidden sm:inline font-mono text-[11px] text-gray-400">74 hits</span>
-            <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="wordy" type="checkbox" checked class="rule-toggle peer sr-only" aria-label="concise-steps"><span class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label></li>
-        </ul>
+      <div id="split" class="flex-1 flex flex-col xl:flex-row min-h-0 bg-[#F9FAFB]">
 
-        <!-- Scratchpad -->
-        <div id="scratchpad" class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden">
-          <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#F0F1F3]">
-            <div class="flex items-center gap-2 text-[13px] font-semibold"><i class="fa-solid fa-flask text-[#4F46E5] text-xs"></i>Live Scratchpad</div>
-            <div class="flex items-center gap-2 text-[11px]">
-              <span id="pad-count" class="font-mono text-gray-500">0 matches</span>
-              <span class="flex items-center gap-1 font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Local • <span id="pad-ms" class="font-mono">1ms</span></span>
+        <!-- Packs list -->
+        <section id="packs-list" class="xl:w-[340px] shrink-0 p-4 sm:p-5 space-y-3 xl:border-r border-[#E5E7EB]">
+          <div
+            class="flex items-center justify-between px-1 text-[11px] uppercase tracking-wide text-gray-400 font-medium">
+            <span>4 packs</span><span class="font-mono normal-case">269 rules</span></div>
+
+          <article id="pack-tech"
+            class="rounded-xl bg-white border border-[#4F46E5]/40 ring-4 ring-[#4F46E5]/[0.08] p-4">
+            <div class="flex items-start gap-3">
+              <span
+                class="w-9 h-9 rounded-lg bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-code"></i></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-[14px] font-semibold">Technical Docs</h3>
+                  <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" checked
+                      class="peer sr-only" aria-label="Technical Docs"><span
+                      class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                      class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+                </div>
+                <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-500">142
+                    rules</span><span class="text-[#4F46E5] font-medium">• Active</span></div>
+                <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Active voice, API naming, concise steps</p>
+              </div>
+            </div>
+          </article>
+
+          <article id="pack-legal" class="rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-4">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-scale-balanced"></i></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-[14px] font-semibold">Legal &amp; Contracts</h3>
+                  <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" checked
+                      class="peer sr-only" aria-label="Legal and Contracts"><span
+                      class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                      class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+                </div>
+                <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-500">88
+                    rules</span><span class="text-gray-500">• Enabled</span></div>
+                <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Ambiguous obligations, defined-term drift</p>
+              </div>
+            </div>
+          </article>
+
+          <article id="pack-academic" class="rounded-xl bg-white/60 border border-[#E5E7EB] hover:border-gray-300 p-4">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-lg bg-gray-100 text-gray-400 flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-graduation-cap"></i></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-[14px] font-semibold text-gray-500">Academic Writing</h3>
+                  <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox"
+                      class="peer sr-only" aria-label="Academic Writing"><span
+                      class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                      class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+                </div>
+                <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-400">64
+                    rules</span><span class="text-gray-400">• Disabled</span></div>
+                <p class="mt-1.5 text-[12px] text-gray-400 leading-5">Hedging, citation style, passive balance</p>
+              </div>
+            </div>
+          </article>
+
+          <article id="pack-prompt" class="rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-4">
+            <div class="flex items-start gap-3">
+              <span class="w-9 h-9 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-wand-magic-sparkles"></i></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-[14px] font-semibold">AI Prompt Optimizer</h3>
+                  <label class="relative inline-flex cursor-pointer shrink-0"><input type="checkbox" checked
+                      class="peer sr-only" aria-label="AI Prompt Optimizer"><span
+                      class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                      class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+                </div>
+                <div class="mt-0.5 flex items-center gap-2 text-[12px]"><span class="font-mono text-gray-500">35
+                    rules</span><span class="text-gray-500">• Enabled</span></div>
+                <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Removes filler, sharpens constraints</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Detail pane -->
+        <section id="pack-detail" class="flex-1 min-w-0 p-4 sm:p-5 flex flex-col gap-4">
+          <div id="detail-header" class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div>
+              <h2 class="text-[17px] font-semibold flex items-center gap-2">Technical Docs <span
+                  class="font-mono text-[11px] font-normal text-gray-500 bg-gray-100 rounded px-1.5 py-0.5">technical-docs.toml</span>
+              </h2>
+              <p class="text-[12px] text-gray-500 mt-0.5">142 rules · showing top 5 by hits this week</p>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-gray-500">
+              <span class="flex items-center gap-1 mr-2"><span
+                  class="w-2 h-2 rounded-full bg-[#DC2626]"></span>Error</span>
+              <span class="flex items-center gap-1 mr-2"><span
+                  class="w-2 h-2 rounded-full bg-[#D97706]"></span>Clarity</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#4F46E5]"></span>Style</span>
             </div>
           </div>
-          <div class="relative h-[140px] bg-[#FCFCFD]">
-            <div id="pad-mirror" class="pad-box absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true"></div>
-            <textarea id="pad-input" spellcheck="false" placeholder="Type a sentence to test…" class="pad-box absolute inset-0 w-full h-full bg-transparent resize-none outline-none text-[#111827] caret-[#4F46E5] placeholder-gray-400">The endpoint was configured by the admin, and you should basically utilize get_user_profile in order to fetch data. It is not uncommon to fail.</textarea>
-          </div>
-          <div id="pad-matches" class="px-4 py-3 border-t border-[#F0F1F3] flex flex-wrap gap-2 min-h-[48px]"></div>
-        </div>
-      </section>
-    </div>
-  </main>
-</div>
 
-<script>
-(function(){
-  var RULES={
-    weasel:{id:'avoid-weasel-words',cls:'mk-warn',re:/\b(basically|simply|just|very|quite|somewhat|actually)\b/gi,fix:'remove'},
-    passive:{id:'prefer-active-voice',cls:'mk-info',re:/\b(?:was|were|is|are|been|being)\s+\w+ed\s+by\b/gi,fix:'use active voice'},
-    negneg:{id:'no-double-negatives',cls:'mk-err',re:/\bnot\s+un\w+|\bcannot\s+fail\s+to\b|\bno\s+\w+\s+without\b/gi,fix:'state positively'},
-    snake:{id:'api-name-camel-case',cls:'mk-err',re:/\b[a-z]+(?:_[a-z0-9]+)+\b/g,fix:'use camelCase'},
-    wordy:{id:'concise-steps',cls:'mk-warn',re:/\bin order to\b|\butili[sz]e\b/gi,fix:'shorten'}
-  };
-  var dot={'mk-err':'#DC2626','mk-warn':'#D97706','mk-info':'#4F46E5'};
-  var inp=document.getElementById('pad-input'),mir=document.getElementById('pad-mirror'),list=document.getElementById('pad-matches');
-  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  function run(){
-    var t0=performance.now(),text=inp.value,hits=[];
-    document.querySelectorAll('.rule-toggle').forEach(function(c){
-      if(!c.checked)return;var r=RULES[c.dataset.rule],m;r.re.lastIndex=0;
-      while((m=r.re.exec(text))){hits.push({s:m.index,e:m.index+m[0].length,r:r,t:m[0]});if(m[0].length===0)r.re.lastIndex++;}
-    });
-    hits.sort(function(a,b){return a.s-b.s;});
-    var out='',pos=0,used=[];
-    hits.forEach(function(h){if(h.s<pos)return;out+=esc(text.slice(pos,h.s))+'<span class="mk '+h.r.cls+'">'+esc(text.slice(h.s,h.e))+'</span>';pos=h.e;used.push(h);});
-    out+=esc(text.slice(pos))+'\n';
-    mir.innerHTML=out;
-    list.innerHTML=used.length?used.map(function(h){return '<span class="inline-flex items-center gap-2 text-[12px] bg-[#F3F4F6] rounded-full pl-2 pr-3 py-1"><span class="w-1.5 h-1.5 rounded-full" style="background:'+dot[h.r.cls]+'"></span><span class="font-mono text-gray-700">'+h.r.id+'</span><span class="text-gray-400">“'+esc(h.t)+'”</span></span>';}).join(''):'<span class="text-[12px] text-gray-400">No matches — text looks clean.</span>';
-    document.getElementById('pad-count').textContent=used.length+(used.length===1?' match':' matches');
-    document.getElementById('pad-ms').textContent=Math.max(1,Math.round(performance.now()-t0))+'ms';
-  }
-  inp.addEventListener('input',run);
-  document.querySelectorAll('.rule-toggle').forEach(function(c){c.addEventListener('change',run);});
-  run();
-})();
-</script>
+          <ul id="rule-list"
+            class="rounded-xl bg-white border border-[#E5E7EB] divide-y divide-[#F0F1F3] overflow-hidden">
+            <li class="flex items-center gap-3 px-4 py-3"><span
+                class="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="font-mono text-[13px] font-medium">avoid-weasel-words</div>
+                <div class="text-[12px] text-gray-500 truncate">Flags “basically”, “simply”, “very”, “quite”.</div>
+              </div>
+              <span class="hidden sm:inline font-mono text-[11px] text-gray-400">128 hits</span>
+              <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="weasel" type="checkbox"
+                  checked class="rule-toggle peer sr-only" aria-label="avoid-weasel-words"><span
+                  class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                  class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+            </li>
+            <li class="flex items-center gap-3 px-4 py-3"><span
+                class="w-2.5 h-2.5 rounded-full bg-[#4F46E5] shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="font-mono text-[13px] font-medium">prefer-active-voice</div>
+                <div class="text-[12px] text-gray-500 truncate">Rewrite “was configured by” as direct subject–verb.
+                </div>
+              </div>
+              <span class="hidden sm:inline font-mono text-[11px] text-gray-400">96 hits</span>
+              <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="passive" type="checkbox"
+                  checked class="rule-toggle peer sr-only" aria-label="prefer-active-voice"><span
+                  class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                  class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+            </li>
+            <li class="flex items-center gap-3 px-4 py-3"><span
+                class="w-2.5 h-2.5 rounded-full bg-[#DC2626] shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="font-mono text-[13px] font-medium">no-double-negatives</div>
+                <div class="text-[12px] text-gray-500 truncate">“not uncommon”, “cannot fail to” confuse readers.</div>
+              </div>
+              <span class="hidden sm:inline font-mono text-[11px] text-gray-400">22 hits</span>
+              <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="negneg" type="checkbox"
+                  checked class="rule-toggle peer sr-only" aria-label="no-double-negatives"><span
+                  class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                  class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+            </li>
+            <li class="flex items-center gap-3 px-4 py-3"><span
+                class="w-2.5 h-2.5 rounded-full bg-[#DC2626] shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="font-mono text-[13px] font-medium">api-name-camel-case</div>
+                <div class="text-[12px] text-gray-500 truncate">Public API identifiers must not use snake_case.</div>
+              </div>
+              <span class="hidden sm:inline font-mono text-[11px] text-gray-400">41 hits</span>
+              <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="snake" type="checkbox"
+                  checked class="rule-toggle peer sr-only" aria-label="api-name-camel-case"><span
+                  class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                  class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+            </li>
+            <li class="flex items-center gap-3 px-4 py-3"><span
+                class="w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0"></span>
+              <div class="flex-1 min-w-0">
+                <div class="font-mono text-[13px] font-medium">concise-steps</div>
+                <div class="text-[12px] text-gray-500 truncate">“in order to” → “to”, “utilize” → “use”.</div>
+              </div>
+              <span class="hidden sm:inline font-mono text-[11px] text-gray-400">74 hits</span>
+              <label class="relative inline-flex cursor-pointer shrink-0"><input data-rule="wordy" type="checkbox"
+                  checked class="rule-toggle peer sr-only" aria-label="concise-steps"><span
+                  class="w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                  class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span></label>
+            </li>
+          </ul>
+
+          <!-- Scratchpad -->
+          <div id="scratchpad" class="rounded-xl bg-white border border-[#E5E7EB] overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#F0F1F3]">
+              <div class="flex items-center gap-2 text-[13px] font-semibold"><i
+                  class="fa-solid fa-flask text-[#4F46E5] text-xs"></i>Live Scratchpad</div>
+              <div class="flex items-center gap-2 text-[11px]">
+                <span id="pad-count" class="font-mono text-gray-500">0 matches</span>
+                <span
+                  class="flex items-center gap-1 font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2 py-0.5"><span
+                    class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Local • <span id="pad-ms"
+                    class="font-mono">1ms</span></span>
+              </div>
+            </div>
+            <div class="relative h-[140px] bg-[#FCFCFD]">
+              <div id="pad-mirror" class="pad-box absolute inset-0 overflow-hidden pointer-events-none"
+                aria-hidden="true"></div>
+              <textarea id="pad-input" spellcheck="false" placeholder="Type a sentence to test…"
+                class="pad-box absolute inset-0 w-full h-full bg-transparent resize-none outline-none text-[#111827] caret-[#4F46E5] placeholder-gray-400">The endpoint was configured by the admin, and you should basically utilize get_user_profile in order to fetch data. It is not uncommon to fail.</textarea>
+            </div>
+            <div id="pad-matches" class="px-4 py-3 border-t border-[#F0F1F3] flex flex-wrap gap-2 min-h-[48px]"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+      (function () {
+        var RULES = {
+          weasel: { id: 'avoid-weasel-words', cls: 'mk-warn', re: /\b(basically|simply|just|very|quite|somewhat|actually)\b/gi, fix: 'remove' },
+          passive: { id: 'prefer-active-voice', cls: 'mk-info', re: /\b(?:was|were|is|are|been|being)\s+\w+ed\s+by\b/gi, fix: 'use active voice' },
+          negneg: { id: 'no-double-negatives', cls: 'mk-err', re: /\bnot\s+un\w+|\bcannot\s+fail\s+to\b|\bno\s+\w+\s+without\b/gi, fix: 'state positively' },
+          snake: { id: 'api-name-camel-case', cls: 'mk-err', re: /\b[a-z]+(?:_[a-z0-9]+)+\b/g, fix: 'use camelCase' },
+          wordy: { id: 'concise-steps', cls: 'mk-warn', re: /\bin order to\b|\butili[sz]e\b/gi, fix: 'shorten' }
+        };
+        var dot = { 'mk-err': '#DC2626', 'mk-warn': '#D97706', 'mk-info': '#4F46E5' };
+        var inp = document.getElementById('pad-input'), mir = document.getElementById('pad-mirror'), list = document.getElementById('pad-matches');
+        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function run() {
+          var t0 = performance.now(), text = inp.value, hits = [];
+          document.querySelectorAll('.rule-toggle').forEach(function (c) {
+            if (!c.checked) return; var r = RULES[c.dataset.rule], m; r.re.lastIndex = 0;
+            while ((m = r.re.exec(text))) { hits.push({ s: m.index, e: m.index + m[0].length, r: r, t: m[0] }); if (m[0].length === 0) r.re.lastIndex++; }
+          });
+          hits.sort(function (a, b) { return a.s - b.s; });
+          var out = '', pos = 0, used = [];
+          hits.forEach(function (h) { if (h.s < pos) return; out += esc(text.slice(pos, h.s)) + '<span class="mk ' + h.r.cls + '">' + esc(text.slice(h.s, h.e)) + '</span>'; pos = h.e; used.push(h); });
+          out += esc(text.slice(pos)) + '\n';
+          mir.innerHTML = out;
+          list.innerHTML = used.length ? used.map(function (h) { return '<span class="inline-flex items-center gap-2 text-[12px] bg-[#F3F4F6] rounded-full pl-2 pr-3 py-1"><span class="w-1.5 h-1.5 rounded-full" style="background:' + dot[h.r.cls] + '"></span><span class="font-mono text-gray-700">' + h.r.id + '</span><span class="text-gray-400">“' + esc(h.t) + '”</span></span>'; }).join('') : '<span class="text-[12px] text-gray-400">No matches — text looks clean.</span>';
+          document.getElementById('pad-count').textContent = used.length + (used.length === 1 ? ' match' : ' matches');
+          document.getElementById('pad-ms').textContent = Math.max(1, Math.round(performance.now() - t0)) + 'ms';
+        }
+        inp.addEventListener('input', run);
+        document.querySelectorAll('.rule-toggle').forEach(function (c) { c.addEventListener('change', run); });
+        run();
+      })();
+  </script>
 </body>
+
 </html>

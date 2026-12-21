@@ -1,165 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
-    <script>
-        window.FontAwesomeConfig = {
-          autoReplaceSvg: 'nest'
-        };
-      </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wordsmith – Local AI Engine</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>
-tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','-apple-system','SF Pro Text','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}
-</script>
+  <meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+  <script>
+    window.FontAwesomeConfig = {
+      autoReplaceSvg: 'nest'
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordsmith – Local AI Engine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'SF Pro Text', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } }
+  </script>
 </head>
-<body class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
 
-<div id="app-window" class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[860px]">
+<body
+  class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
 
-  <aside id="sidebar" class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
-    <div class="h-14 flex items-center px-4 gap-2">
-      <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
-    </div>
-    <div class="px-4 pb-3 flex items-center gap-2.5">
-      <span class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
-      <span class="text-[14px] font-semibold">Wordsmith</span>
-    </div>
-    <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-gauge-high w-4 text-center text-gray-400"></i>Overview</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-layer-group w-4 text-center text-gray-400"></i>Rule Packs</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-route w-4 text-center text-gray-400"></i>App Routing</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i class="fa-solid fa-microchip w-4 text-center"></i>Local AI Engine</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-book w-4 text-center text-gray-400"></i>Custom Dictionary</a>
-      <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp; Permissions</a>
-    </nav>
-    <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
-      <div class="flex items-center gap-2 text-[12px] font-medium"><i class="fa-brands fa-rust text-gray-700"></i>Rust Engine <span class="font-mono text-[11px] text-gray-500">v0.4</span></div>
-      <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
-    </div>
-  </aside>
+  <div id="app-window"
+    class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[860px]">
 
-  <main id="main" class="flex-1 min-w-0 flex flex-col bg-[#F9FAFB]">
-    <div id="page-header" class="px-5 sm:px-8 pt-6 pb-5 bg-white border-b border-[#E5E7EB]">
-      <h1 class="text-[22px] font-semibold tracking-tight">Local AI Engine</h1>
-      <p class="mt-1 text-[14px] text-gray-500 max-w-[720px]">Fast deterministic Rust linting runs always. Optionally enable a quantized local model for tone and phrasing rewrites.</p>
-    </div>
+    <aside id="sidebar"
+      class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
+      <div class="h-14 flex items-center px-4 gap-2">
+        <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span
+          class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+      </div>
+      <div class="px-4 pb-3 flex items-center gap-2.5">
+        <span
+          class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
+        <span class="text-[14px] font-semibold">Wordsmith</span>
+      </div>
+      <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-gauge-high w-4 text-center text-gray-400"></i>Overview</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-layer-group w-4 text-center text-gray-400"></i>Rule Packs</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-route w-4 text-center text-gray-400"></i>App Routing</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i
+            class="fa-solid fa-microchip w-4 text-center"></i>Local AI Engine</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-book w-4 text-center text-gray-400"></i>Custom Dictionary</a>
+        <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+            class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp; Permissions</a>
+      </nav>
+      <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
+        <div class="flex items-center gap-2 text-[12px] font-medium"><i class="fa-brands fa-rust text-gray-700"></i>Rust
+          Engine <span class="font-mono text-[11px] text-gray-500">v0.4</span></div>
+        <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span
+            class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
+      </div>
+    </aside>
 
-    <div class="flex-1 px-5 sm:px-8 py-6 space-y-6">
+    <main id="main" class="flex-1 min-w-0 flex flex-col bg-[#F9FAFB]">
+      <div id="page-header" class="px-5 sm:px-8 pt-6 pb-5 bg-white border-b border-[#E5E7EB]">
+        <h1 class="text-[22px] font-semibold tracking-tight">Local AI Engine</h1>
+        <p class="mt-1 text-[14px] text-gray-500 max-w-[720px]">Fast deterministic Rust linting runs always. Optionally
+          enable a quantized local model for tone and phrasing rewrites.</p>
+      </div>
 
-      <!-- Mode selector -->
-      <section id="mode-selector" aria-label="Engine mode">
-        <div class="grid md:grid-cols-2 gap-4">
-          <label class="group cursor-pointer">
-            <input type="radio" name="mode" value="det" class="peer sr-only">
-            <div class="h-full rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-5 peer-checked:border-[#4F46E5] peer-checked:ring-4 peer-checked:ring-[#4F46E5]/10 peer-checked:[&_.radio]:border-[5px] peer-checked:[&_.radio]:border-[#4F46E5]">
-              <div class="flex items-start justify-between gap-3">
-                <span class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center"><i class="fa-solid fa-bolt"></i></span>
-                <span class="radio w-5 h-5 rounded-full border border-gray-300 bg-white shrink-0"></span>
+      <div class="flex-1 px-5 sm:px-8 py-6 space-y-6">
+
+        <!-- Mode selector -->
+        <section id="mode-selector" aria-label="Engine mode">
+          <div class="grid md:grid-cols-2 gap-4">
+            <label class="group cursor-pointer">
+              <input type="radio" name="mode" value="det" class="peer sr-only">
+              <div
+                class="h-full rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-5 peer-checked:border-[#4F46E5] peer-checked:ring-4 peer-checked:ring-[#4F46E5]/10 peer-checked:[&_.radio]:border-[5px] peer-checked:[&_.radio]:border-[#4F46E5]">
+                <div class="flex items-start justify-between gap-3">
+                  <span class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center"><i
+                      class="fa-solid fa-bolt"></i></span>
+                  <span class="radio w-5 h-5 rounded-full border border-gray-300 bg-white shrink-0"></span>
+                </div>
+                <h3 class="mt-3 text-[15px] font-semibold">Deterministic Only <span
+                    class="text-[#047857] text-[11px] font-medium bg-[#10B981]/10 rounded-full px-2 py-0.5 ml-1 align-middle">Recommended</span>
+                </h3>
+                <p class="mt-1.5 font-mono text-[12px] text-gray-500">Rust linter • &lt;5ms latency • 0 MB GPU</p>
               </div>
-              <h3 class="mt-3 text-[15px] font-semibold">Deterministic Only <span class="text-[#047857] text-[11px] font-medium bg-[#10B981]/10 rounded-full px-2 py-0.5 ml-1 align-middle">Recommended</span></h3>
-              <p class="mt-1.5 font-mono text-[12px] text-gray-500">Rust linter • &lt;5ms latency • 0 MB GPU</p>
-            </div>
-          </label>
-          <label class="group cursor-pointer">
-            <input type="radio" name="mode" value="hybrid" checked class="peer sr-only">
-            <div class="h-full rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-5 peer-checked:border-[#4F46E5] peer-checked:ring-4 peer-checked:ring-[#4F46E5]/10 peer-checked:[&_.radio]:border-[5px] peer-checked:[&_.radio]:border-[#4F46E5] peer-checked:[&_.icon]:bg-[#4F46E5] peer-checked:[&_.icon]:text-white">
-              <div class="flex items-start justify-between gap-3">
-                <span class="icon w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                <span class="radio w-5 h-5 rounded-full border border-gray-300 bg-white shrink-0"></span>
+            </label>
+            <label class="group cursor-pointer">
+              <input type="radio" name="mode" value="hybrid" checked class="peer sr-only">
+              <div
+                class="h-full rounded-xl bg-white border border-[#E5E7EB] hover:border-gray-300 p-5 peer-checked:border-[#4F46E5] peer-checked:ring-4 peer-checked:ring-[#4F46E5]/10 peer-checked:[&_.radio]:border-[5px] peer-checked:[&_.radio]:border-[#4F46E5] peer-checked:[&_.icon]:bg-[#4F46E5] peer-checked:[&_.icon]:text-white">
+                <div class="flex items-start justify-between gap-3">
+                  <span class="icon w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center"><i
+                      class="fa-solid fa-wand-magic-sparkles"></i></span>
+                  <span class="radio w-5 h-5 rounded-full border border-gray-300 bg-white shrink-0"></span>
+                </div>
+                <h3 class="mt-3 text-[15px] font-semibold">Hybrid Local AI</h3>
+                <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Rust linter + On-device SLM for full-sentence
+                  rewrites • <span class="font-medium text-gray-700">Runs on Apple Silicon</span></p>
               </div>
-              <h3 class="mt-3 text-[15px] font-semibold">Hybrid Local AI</h3>
-              <p class="mt-1.5 text-[12px] text-gray-500 leading-5">Rust linter + On-device SLM for full-sentence rewrites • <span class="font-medium text-gray-700">Runs on Apple Silicon</span></p>
+            </label>
+          </div>
+        </section>
+
+        <!-- Telemetry -->
+        <section id="hardware-bar"
+          class="rounded-xl bg-white border border-[#E5E7EB] px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div class="flex items-center gap-2.5 text-[13px]">
+            <span class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center"><i
+                class="fa-solid fa-microchip text-gray-600"></i></span>
+            <span><span class="text-gray-400">Detected:</span> <span class="font-medium">Apple Silicon</span> <span
+                class="font-mono text-[12px] text-gray-500">(16 GB Unified Memory)</span></span>
+          </div>
+          <div class="hidden sm:block w-px h-6 bg-[#E5E7EB]"></div>
+          <span
+            class="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2.5 py-1"><span
+              class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Metal Acceleration Ready</span>
+          <div class="ml-auto flex items-center gap-2.5 w-full sm:w-[240px]">
+            <span class="text-[11px] text-gray-400 shrink-0">Model RAM</span>
+            <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+              <div class="h-full w-[9%] rounded-full bg-[#4F46E5]"></div>
             </div>
-          </label>
-        </div>
-      </section>
+            <span class="font-mono text-[11px] text-gray-500 shrink-0">1.4 / 16 GB</span>
+          </div>
+        </section>
 
-      <!-- Telemetry -->
-      <section id="hardware-bar" class="rounded-xl bg-white border border-[#E5E7EB] px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <div class="flex items-center gap-2.5 text-[13px]">
-          <span class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-microchip text-gray-600"></i></span>
-          <span><span class="text-gray-400">Detected:</span> <span class="font-medium">Apple Silicon</span> <span class="font-mono text-[12px] text-gray-500">(16 GB Unified Memory)</span></span>
-        </div>
-        <div class="hidden sm:block w-px h-6 bg-[#E5E7EB]"></div>
-        <span class="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2.5 py-1"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Metal Acceleration Ready</span>
-        <div class="ml-auto flex items-center gap-2.5 w-full sm:w-[240px]">
-          <span class="text-[11px] text-gray-400 shrink-0">Model RAM</span>
-          <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden"><div class="h-full w-[9%] rounded-full bg-[#4F46E5]"></div></div>
-          <span class="font-mono text-[11px] text-gray-500 shrink-0">1.4 / 16 GB</span>
-        </div>
-      </section>
+        <!-- Catalog -->
+        <section id="model-catalog">
+          <div class="flex items-center justify-between px-1 mb-2.5">
+            <h2 class="text-[11px] uppercase tracking-wide text-gray-400 font-medium">Model catalog</h2>
+            <span class="flex items-center gap-1.5 text-[11px] text-gray-400"><i
+                class="fa-solid fa-lock text-[9px] text-[#10B981]"></i>Models run fully on-device</span>
+          </div>
+          <div id="model-list" class="space-y-3">
 
-      <!-- Catalog -->
-      <section id="model-catalog">
-        <div class="flex items-center justify-between px-1 mb-2.5">
-          <h2 class="text-[11px] uppercase tracking-wide text-gray-400 font-medium">Model catalog</h2>
-          <span class="flex items-center gap-1.5 text-[11px] text-gray-400"><i class="fa-solid fa-lock text-[9px] text-[#10B981]"></i>Models run fully on-device</span>
-        </div>
-        <div id="model-list" class="space-y-3">
+            <article id="model-qwen"
+              class="rounded-xl bg-white border border-[#4F46E5]/40 ring-4 ring-[#4F46E5]/[0.07] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span
+                class="w-11 h-11 rounded-xl bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-cube text-lg"></i></span>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-[15px] font-semibold">Qwen-2.5-1.5B-Instruct <span
+                      class="font-mono text-[12px] font-normal text-gray-500">(Q4)</span></h3>
+                  <span
+                    class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2 py-0.5"><span
+                      class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Active</span>
+                </div>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500"><span
+                    class="font-mono">1.1 GB disk</span><span class="text-gray-300">•</span><span
+                    class="font-mono">~28ms/token</span><span class="text-gray-300">•</span><span>Balanced tone &amp;
+                    phrasing</span></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  class="flex items-center gap-2 text-[13px] font-medium text-[#047857] bg-[#10B981]/10 rounded-lg px-3.5 py-2 cursor-default"><i
+                    class="fa-solid fa-circle-check text-xs"></i>Loaded</button>
+                <button
+                  class="flex items-center gap-2 text-[13px] font-medium text-[#B91C1C] hover:bg-[#DC2626]/10 border border-[#DC2626]/20 rounded-lg px-3.5 py-2"><i
+                    class="fa-regular fa-trash-can text-xs"></i>Delete</button>
+              </div>
+            </article>
 
-          <article id="model-qwen" class="rounded-xl bg-white border border-[#4F46E5]/40 ring-4 ring-[#4F46E5]/[0.07] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-            <span class="w-11 h-11 rounded-xl bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0"><i class="fa-solid fa-cube text-lg"></i></span>
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2"><h3 class="text-[15px] font-semibold">Qwen-2.5-1.5B-Instruct <span class="font-mono text-[12px] font-normal text-gray-500">(Q4)</span></h3>
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#047857] bg-[#10B981]/10 rounded-full px-2 py-0.5"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>Active</span></div>
-              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500"><span class="font-mono">1.1 GB disk</span><span class="text-gray-300">•</span><span class="font-mono">~28ms/token</span><span class="text-gray-300">•</span><span>Balanced tone &amp; phrasing</span></div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button class="flex items-center gap-2 text-[13px] font-medium text-[#047857] bg-[#10B981]/10 rounded-lg px-3.5 py-2 cursor-default"><i class="fa-solid fa-circle-check text-xs"></i>Loaded</button>
-              <button class="flex items-center gap-2 text-[13px] font-medium text-[#B91C1C] hover:bg-[#DC2626]/10 border border-[#DC2626]/20 rounded-lg px-3.5 py-2"><i class="fa-regular fa-trash-can text-xs"></i>Delete</button>
-            </div>
-          </article>
+            <article id="model-phi"
+              class="rounded-xl bg-white border border-[#E5E7EB] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span class="w-11 h-11 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-scale-balanced text-lg"></i></span>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-[15px] font-semibold">Phi-4-Mini <span
+                    class="font-mono text-[12px] font-normal text-gray-500">(Q4)</span></h3>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500"><span
+                    class="font-mono">2.3 GB disk</span><span class="text-gray-300">•</span><span>Best for legal &amp;
+                    structured prose</span></div>
+                <div class="dl-bar hidden mt-3 items-center gap-3">
+                  <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                    <div class="dl-fill h-full w-0 rounded-full bg-[#4F46E5] transition-all duration-200"></div>
+                  </div><span class="dl-pct font-mono text-[11px] text-gray-500 w-9 text-right">0%</span>
+                </div>
+              </div>
+              <div class="shrink-0"><button
+                  class="dl-btn flex items-center gap-2 text-[13px] font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-lg px-3.5 py-2 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.45)]"><i
+                    class="fa-solid fa-download text-xs"></i><span>Download <span
+                      class="font-mono text-[12px] opacity-80">(2.3 GB)</span></span></button></div>
+            </article>
 
-          <article id="model-phi" class="rounded-xl bg-white border border-[#E5E7EB] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-            <span class="w-11 h-11 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-scale-balanced text-lg"></i></span>
-            <div class="flex-1 min-w-0">
-              <h3 class="text-[15px] font-semibold">Phi-4-Mini <span class="font-mono text-[12px] font-normal text-gray-500">(Q4)</span></h3>
-              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500"><span class="font-mono">2.3 GB disk</span><span class="text-gray-300">•</span><span>Best for legal &amp; structured prose</span></div>
-              <div class="dl-bar hidden mt-3 items-center gap-3"><div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden"><div class="dl-fill h-full w-0 rounded-full bg-[#4F46E5] transition-all duration-200"></div></div><span class="dl-pct font-mono text-[11px] text-gray-500 w-9 text-right">0%</span></div>
-            </div>
-            <div class="shrink-0"><button class="dl-btn flex items-center gap-2 text-[13px] font-medium text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-lg px-3.5 py-2 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.45)]"><i class="fa-solid fa-download text-xs"></i><span>Download <span class="font-mono text-[12px] opacity-80">(2.3 GB)</span></span></button></div>
-          </article>
+            <article id="model-smol"
+              class="rounded-xl bg-white border border-[#E5E7EB] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <span class="w-11 h-11 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i
+                  class="fa-solid fa-feather text-lg"></i></span>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-[15px] font-semibold">SmolLM2-360M <span
+                    class="font-mono text-[12px] font-normal text-gray-500">(Q8)</span></h3>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500"><span
+                    class="font-mono">380 MB disk</span><span
+                    class="text-gray-300">•</span><span>Ultra-lightweight</span></div>
+                <div class="dl-bar hidden mt-3 items-center gap-3">
+                  <div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                    <div class="dl-fill h-full w-0 rounded-full bg-[#4F46E5] transition-all duration-200"></div>
+                  </div><span class="dl-pct font-mono text-[11px] text-gray-500 w-9 text-right">0%</span>
+                </div>
+              </div>
+              <div class="shrink-0"><button
+                  class="dl-btn flex items-center gap-2 text-[13px] font-medium text-[#4F46E5] bg-[#4F46E5]/[0.08] hover:bg-[#4F46E5]/15 rounded-lg px-3.5 py-2"><i
+                    class="fa-solid fa-download text-xs"></i><span>Download</span></button></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
-          <article id="model-smol" class="rounded-xl bg-white border border-[#E5E7EB] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-            <span class="w-11 h-11 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-feather text-lg"></i></span>
-            <div class="flex-1 min-w-0">
-              <h3 class="text-[15px] font-semibold">SmolLM2-360M <span class="font-mono text-[12px] font-normal text-gray-500">(Q8)</span></h3>
-              <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-500"><span class="font-mono">380 MB disk</span><span class="text-gray-300">•</span><span>Ultra-lightweight</span></div>
-              <div class="dl-bar hidden mt-3 items-center gap-3"><div class="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden"><div class="dl-fill h-full w-0 rounded-full bg-[#4F46E5] transition-all duration-200"></div></div><span class="dl-pct font-mono text-[11px] text-gray-500 w-9 text-right">0%</span></div>
-            </div>
-            <div class="shrink-0"><button class="dl-btn flex items-center gap-2 text-[13px] font-medium text-[#4F46E5] bg-[#4F46E5]/[0.08] hover:bg-[#4F46E5]/15 rounded-lg px-3.5 py-2"><i class="fa-solid fa-download text-xs"></i><span>Download</span></button></div>
-          </article>
-        </div>
-      </section>
-    </div>
-  </main>
-</div>
-
-<script>
-(function(){
-  var list=document.getElementById('model-list');
-  document.querySelectorAll('input[name=mode]').forEach(function(r){
-    r.addEventListener('change',function(){
-      var on=document.querySelector('input[name=mode]:checked').value==='hybrid';
-      list.classList.toggle('opacity-50',!on);list.classList.toggle('pointer-events-none',!on);
-    });
-  });
-  document.querySelectorAll('.dl-btn').forEach(function(b){
-    b.addEventListener('click',function(){
-      var card=b.closest('article'),bar=card.querySelector('.dl-bar'),fill=card.querySelector('.dl-fill'),pct=card.querySelector('.dl-pct'),p=0;
-      bar.classList.remove('hidden');bar.classList.add('flex');b.disabled=true;b.classList.add('opacity-60');b.querySelector('span').textContent='Downloading…';
-      var t=setInterval(function(){p+=5;fill.style.width=p+'%';pct.textContent=p+'%';
-        if(p>=100){clearInterval(t);b.querySelector('span').textContent='Downloaded';b.querySelector('i').className='fa-solid fa-check text-xs';}
-      },120);
-    });
-  });
-})();
-</script>
+  <script>
+      (function () {
+        var list = document.getElementById('model-list');
+        document.querySelectorAll('input[name=mode]').forEach(function (r) {
+          r.addEventListener('change', function () {
+            var on = document.querySelector('input[name=mode]:checked').value === 'hybrid';
+            list.classList.toggle('opacity-50', !on); list.classList.toggle('pointer-events-none', !on);
+          });
+        });
+        document.querySelectorAll('.dl-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var card = b.closest('article'), bar = card.querySelector('.dl-bar'), fill = card.querySelector('.dl-fill'), pct = card.querySelector('.dl-pct'), p = 0;
+            bar.classList.remove('hidden'); bar.classList.add('flex'); b.disabled = true; b.classList.add('opacity-60'); b.querySelector('span').textContent = 'Downloading…';
+            var t = setInterval(function () {
+              p += 5; fill.style.width = p + '%'; pct.textContent = p + '%';
+              if (p >= 100) { clearInterval(t); b.querySelector('span').textContent = 'Downloaded'; b.querySelector('i').className = 'fa-solid fa-check text-xs'; }
+            }, 120);
+          });
+        });
+      })();
+  </script>
 </body>
+
 </html>

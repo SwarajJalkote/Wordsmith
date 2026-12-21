@@ -1,172 +1,295 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
-    <script>
-        window.FontAwesomeConfig = {
-          autoReplaceSvg: 'nest'
-        };
-      </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wordsmith – Writing Overlay</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>
-tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','-apple-system','SF Pro Text','sans-serif'],mono:['JetBrains Mono','ui-monospace','monospace']}}}}
-</script>
-<style>
-.hl{border-radius:4px;padding:1px 3px;margin:0 -3px;transition:background-color .15s,box-shadow .15s}
-.hl[data-issue].is-hover.err{background:rgba(220,38,38,.10)}
-.hl[data-issue].is-hover.clr{background:rgba(217,119,6,.14)}
-.hl.clr{background:rgba(217,119,6,.06)}
-.hl.is-active.err{background:rgba(220,38,38,.14);box-shadow:0 0 0 2px rgba(220,38,38,.35)}
-.hl.is-active.clr{background:rgba(217,119,6,.18);box-shadow:0 0 0 2px rgba(217,119,6,.4)}
-#issue-list li{cursor:pointer;border:1px solid transparent;transition:background-color .15s,border-color .15s,box-shadow .15s;position:relative}
-#issue-list li.is-hover{background:rgba(249,250,251,.95);border-color:#E5E7EB}
-#issue-list li.is-active{background:rgba(238,242,255,.8);border-color:rgba(79,70,229,.35);box-shadow:0 0 0 3px rgba(79,70,229,.10)}
-#issue-list li.is-active::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:3px;background:#4F46E5}
-.err{text-decoration:underline wavy #DC2626;text-underline-offset:4px;text-decoration-thickness:1.5px}
-.clr{text-decoration:underline dotted #D97706;text-underline-offset:4px;text-decoration-thickness:2px}
-</style>
+  <meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+  <script>
+    window.FontAwesomeConfig = {
+      autoReplaceSvg: 'nest'
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wordsmith – Writing Overlay</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'SF Pro Text', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } }
+  </script>
+  <style>
+    .hl {
+      border-radius: 4px;
+      padding: 1px 3px;
+      margin: 0 -3px;
+      transition: background-color .15s, box-shadow .15s
+    }
+
+    .hl[data-issue].is-hover.err {
+      background: rgba(220, 38, 38, .10)
+    }
+
+    .hl[data-issue].is-hover.clr {
+      background: rgba(217, 119, 6, .14)
+    }
+
+    .hl.clr {
+      background: rgba(217, 119, 6, .06)
+    }
+
+    .hl.is-active.err {
+      background: rgba(220, 38, 38, .14);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, .35)
+    }
+
+    .hl.is-active.clr {
+      background: rgba(217, 119, 6, .18);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, .4)
+    }
+
+    #issue-list li {
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color .15s, border-color .15s, box-shadow .15s;
+      position: relative
+    }
+
+    #issue-list li.is-hover {
+      background: rgba(249, 250, 251, .95);
+      border-color: #E5E7EB
+    }
+
+    #issue-list li.is-active {
+      background: rgba(238, 242, 255, .8);
+      border-color: rgba(79, 70, 229, .35);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, .10)
+    }
+
+    #issue-list li.is-active::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 10px;
+      bottom: 10px;
+      width: 3px;
+      border-radius: 3px;
+      background: #4F46E5
+    }
+
+    .err {
+      text-decoration: underline wavy #DC2626;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px
+    }
+
+    .clr {
+      text-decoration: underline dotted #D97706;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px
+    }
+  </style>
 </head>
-<body class="font-sans text-[#111827] bg-gradient-to-br from-[#EEF0FF] via-[#F9FAFB] to-[#FFF4E0] min-h-screen overflow-x-hidden">
 
-<header id="header" class="h-8 flex items-center justify-between px-4 text-[13px] bg-white/60 backdrop-blur-xl border-b border-[#E5E7EB]/70">
-  <div class="flex items-center gap-5">
-    <i class="fa-brands fa-apple"></i>
-    <span class="font-semibold">Notes</span>
-    <span class="hidden md:inline">File</span><span class="hidden md:inline">Edit</span><span class="hidden md:inline">Format</span><span class="hidden md:inline">Window</span>
-  </div>
-  <div class="flex items-center gap-4">
-    <span id="menu-status" class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E5E7EB]">
-      <span class="w-4 h-4 rounded bg-[#4F46E5] text-white text-[10px] font-semibold flex items-center justify-center">W</span>
-      <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-      <span class="text-[12px] text-[#10B981] font-medium">Local</span>
-    </span>
-    <span class="hidden sm:inline">Tue 9:41 AM</span>
-  </div>
-</header>
+<body
+  class="font-sans text-[#111827] bg-gradient-to-br from-[#EEF0FF] via-[#F9FAFB] to-[#FFF4E0] min-h-screen overflow-x-hidden">
 
-<main id="stage" class="p-4 md:p-10 flex flex-col lg:flex-row gap-6 justify-center items-start max-w-[1280px] mx-auto">
-
-  <!-- Host window -->
-  <section id="host-window" class="relative w-full lg:flex-1 bg-white rounded-xl border border-[#E5E7EB] shadow-[0_20px_50px_-12px_rgba(17,24,39,0.15)] overflow-visible">
-    <div class="h-11 flex items-center px-4 gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] rounded-t-xl">
-      <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
-      <span class="mx-auto text-[13px] text-gray-500 font-medium">Re: Q3 launch timeline</span>
+  <header id="header"
+    class="h-8 flex items-center justify-between px-4 text-[13px] bg-white/60 backdrop-blur-xl border-b border-[#E5E7EB]/70">
+    <div class="flex items-center gap-5">
+      <i class="fa-brands fa-apple"></i>
+      <span class="font-semibold">Notes</span>
+      <span class="hidden md:inline">File</span><span class="hidden md:inline">Edit</span><span
+        class="hidden md:inline">Format</span><span class="hidden md:inline">Window</span>
     </div>
-    <div class="px-6 md:px-12 py-8 text-[16px] leading-8 relative">
-      <p class="text-gray-400 text-sm mb-4">To: Dana Whitfield</p>
-      <p class="mb-4">Hi Dana,</p>
-      <p class="mb-4">Thanks for sending over the roadmap. I think we <span id="err-1" data-issue="1" class="err hl">has</span> a solid plan, but I wanted to flag that the beta window is <span data-issue="2" class="clr hl">very very tight</span> and we should probably <span data-issue="3" class="clr hl">make a decision on whether or not to</span> move the launch.</p>
+    <div class="flex items-center gap-4">
+      <span id="menu-status"
+        class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E5E7EB]">
+        <span
+          class="w-4 h-4 rounded bg-[#4F46E5] text-white text-[10px] font-semibold flex items-center justify-center">W</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+        <span class="text-[12px] text-[#10B981] font-medium">Local</span>
+      </span>
+      <span class="hidden sm:inline">Tue 9:41 AM</span>
+    </div>
+  </header>
 
-      <!-- inline popover -->
-      <div id="popover" class="absolute left-6 md:left-24 top-[150px] w-[300px] max-w-[calc(100%-3rem)] bg-white/90 backdrop-blur-xl rounded-xl border border-[#E5E7EB] shadow-[0_12px_32px_-8px_rgba(17,24,39,0.25)] p-3 z-10 transition-[top] duration-200">
-        <div class="flex items-center justify-between mb-2">
-          <span class="flex items-center gap-1.5 text-[12px] font-medium"><span id="pop-dot" class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span><span id="pop-label" class="text-[#DC2626]">Grammar</span></span>
-          <span id="pop-rule" class="font-mono text-[11px] text-gray-400">GRM-0142 · 3ms</span>
+  <main id="stage"
+    class="p-4 md:p-10 flex flex-col lg:flex-row gap-6 justify-center items-start max-w-[1280px] mx-auto">
+
+    <!-- Host window -->
+    <section id="host-window"
+      class="relative w-full lg:flex-1 bg-white rounded-xl border border-[#E5E7EB] shadow-[0_20px_50px_-12px_rgba(17,24,39,0.15)] overflow-visible">
+      <div class="h-11 flex items-center px-4 gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] rounded-t-xl">
+        <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span
+          class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+        <span class="mx-auto text-[13px] text-gray-500 font-medium">Re: Q3 launch timeline</span>
+      </div>
+      <div class="px-6 md:px-12 py-8 text-[16px] leading-8 relative">
+        <p class="text-gray-400 text-sm mb-4">To: Dana Whitfield</p>
+        <p class="mb-4">Hi Dana,</p>
+        <p class="mb-4">Thanks for sending over the roadmap. I think we <span id="err-1" data-issue="1"
+            class="err hl">has</span> a solid plan, but I wanted to flag that the beta window is <span data-issue="2"
+            class="clr hl">very very tight</span> and we should probably <span data-issue="3" class="clr hl">make a
+            decision on whether or not to</span> move the launch.</p>
+
+        <!-- inline popover -->
+        <div id="popover"
+          class="absolute left-6 md:left-24 top-[150px] w-[300px] max-w-[calc(100%-3rem)] bg-white/90 backdrop-blur-xl rounded-xl border border-[#E5E7EB] shadow-[0_12px_32px_-8px_rgba(17,24,39,0.25)] p-3 z-10 transition-[top] duration-200">
+          <div class="flex items-center justify-between mb-2">
+            <span class="flex items-center gap-1.5 text-[12px] font-medium"><span id="pop-dot"
+                class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span><span id="pop-label"
+                class="text-[#DC2626]">Grammar</span></span>
+            <span id="pop-rule" class="font-mono text-[11px] text-gray-400">GRM-0142 · 3ms</span>
+          </div>
+          <p id="pop-msg" class="text-[13px] text-gray-500 leading-5 mb-2">Subject–verb agreement: “we” takes “have”.
+          </p>
+          <div class="flex items-center justify-between bg-[#EEF2FF] rounded-lg px-3 py-2 gap-2">
+            <span class="text-[14px] leading-5"><span id="pop-from" class="line-through text-gray-400">has</span> <i
+                class="fa-solid fa-arrow-right text-[10px] text-gray-400 mx-1"></i><span id="pop-to"
+                class="font-semibold text-[#4F46E5]">have</span></span>
+            <button
+              class="flex items-center gap-1.5 text-[12px] font-medium bg-[#4F46E5] text-white rounded-md px-2 py-1 hover:bg-[#4338CA]">Accept
+              <kbd class="font-mono text-[10px] bg-white/20 rounded px-1">⌘↩</kbd></button>
+          </div>
+          <div class="flex justify-end mt-2 text-[11px] text-gray-400 gap-1 items-center">Dismiss <kbd
+              class="font-mono bg-[#F3F4F6] border border-[#E5E7EB] rounded px-1.5 py-0.5">Esc</kbd></div>
         </div>
-        <p id="pop-msg" class="text-[13px] text-gray-500 leading-5 mb-2">Subject–verb agreement: “we” takes “have”.</p>
-        <div class="flex items-center justify-between bg-[#EEF2FF] rounded-lg px-3 py-2 gap-2">
-          <span class="text-[14px] leading-5"><span id="pop-from" class="line-through text-gray-400">has</span> <i class="fa-solid fa-arrow-right text-[10px] text-gray-400 mx-1"></i><span id="pop-to" class="font-semibold text-[#4F46E5]">have</span></span>
-          <button class="flex items-center gap-1.5 text-[12px] font-medium bg-[#4F46E5] text-white rounded-md px-2 py-1 hover:bg-[#4338CA]">Accept <kbd class="font-mono text-[10px] bg-white/20 rounded px-1">⌘↩</kbd></button>
+
+        <p class="mt-28 mb-4">Could we get on a call Thursday to <span data-issue="4" class="clr hl">discuss
+            about</span> options? Let me know what works <span data-issue="5" class="err hl">for you're</span> calendar.
+        </p>
+        <p>Best,<br>Sam<span class="inline-block w-[2px] h-5 bg-[#4F46E5] align-middle ml-0.5 animate-pulse"></span></p>
+      </div>
+    </section>
+
+    <!-- Floating panel -->
+    <aside id="overlay-panel"
+      class="w-full lg:w-[360px] shrink-0 bg-white/75 backdrop-blur-2xl rounded-2xl border border-white/80 ring-1 ring-[#E5E7EB] shadow-[0_24px_60px_-12px_rgba(79,70,229,0.25)] overflow-hidden">
+      <div id="panel-header" class="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB]/80">
+        <div class="flex items-center gap-2">
+          <span
+            class="w-6 h-6 rounded-md bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
+          <span class="text-[14px] font-semibold">Wordsmith</span>
         </div>
-        <div class="flex justify-end mt-2 text-[11px] text-gray-400 gap-1 items-center">Dismiss <kbd class="font-mono bg-[#F3F4F6] border border-[#E5E7EB] rounded px-1.5 py-0.5">Esc</kbd></div>
+        <span
+          class="flex items-center gap-1.5 text-[11px] font-medium text-[#10B981] bg-[#10B981]/10 rounded-full px-2 py-1"><i
+            class="fa-solid fa-lock text-[9px]"></i>100% Local · Offline</span>
       </div>
 
-      <p class="mt-28 mb-4">Could we get on a call Thursday to <span data-issue="4" class="clr hl">discuss about</span> options? Let me know what works <span data-issue="5" class="err hl">for you're</span> calendar.</p>
-      <p>Best,<br>Sam<span class="inline-block w-[2px] h-5 bg-[#4F46E5] align-middle ml-0.5 animate-pulse"></span></p>
-    </div>
-  </section>
-
-  <!-- Floating panel -->
-  <aside id="overlay-panel" class="w-full lg:w-[360px] shrink-0 bg-white/75 backdrop-blur-2xl rounded-2xl border border-white/80 ring-1 ring-[#E5E7EB] shadow-[0_24px_60px_-12px_rgba(79,70,229,0.25)] overflow-hidden">
-    <div id="panel-header" class="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB]/80">
-      <div class="flex items-center gap-2">
-        <span class="w-6 h-6 rounded-md bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
-        <span class="text-[14px] font-semibold">Wordsmith</span>
+      <div id="summary" class="grid grid-cols-3 divide-x divide-[#E5E7EB]/80 border-b border-[#E5E7EB]/80 text-center">
+        <div class="py-3">
+          <div class="text-xl font-semibold text-[#DC2626]">2</div>
+          <div class="text-[11px] text-gray-500">Grammar</div>
+        </div>
+        <div class="py-3">
+          <div class="text-xl font-semibold text-[#D97706]">3</div>
+          <div class="text-[11px] text-gray-500">Clarity</div>
+        </div>
+        <div class="py-3">
+          <div class="text-xl font-mono font-medium">3ms</div>
+          <div class="text-[11px] text-gray-500">Latency</div>
+        </div>
       </div>
-      <span class="flex items-center gap-1.5 text-[11px] font-medium text-[#10B981] bg-[#10B981]/10 rounded-full px-2 py-1"><i class="fa-solid fa-lock text-[9px]"></i>100% Local · Offline</span>
-    </div>
 
-    <div id="summary" class="grid grid-cols-3 divide-x divide-[#E5E7EB]/80 border-b border-[#E5E7EB]/80 text-center">
-      <div class="py-3"><div class="text-xl font-semibold text-[#DC2626]">2</div><div class="text-[11px] text-gray-500">Grammar</div></div>
-      <div class="py-3"><div class="text-xl font-semibold text-[#D97706]">3</div><div class="text-[11px] text-gray-500">Clarity</div></div>
-      <div class="py-3"><div class="text-xl font-mono font-medium">3ms</div><div class="text-[11px] text-gray-500">Latency</div></div>
-    </div>
+      <ul id="issue-list" class="p-2">
+        <li class="p-3 rounded-xl">
+          <div class="flex justify-between items-center mb-1"><span
+              class="flex items-center gap-1.5 text-[12px] font-medium text-[#DC2626]"><span
+                class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>Grammar</span><span
+              class="font-mono text-[11px] text-gray-400">GRM-0142</span></div>
+          <p class="text-[13px]"><span class="line-through text-gray-400">has</span> → <span
+              class="font-semibold text-[#4F46E5]">have</span></p>
+        </li>
+        <li class="p-3 rounded-xl hover:bg-gray-50">
+          <div class="flex justify-between items-center mb-1"><span
+              class="flex items-center gap-1.5 text-[12px] font-medium text-[#D97706]"><span
+                class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity</span><span
+              class="font-mono text-[11px] text-gray-400">CLR-0310</span></div>
+          <p class="text-[13px]"><span class="line-through text-gray-400">very very tight</span> → <span
+              class="font-semibold">extremely tight</span></p>
+        </li>
+        <li class="p-3 rounded-xl hover:bg-gray-50">
+          <div class="flex justify-between items-center mb-1"><span
+              class="flex items-center gap-1.5 text-[12px] font-medium text-[#D97706]"><span
+                class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity</span><span
+              class="font-mono text-[11px] text-gray-400">CLR-0087</span></div>
+          <p class="text-[13px]"><span class="line-through text-gray-400">make a decision on whether or not to</span> →
+            <span class="font-semibold">decide whether to</span></p>
+        </li>
+        <li class="p-3 rounded-xl hover:bg-gray-50">
+          <div class="flex justify-between items-center mb-1"><span
+              class="flex items-center gap-1.5 text-[12px] font-medium text-[#D97706]"><span
+                class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity</span><span
+              class="font-mono text-[11px] text-gray-400">CLR-0219</span></div>
+          <p class="text-[13px]"><span class="line-through text-gray-400">discuss about</span> → <span
+              class="font-semibold">discuss</span></p>
+        </li>
+        <li class="p-3 rounded-xl hover:bg-gray-50">
+          <div class="flex justify-between items-center mb-1"><span
+              class="flex items-center gap-1.5 text-[12px] font-medium text-[#DC2626]"><span
+                class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>Grammar</span><span
+              class="font-mono text-[11px] text-gray-400">GRM-0508</span></div>
+          <p class="text-[13px]"><span class="line-through text-gray-400">for you're calendar</span> → <span
+              class="font-semibold">for your calendar</span></p>
+        </li>
+      </ul>
 
-    <ul id="issue-list" class="p-2">
-      <li class="p-3 rounded-xl">
-        <div class="flex justify-between items-center mb-1"><span class="flex items-center gap-1.5 text-[12px] font-medium text-[#DC2626]"><span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>Grammar</span><span class="font-mono text-[11px] text-gray-400">GRM-0142</span></div>
-        <p class="text-[13px]"><span class="line-through text-gray-400">has</span> → <span class="font-semibold text-[#4F46E5]">have</span></p>
-      </li>
-      <li class="p-3 rounded-xl hover:bg-gray-50">
-        <div class="flex justify-between items-center mb-1"><span class="flex items-center gap-1.5 text-[12px] font-medium text-[#D97706]"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity</span><span class="font-mono text-[11px] text-gray-400">CLR-0310</span></div>
-        <p class="text-[13px]"><span class="line-through text-gray-400">very very tight</span> → <span class="font-semibold">extremely tight</span></p>
-      </li>
-      <li class="p-3 rounded-xl hover:bg-gray-50">
-        <div class="flex justify-between items-center mb-1"><span class="flex items-center gap-1.5 text-[12px] font-medium text-[#D97706]"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity</span><span class="font-mono text-[11px] text-gray-400">CLR-0087</span></div>
-        <p class="text-[13px]"><span class="line-through text-gray-400">make a decision on whether or not to</span> → <span class="font-semibold">decide whether to</span></p>
-      </li>
-      <li class="p-3 rounded-xl hover:bg-gray-50">
-        <div class="flex justify-between items-center mb-1"><span class="flex items-center gap-1.5 text-[12px] font-medium text-[#D97706]"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Clarity</span><span class="font-mono text-[11px] text-gray-400">CLR-0219</span></div>
-        <p class="text-[13px]"><span class="line-through text-gray-400">discuss about</span> → <span class="font-semibold">discuss</span></p>
-      </li>
-      <li class="p-3 rounded-xl hover:bg-gray-50">
-        <div class="flex justify-between items-center mb-1"><span class="flex items-center gap-1.5 text-[12px] font-medium text-[#DC2626]"><span class="w-1.5 h-1.5 rounded-full bg-[#DC2626]"></span>Grammar</span><span class="font-mono text-[11px] text-gray-400">GRM-0508</span></div>
-        <p class="text-[13px]"><span class="line-through text-gray-400">for you're calendar</span> → <span class="font-semibold">for your calendar</span></p>
-      </li>
-    </ul>
+      <div id="panel-footer"
+        class="flex items-center justify-between px-4 py-3 border-t border-[#E5E7EB]/80 bg-white/50 text-[12px] text-gray-500">
+        <span class="flex items-center gap-2"><kbd
+            class="font-mono bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">⌘↩</kbd>Accept</span>
+        <span class="flex items-center gap-2"><kbd
+            class="font-mono bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">⌥⌘A</kbd>Accept all</span>
+        <span class="flex items-center gap-2"><kbd
+            class="font-mono bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">Esc</kbd>Close</span>
+      </div>
+    </aside>
+  </main>
 
-    <div id="panel-footer" class="flex items-center justify-between px-4 py-3 border-t border-[#E5E7EB]/80 bg-white/50 text-[12px] text-gray-500">
-      <span class="flex items-center gap-2"><kbd class="font-mono bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">⌘↩</kbd>Accept</span>
-      <span class="flex items-center gap-2"><kbd class="font-mono bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">⌥⌘A</kbd>Accept all</span>
-      <span class="flex items-center gap-2"><kbd class="font-mono bg-white border border-[#E5E7EB] rounded px-1.5 py-0.5">Esc</kbd>Close</span>
-    </div>
-  </aside>
-</main>
-
-<footer id="footer" class="text-center text-[12px] text-gray-400 pb-6 flex items-center justify-center gap-1.5"><i class="fa-solid fa-shield-halved text-[#10B981]"></i>Text never leaves this Mac. No network requests.</footer>
-<script>
-(function(){
-  var msgs=["Subject–verb agreement: “we” takes “have”.","Intensifier repeated. One stronger word reads cleaner.","Wordy phrase. A verb says it faster.","“Discuss” is transitive; drop “about”.","Possessive needed: “your”, not “you're”."];
-  var cards=document.querySelectorAll('#issue-list li');
-  var marks=document.querySelectorAll('.hl[data-issue]');
-  var pop=document.getElementById('popover');
-  var body=pop.parentElement;
-  var active=null;
-  cards.forEach(function(c,i){c.dataset.issue=i+1;c.tabIndex=0;});
-  function setHover(id,on){
-    document.querySelectorAll('[data-issue="'+id+'"]').forEach(function(el){el.classList.toggle('is-hover',on);});
-  }
-  function select(id){
-    active=id;
-    document.querySelectorAll('[data-issue]').forEach(function(el){el.classList.toggle('is-active',el.dataset.issue==id);});
-    var card=cards[id-1], mark=document.querySelector('.hl[data-issue="'+id+'"]');
-    var grammar=card.querySelector('.text-\\[\\#DC2626\\]')!==null;
-    var color=grammar?'#DC2626':'#D97706';
-    document.getElementById('pop-label').textContent=grammar?'Grammar':'Clarity';
-    document.getElementById('pop-label').style.color=color;
-    document.getElementById('pop-dot').style.background=color;
-    document.getElementById('pop-rule').textContent=card.querySelector('.font-mono').textContent+' · 3ms';
-    document.getElementById('pop-msg').textContent=msgs[id-1];
-    document.getElementById('pop-from').textContent=card.querySelector('.line-through').textContent;
-    document.getElementById('pop-to').textContent=card.querySelector('p span:last-child').textContent;
-    var top=mark.getBoundingClientRect().bottom-body.getBoundingClientRect().top+10;
-    pop.style.top=top+'px';
-  }
-  [].concat([].slice.call(cards),[].slice.call(marks)).forEach(function(el){
-    el.addEventListener('mouseenter',function(){setHover(el.dataset.issue,true);});
-    el.addEventListener('mouseleave',function(){setHover(el.dataset.issue,false);});
-    el.addEventListener('click',function(){select(el.dataset.issue);});
-    el.addEventListener('keydown',function(e){if(e.key==='Enter'){select(el.dataset.issue);}});
-  });
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){active=null;document.querySelectorAll('.is-active').forEach(function(el){el.classList.remove('is-active');});}});
-  select(1);
-})();
-</script>
+  <footer id="footer" class="text-center text-[12px] text-gray-400 pb-6 flex items-center justify-center gap-1.5"><i
+      class="fa-solid fa-shield-halved text-[#10B981]"></i>Text never leaves this Mac. No network requests.</footer>
+  <script>
+      (function () {
+        var msgs = ["Subject–verb agreement: “we” takes “have”.", "Intensifier repeated. One stronger word reads cleaner.", "Wordy phrase. A verb says it faster.", "“Discuss” is transitive; drop “about”.", "Possessive needed: “your”, not “you're”."];
+        var cards = document.querySelectorAll('#issue-list li');
+        var marks = document.querySelectorAll('.hl[data-issue]');
+        var pop = document.getElementById('popover');
+        var body = pop.parentElement;
+        var active = null;
+        cards.forEach(function (c, i) { c.dataset.issue = i + 1; c.tabIndex = 0; });
+        function setHover(id, on) {
+          document.querySelectorAll('[data-issue="' + id + '"]').forEach(function (el) { el.classList.toggle('is-hover', on); });
+        }
+        function select(id) {
+          active = id;
+          document.querySelectorAll('[data-issue]').forEach(function (el) { el.classList.toggle('is-active', el.dataset.issue == id); });
+          var card = cards[id - 1], mark = document.querySelector('.hl[data-issue="' + id + '"]');
+          var grammar = card.querySelector('.text-\\[\\#DC2626\\]') !== null;
+          var color = grammar ? '#DC2626' : '#D97706';
+          document.getElementById('pop-label').textContent = grammar ? 'Grammar' : 'Clarity';
+          document.getElementById('pop-label').style.color = color;
+          document.getElementById('pop-dot').style.background = color;
+          document.getElementById('pop-rule').textContent = card.querySelector('.font-mono').textContent + ' · 3ms';
+          document.getElementById('pop-msg').textContent = msgs[id - 1];
+          document.getElementById('pop-from').textContent = card.querySelector('.line-through').textContent;
+          document.getElementById('pop-to').textContent = card.querySelector('p span:last-child').textContent;
+          var top = mark.getBoundingClientRect().bottom - body.getBoundingClientRect().top + 10;
+          pop.style.top = top + 'px';
+        }
+        [].concat([].slice.call(cards), [].slice.call(marks)).forEach(function (el) {
+          el.addEventListener('mouseenter', function () { setHover(el.dataset.issue, true); });
+          el.addEventListener('mouseleave', function () { setHover(el.dataset.issue, false); });
+          el.addEventListener('click', function () { select(el.dataset.issue); });
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { select(el.dataset.issue); } });
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { active = null; document.querySelectorAll('.is-active').forEach(function (el) { el.classList.remove('is-active'); }); } });
+        select(1);
+      })();
+  </script>
 </body>
+
 </html>
