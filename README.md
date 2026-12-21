@@ -63,7 +63,7 @@ Wordsmith separates its cross-platform Rust linting core from a lightweight, nat
 ## Repository Structure
 
 ```text
-whats_the_word/
+Wordsmith/
 ├── Cargo.toml                 # Rust workspace definition
 ├── README.md
 ├── crates/
@@ -186,7 +186,7 @@ docs/api-auth.md:14:8
 
 Contributions are welcome—especially new **domain rule packs** (`.toml`), macOS Accessibility edge-case fixes for Electron/web apps, and Rust linting rules.
 
-1. Fork the repository (`whats_the_word`)
+1. Fork the repository (`Wordsmith`)
 2. Create your feature branch (`git checkout -b feat/my-rule-pack`)
 3. Commit your changes (`git commit -m 'Add academic hedging rules'`)
 4. Push to the branch and open a Pull Request
