@@ -82,17 +82,12 @@ impl Default for RoutingConfig {
     }
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum EngineMode {
+    #[default]
     DeterministicOnly,
     HybridLocalAi,
-}
-
-impl Default for EngineMode {
-    fn default() -> Self {
-        Self::DeterministicOnly
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
