@@ -59,16 +59,24 @@ public struct KeycapBadgeView: View {
 
 public struct LocalOfflineBadgeView: View {
     public let label: String
+    public let showsLockIcon: Bool
 
-    public init(label: String = "100% Local · Offline") {
+    public init(label: String = "100% Local · Offline", showsLockIcon: Bool = false) {
         self.label = label
+        self.showsLockIcon = showsLockIcon
     }
 
     public var body: some View {
         HStack(spacing: 6) {
-            Circle()
-                .fill(DesignTokens.Colors.success)
-                .frame(width: 6, height: 6)
+            if showsLockIcon {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 9))
+                    .foregroundStyle(DesignTokens.Colors.success)
+            } else {
+                Circle()
+                    .fill(DesignTokens.Colors.success)
+                    .frame(width: 6, height: 6)
+            }
             Text(label)
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(DesignTokens.Colors.successText)
@@ -76,6 +84,31 @@ public struct LocalOfflineBadgeView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(DesignTokens.Colors.success.opacity(0.10), in: Capsule())
+    }
+}
+
+/// Compact menu bar status chip (`uxpilot_code.html` `#menu-status`).
+public struct MenuBarLocalChipView: View {
+    public let statusText: String
+
+    public init(statusText: String = "Local") {
+        self.statusText = statusText
+    }
+
+    public var body: some View {
+        HStack(spacing: 6) {
+            BrandMarkView(size: 16)
+            Circle()
+                .fill(DesignTokens.Colors.success)
+                .frame(width: 6, height: 6)
+            Text(statusText)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(DesignTokens.Colors.success)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 3)
+        .background(DesignTokens.Colors.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 6))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(DesignTokens.Colors.border, lineWidth: 1))
     }
 }
 

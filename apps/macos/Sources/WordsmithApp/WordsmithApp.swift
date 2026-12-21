@@ -12,13 +12,33 @@ struct WordsmithApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Wordsmith", systemImage: "text.badge.checkmark") {
-            MenuBarPopoverView(coordinator: coordinator)
+        Window("Wordsmith — Writing Overlay", id: "writing-overlay") {
+            WritingOverlayView(coordinator: coordinator)
+                .onAppear {
+                    if coordinator.overlayText.isEmpty {
+                        coordinator.loadWritingOverlaySample()
+                    }
+                }
+                .toolbar {
+                    ToolbarItemGroup(placement: .automatic) {
+                        Button("Toggle Inspector") {
+                            coordinator.toggleInspectorDrawer()
+                        }
+                        Button("Reset Sample") {
+                            coordinator.loadWritingOverlaySample()
+                        }
+                    }
+                }
         }
-        .menuBarExtraStyle(.window)
+        .defaultSize(width: 1200, height: 760)
 
         Window("Wordsmith Settings", id: "settings") {
             SettingsShellView(coordinator: coordinator)
         }
+
+        MenuBarExtra("Wordsmith", systemImage: "text.badge.checkmark") {
+            MenuBarPopoverView(coordinator: coordinator)
+        }
+        .menuBarExtraStyle(.window)
     }
 }

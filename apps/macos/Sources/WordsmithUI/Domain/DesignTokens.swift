@@ -5,6 +5,7 @@ public enum DesignTokens {
     public enum Colors {
         public static let accent = Color(hex: 0x4F46E5)
         public static let accentHover = Color(hex: 0x4338CA)
+        public static let accentSoft = Color(hex: 0xEEF2FF)
         public static let error = Color(hex: 0xDC2626)
         public static let warning = Color(hex: 0xD97706)
         public static let warningText = Color(hex: 0xB45309)
@@ -21,6 +22,24 @@ public enum DesignTokens {
         public static let sidebarBackground = Color(hex: 0xF3F4F6)
         public static let border = Color(hex: 0xE5E7EB)
         public static let divider = Color(hex: 0xF0F1F3)
+
+        // Writing overlay backdrop gradient stops (`uxpilot_code.html`)
+        public static let canvasStart = Color(hex: 0xEEF0FF)
+        public static let canvasMid = Color(hex: 0xF9FAFB)
+        public static let canvasEnd = Color(hex: 0xFFF4E0)
+
+        // macOS window traffic lights
+        public static let trafficClose = Color(hex: 0xFF5F57)
+        public static let trafficMinimize = Color(hex: 0xFEBC2E)
+        public static let trafficZoom = Color(hex: 0x28C840)
+
+        public static func forCategory(_ category: CategorySchema) -> Color {
+            switch category {
+            case .grammar: error
+            case .clarity: warning
+            case .style: accent
+            }
+        }
     }
 
     public enum Layout {
@@ -29,6 +48,7 @@ public enum DesignTokens {
         public static let settingsMinHeight: CGFloat = 820
         public static let menuBarPopoverWidth: CGFloat = 360
         public static let inspectorDrawerWidth: CGFloat = 360
+        public static let inspectorPopoverWidth: CGFloat = 300
         public static let suggestionPopoverWidth: CGFloat = 420
         public static let rulePackListWidth: CGFloat = 340
         public static let dictionarySidebarWidth: CGFloat = 300

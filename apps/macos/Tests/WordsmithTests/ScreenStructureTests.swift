@@ -14,6 +14,7 @@ struct ScreenStructureTests {
         _ = StatusPillView(coordinator: coordinator)
         _ = SuggestionPopoverView(coordinator: coordinator)
         _ = IssueInspectorDrawerView(coordinator: coordinator)
+        _ = WritingOverlayView(coordinator: coordinator)
 
         // Menu bar & Onboarding
         _ = MenuBarPopoverView(coordinator: coordinator)
