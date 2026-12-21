@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+    <script>
+        window.FontAwesomeConfig = {
+            autoReplaceSvg: 'nest'
+        };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What'sTheWord – Custom Dictionary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'SF Pro Text', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } }
+    </script>
+</head>
+
+<body
+    class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
+
+    <div id="app-window"
+        class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[820px]">
+
+        <aside id="sidebar"
+            class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
+            <div class="h-14 flex items-center px-4 gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span
+                    class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span
+                    class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+            </div>
+            <div class="px-4 pb-3 flex items-center gap-2.5">
+                <span
+                    class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
+                <span class="text-[14px] font-semibold">What'sTheWord</span>
+            </div>
+            <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-gauge-high w-4 text-center text-gray-400"></i>Overview</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-layer-group w-4 text-center text-gray-400"></i>Rule Packs</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-route w-4 text-center text-gray-400"></i>App Routing</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-microchip w-4 text-center text-gray-400"></i>Local AI Engine</a>
+                <a href="#"
+                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i
+                        class="fa-solid fa-book w-4 text-center"></i>Custom Dictionary</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp;
+                    Permissions</a>
+            </nav>
+            <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
+                <div class="flex items-center gap-2 text-[12px] font-medium"><i
+                        class="fa-brands fa-rust text-gray-700"></i>Rust Engine <span
+                        class="font-mono text-[11px] text-gray-500">v0.4</span></div>
+                <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span
+                        class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
+            </div>
+        </aside>
+
+        <main id="main" class="flex-1 min-w-0 flex flex-col bg-[#F9FAFB]">
+            <div id="page-header"
+                class="px-5 sm:px-8 pt-6 pb-5 bg-white border-b border-[#E5E7EB] flex flex-wrap items-center gap-3">
+                <div class="mr-auto">
+                    <h1 class="text-[22px] font-semibold tracking-tight">Custom Dictionary</h1>
+                    <p class="mt-1 text-[14px] text-gray-500 max-w-[620px]">Teach What'sTheWord your names, jargon and
+                        brands so they're never flagged.</p>
+                </div>
+                <button
+                    class="flex items-center gap-2 text-[13px] font-medium text-gray-700 bg-white border border-[#E5E7EB] hover:bg-gray-50 rounded-lg px-3 py-2"><i
+                        class="fa-solid fa-file-import text-xs text-gray-500"></i>Import</button>
+                <button
+                    class="flex items-center gap-2 text-[13px] font-medium text-gray-700 bg-white border border-[#E5E7EB] hover:bg-gray-50 rounded-lg px-3 py-2"><i
+                        class="fa-solid fa-download text-xs text-gray-500"></i>Export</button>
+            </div>
+
+            <div class="flex-1 px-5 sm:px-8 py-6 flex flex-col xl:flex-row gap-5 items-start">
+
+                <section id="dict-card"
+                    class="flex-1 min-w-0 w-full bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+                    <form id="add-form"
+                        class="flex flex-wrap items-center gap-2.5 p-4 border-b border-[#F0F1F3] bg-[#FCFCFD]">
+                        <input id="new-word" type="text" placeholder="Add a word or phrase…"
+                            class="flex-1 min-w-[180px] bg-white rounded-lg px-3 py-2 text-[13px] border border-[#E5E7EB] placeholder-gray-400 focus:outline-none focus:border-[#4F46E5]/50 focus:ring-4 focus:ring-[#4F46E5]/10">
+                        <select id="new-type"
+                            class="bg-white rounded-lg px-3 py-2 text-[13px] border border-[#E5E7EB] focus:outline-none">
+                            <option>Jargon</option>
+                            <option>Name</option>
+                            <option>Brand</option>
+                            <option>Ignore rule</option>
+                        </select>
+                        <select
+                            class="bg-white rounded-lg px-3 py-2 text-[13px] border border-[#E5E7EB] focus:outline-none">
+                            <option>All apps</option>
+                            <option>Slack</option>
+                            <option>Apple Mail</option>
+                            <option>Obsidian</option>
+                        </select>
+                        <button type="submit"
+                            class="flex items-center gap-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[13px] font-medium rounded-lg px-3.5 py-2 shadow-[0_4px_10px_-2px_rgba(79,70,229,0.45)]"><i
+                                class="fa-solid fa-plus text-[11px]"></i>Add Word</button>
+                    </form>
+                    <div class="flex flex-wrap items-center gap-3 px-4 py-3 border-b border-[#F0F1F3]">
+                        <div class="relative flex-1 min-w-[200px]"><i
+                                class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                            <input id="dict-search" type="search" placeholder="Search dictionary…"
+                                class="w-full bg-[#F3F4F6] rounded-lg pl-8 pr-3 py-2 text-[13px] placeholder-gray-400 border border-transparent focus:outline-none focus:bg-white focus:border-[#4F46E5]/50 focus:ring-4 focus:ring-[#4F46E5]/10">
+                        </div>
+                        <span id="dict-count" class="font-mono text-[12px] text-gray-500">8 entries</span>
+                    </div>
+                    <div
+                        class="hidden md:grid grid-cols-[minmax(0,1.6fr)_110px_minmax(0,1fr)_90px_40px] gap-3 px-4 py-2 bg-[#F9FAFB] text-[11px] uppercase tracking-wide font-medium text-gray-400">
+                        <div>Word</div>
+                        <div>Type</div>
+                        <div>Scope</div>
+                        <div>Added</div>
+                        <div></div>
+                    </div>
+                    <ul id="dict-list" class="divide-y divide-[#F0F1F3]"></ul>
+                    <p id="empty" class="hidden px-4 py-8 text-center text-[13px] text-gray-400">No matching words.</p>
+                </section>
+
+                <aside id="dict-side" class="w-full xl:w-[300px] shrink-0 space-y-4">
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-4">
+                        <div class="text-[11px] uppercase tracking-wide text-gray-400 font-medium">Dictionary</div>
+                        <div class="mt-2 grid grid-cols-2 gap-3">
+                            <div>
+                                <div id="stat-total" class="font-mono text-[24px] font-medium">8</div>
+                                <div class="text-[12px] text-gray-500">Words</div>
+                            </div>
+                            <div>
+                                <div class="font-mono text-[24px] font-medium">312</div>
+                                <div class="text-[12px] text-gray-500">False flags avoided</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-xl bg-[#10B981]/[0.08] border border-[#10B981]/25 p-4 flex gap-3">
+                        <span
+                            class="w-8 h-8 rounded-full bg-[#10B981] text-white flex items-center justify-center shrink-0"><i
+                                class="fa-solid fa-lock text-xs"></i></span>
+                        <div>
+                            <div class="text-[13px] font-semibold text-[#065F46]">Stored only on this Mac</div>
+                            <p class="text-[12px] text-[#047857]/80 mt-0.5 leading-5">Saved in your encrypted local
+                                profile as <span class="font-mono">dictionary.toml</span>. Never synced to a server.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-4">
+                        <div class="text-[13px] font-semibold flex items-center gap-2"><i
+                                class="fa-solid fa-lightbulb text-[#D97706] text-xs"></i>Suggested from your writing
+                        </div>
+                        <ul class="mt-3 space-y-2 text-[13px]">
+                            <li class="flex items-center justify-between"><span
+                                    class="font-mono">Northbeam</span><button
+                                    class="text-[12px] font-medium text-[#4F46E5] hover:underline sug">Add</button></li>
+                            <li class="flex items-center justify-between"><span class="font-mono">Tauri</span><button
+                                    class="text-[12px] font-medium text-[#4F46E5] hover:underline sug">Add</button></li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+            (function () {
+                var chip = { Name: 'text-[#4F46E5] bg-[#4F46E5]/10', Jargon: 'text-[#B45309] bg-[#D97706]/10', Brand: 'text-[#047857] bg-[#10B981]/10', 'Ignore rule': 'text-gray-600 bg-gray-100' };
+                var data = [['Kubernetes', 'Jargon', 'All apps', 'Dec 18'], ['Rustacean', 'Jargon', 'All apps', 'Dec 17'], ['Priya Nair', 'Name', 'Apple Mail', 'Dec 15'], ['SQLCipher', 'Brand', 'All apps', 'Dec 12'], ['UTR', 'Jargon', 'Obsidian', 'Dec 10'], ['What\u2019sTheWord', 'Brand', 'All apps', 'Dec 9'], ['wordy-phrase', 'Ignore rule', 'Slack', 'Dec 6'], ['Northwind', 'Brand', 'Apple Mail', 'Dec 2']];
+                var list = document.getElementById('dict-list');
+                function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+                function render() {
+                    var q = document.getElementById('dict-search').value.toLowerCase(), n = 0; list.innerHTML = '';
+                    data.forEach(function (d, i) {
+                        if (q && d[0].toLowerCase().indexOf(q) < 0) return; n++;
+                        var li = document.createElement('li');
+                        li.className = 'grid md:grid-cols-[minmax(0,1.6fr)_110px_minmax(0,1fr)_90px_40px] gap-x-3 gap-y-1 items-center px-4 py-3 hover:bg-[#F9FAFB]';
+                        li.innerHTML = '<div class="font-mono text-[13px] font-medium">' + esc(d[0]) + '</div><div><span class="text-[11px] font-medium rounded-full px-2 py-0.5 ' + chip[d[1]] + '">' + d[1] + '</span></div><div class="text-[13px] text-gray-600 flex items-center gap-1.5"><i class="fa-solid ' + (d[2] === 'All apps' ? 'fa-globe' : 'fa-window-maximize') + ' text-[10px] text-gray-400"></i>' + d[2] + '</div><div class="font-mono text-[12px] text-gray-400">' + d[3] + '</div><div class="text-right"><button data-i="' + i + '" class="rm w-7 h-7 rounded-md text-gray-400 hover:text-[#DC2626] hover:bg-[#DC2626]/10" aria-label="Remove"><i class="fa-regular fa-trash-can text-xs"></i></button></div>';
+                        list.appendChild(li);
+                    });
+                    document.getElementById('empty').classList.toggle('hidden', n > 0);
+                    document.getElementById('dict-count').textContent = data.length + ' entries';
+                    document.getElementById('stat-total').textContent = data.length;
+                }
+                list.addEventListener('click', function (e) { var b = e.target.closest('.rm'); if (b) { data.splice(+b.dataset.i, 1); render(); } });
+                document.getElementById('dict-search').addEventListener('input', render);
+                function add(w, t, s) { if (!w.trim()) return; data.unshift([w.trim(), t, s, 'Today']); render(); }
+                document.getElementById('add-form').addEventListener('submit', function (e) { e.preventDefault(); var i = document.getElementById('new-word'); add(i.value, document.getElementById('new-type').value, 'All apps'); i.value = ''; });
+                document.querySelectorAll('.sug').forEach(function (b) { b.addEventListener('click', function () { add(b.parentNode.querySelector('span').textContent, 'Brand', 'All apps'); b.textContent = 'Added'; b.disabled = true; }); });
+                render();
+            })();
+    </script>
+</body>
+
+</html>

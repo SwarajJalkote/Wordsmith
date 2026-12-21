@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="uxpilot:frame" content="width=1440, height=1024, device=desktop">
+    <script>
+        window.FontAwesomeConfig = {
+            autoReplaceSvg: 'nest'
+        };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>What'sTheWord – Overview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.plot.ly/plotly-3.1.1.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', '-apple-system', 'SF Pro Text', 'sans-serif'], mono: ['JetBrains Mono', 'ui-monospace', 'monospace'] } } } }
+    </script>
+</head>
+
+<body
+    class="font-sans text-[#111827] min-h-screen bg-gradient-to-br from-[#E4E7F6] via-[#EFF0F6] to-[#F4ECE0] p-3 sm:p-6 lg:p-8">
+
+    <div id="app-window"
+        class="mx-auto w-full max-w-[1320px] bg-white rounded-xl border border-[#E5E7EB] shadow-[0_30px_80px_-20px_rgba(17,24,39,0.3)] overflow-hidden flex min-h-[820px]">
+
+        <aside id="sidebar"
+            class="hidden lg:flex w-[220px] shrink-0 flex-col bg-[#F3F4F6]/90 backdrop-blur-xl border-r border-[#E5E7EB]">
+            <div class="h-14 flex items-center px-4 gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#FF5F57]"></span><span
+                    class="w-3 h-3 rounded-full bg-[#FEBC2E]"></span><span
+                    class="w-3 h-3 rounded-full bg-[#28C840]"></span>
+            </div>
+            <div class="px-4 pb-3 flex items-center gap-2.5">
+                <span
+                    class="w-7 h-7 rounded-lg bg-[#4F46E5] text-white text-xs font-semibold flex items-center justify-center">W</span>
+                <span class="text-[14px] font-semibold">What'sTheWord</span>
+            </div>
+            <nav id="nav" class="px-2.5 space-y-0.5 text-[13px] font-medium">
+                <a href="#"
+                    class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#4F46E5] text-white shadow-sm"><i
+                        class="fa-solid fa-gauge-high w-4 text-center"></i>Overview</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-layer-group w-4 text-center text-gray-400"></i>Rule Packs</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-route w-4 text-center text-gray-400"></i>App Routing</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-microchip w-4 text-center text-gray-400"></i>Local AI Engine</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-book w-4 text-center text-gray-400"></i>Custom Dictionary</a>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-600 hover:bg-black/5"><i
+                        class="fa-solid fa-shield-halved w-4 text-center text-gray-400"></i>Privacy &amp;
+                    Permissions</a>
+            </nav>
+            <div id="engine-card" class="mt-auto m-3 rounded-xl bg-white/80 border border-[#E5E7EB] p-3">
+                <div class="flex items-center gap-2 text-[12px] font-medium"><i
+                        class="fa-brands fa-rust text-gray-700"></i>Rust Engine <span
+                        class="font-mono text-[11px] text-gray-500">v0.4</span></div>
+                <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#047857]"><span
+                        class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Local Mode Active</div>
+            </div>
+        </aside>
+
+        <main id="main" class="flex-1 min-w-0 flex flex-col bg-[#F9FAFB]">
+            <div id="page-header"
+                class="px-5 sm:px-8 pt-6 pb-5 bg-white border-b border-[#E5E7EB] flex flex-wrap items-center gap-3">
+                <div class="mr-auto">
+                    <h1 class="text-[22px] font-semibold tracking-tight">Overview</h1>
+                    <p class="mt-1 text-[14px] text-gray-500">Your writing assistant at a glance. Everything below was
+                        computed on this Mac.</p>
+                </div>
+                <label class="flex items-center gap-3 text-[13px] font-medium"><span>Checking</span>
+                    <span class="relative inline-flex cursor-pointer"><input type="checkbox" checked
+                            class="peer sr-only" aria-label="Master toggle"><span
+                            class="w-[42px] h-6 rounded-full bg-gray-300 peer-checked:bg-[#4F46E5] transition-colors"></span><span
+                            class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-[18px]"></span></span></label>
+            </div>
+
+            <div class="flex-1 px-5 sm:px-8 py-6 space-y-5">
+
+                <div id="status-banner"
+                    class="rounded-xl bg-[#10B981]/[0.08] border border-[#10B981]/25 px-4 py-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span class="w-8 h-8 rounded-full bg-[#10B981] text-white flex items-center justify-center"><i
+                            class="fa-solid fa-lock text-sm"></i></span>
+                    <div class="mr-auto">
+                        <div class="text-[13px] font-semibold text-[#065F46]">Protected &amp; 100% Local</div>
+                        <div class="text-[12px] text-[#047857]/80">No network requests from the checker. Password fields
+                            are never read.</div>
+                    </div>
+                    <span
+                        class="font-mono text-[12px] font-medium text-[#047857] bg-white border border-[#10B981]/30 rounded-full px-3 py-1">0
+                        bytes sent</span>
+                </div>
+
+                <section id="stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-4">
+                        <div class="text-[12px] text-gray-500 font-medium">Words checked today</div>
+                        <div class="mt-1.5 font-mono text-[26px] font-medium">1,482</div>
+                        <div class="text-[12px] text-[#047857] mt-0.5">+12% vs yesterday</div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-4">
+                        <div class="text-[12px] text-gray-500 font-medium">Suggestions accepted</div>
+                        <div class="mt-1.5 font-mono text-[26px] font-medium">87</div>
+                        <div class="text-[12px] text-gray-500 mt-0.5">of 121 shown · 72%</div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-4">
+                        <div class="text-[12px] text-gray-500 font-medium">Avg latency</div>
+                        <div class="mt-1.5 font-mono text-[26px] font-medium">4ms</div>
+                        <div class="text-[12px] text-gray-500 mt-0.5">p99 · <span class="font-mono">11ms</span></div>
+                    </div>
+                    <div class="bg-white border border-[#E5E7EB] rounded-xl p-4">
+                        <div class="text-[12px] text-gray-500 font-medium">Active packs</div>
+                        <div class="mt-1.5 font-mono text-[26px] font-medium">3</div>
+                        <div class="text-[12px] text-gray-500 mt-0.5">265 rules loaded</div>
+                    </div>
+                </section>
+
+                <div class="grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-5">
+                    <section id="chart-card" class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <h2 class="text-[15px] font-semibold">Issues caught this week</h2>
+                                <p class="text-[12px] text-gray-500 mt-0.5">By category</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-[11px] text-gray-500"><span
+                                    class="flex items-center gap-1"><span
+                                        class="w-2 h-2 rounded-full bg-[#DC2626]"></span>Grammar</span><span
+                                    class="flex items-center gap-1"><span
+                                        class="w-2 h-2 rounded-full bg-[#D97706]"></span>Clarity</span><span
+                                    class="flex items-center gap-1"><span
+                                        class="w-2 h-2 rounded-full bg-[#4F46E5]"></span>Style</span></div>
+                        </div>
+                        <div id="week-chart" class="mt-3 w-full h-[300px]"></div>
+                    </section>
+
+                    <section id="top-rules" class="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                        <div class="flex items-center justify-between mb-2">
+                            <h2 class="text-[15px] font-semibold">Top rules</h2><a href="#"
+                                class="text-[12px] font-medium text-[#4F46E5]">Manage packs</a>
+                        </div>
+                        <ul class="divide-y divide-[#F0F1F3]">
+                            <li class="py-3 flex items-center gap-3"><span
+                                    class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span><span
+                                    class="flex-1 font-mono text-[13px]">avoid-weasel-words</span><span
+                                    class="font-mono text-[12px] text-gray-500">128</span></li>
+                            <li class="py-3 flex items-center gap-3"><span
+                                    class="w-2.5 h-2.5 rounded-full bg-[#4F46E5]"></span><span
+                                    class="flex-1 font-mono text-[13px]">prefer-active-voice</span><span
+                                    class="font-mono text-[12px] text-gray-500">96</span></li>
+                            <li class="py-3 flex items-center gap-3"><span
+                                    class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span><span
+                                    class="flex-1 font-mono text-[13px]">wordy-phrase</span><span
+                                    class="font-mono text-[12px] text-gray-500">74</span></li>
+                            <li class="py-3 flex items-center gap-3"><span
+                                    class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span><span
+                                    class="flex-1 font-mono text-[13px]">api-name-camel-case</span><span
+                                    class="font-mono text-[12px] text-gray-500">41</span></li>
+                            <li class="py-3 flex items-center gap-3"><span
+                                    class="w-2.5 h-2.5 rounded-full bg-[#DC2626]"></span><span
+                                    class="flex-1 font-mono text-[13px]">subject-verb-agree</span><span
+                                    class="font-mono text-[12px] text-gray-500">29</span></li>
+                        </ul>
+                        <div class="mt-3 pt-3 border-t border-[#F0F1F3]">
+                            <div class="text-[11px] uppercase tracking-wide text-gray-400 font-medium mb-2">Currently
+                                watching</div>
+                            <div class="flex flex-wrap gap-2 text-[12px]">
+                                <span class="inline-flex items-center gap-1.5 bg-[#F3F4F6] rounded-full px-2.5 py-1"><i
+                                        class="fa-brands fa-slack text-[#4A154B]"></i>Slack</span>
+                                <span class="inline-flex items-center gap-1.5 bg-[#F3F4F6] rounded-full px-2.5 py-1"><i
+                                        class="fa-solid fa-envelope text-[#2563EB]"></i>Apple Mail</span>
+                                <span class="inline-flex items-center gap-1.5 bg-[#F3F4F6] rounded-full px-2.5 py-1"><i
+                                        class="fa-regular fa-gem text-[#7C3AED]"></i>Obsidian</span>
+                                <span
+                                    class="inline-flex items-center gap-1.5 bg-gray-100 text-gray-500 rounded-full px-2.5 py-1"><i
+                                        class="fa-solid fa-lock text-[10px]"></i>1Password paused</span>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        window.addEventListener('load', function () {
+            try {
+                var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                var mk = function (n, c, y) { return { type: 'bar', name: n, x: days, y: y, marker: { color: c, cornerradius: 3 }, hovertemplate: '<b>%{x}</b><br>' + n + ': %{y}<extra></extra>' }; };
+                Plotly.newPlot('week-chart', [mk('Grammar', '#DC2626', [18, 22, 15, 26, 20, 6, 9]), mk('Clarity', '#D97706', [30, 34, 28, 41, 36, 11, 15]), mk('Style', '#4F46E5', [12, 16, 14, 19, 15, 5, 8])],
+                    {
+                        barmode: 'stack', bargap: 0.4, showlegend: false, margin: { t: 8, r: 8, b: 32, l: 32 }, plot_bgcolor: '#FFFFFF', paper_bgcolor: '#FFFFFF', font: { family: 'Inter, sans-serif', size: 12, color: '#6B7280' },
+                        xaxis: { fixedrange: true }, yaxis: { gridcolor: '#F3F4F6', zeroline: false, fixedrange: true },
+                        hoverlabel: { bgcolor: '#111827', font: { color: '#fff', family: 'Inter, sans-serif' } }
+                    },
+                    { responsive: true, displayModeBar: false, displaylogo: false });
+            } catch (e) { document.getElementById('week-chart').innerHTML = '<p style="padding:24px;color:#6B7280">Chart unavailable.</p>'; }
+        });
+    </script>
+</body>
+
+</html>
