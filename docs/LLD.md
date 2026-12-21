@@ -1,4 +1,4 @@
-# What'sTheWord — Low-Level Design (LLD) & Local DB Schemas
+# Wordsmith — Low-Level Design (LLD) & Local DB Schemas
 
 > **Scope:** Structural boilerplate for all macOS screens (`apps/macos`), aligned 1:1 with `crates/wtw-core` wire types and `uxpilot/*.html`. Zero business logic implemented yet.
 
@@ -7,8 +7,8 @@
 ## 1. Module & Dependency Graph
 
 ```text
-WhatsTheWordApp (executable, @main)
-    └── depends on ──▶ WhatsTheWordUI (library)
+WordsmithApp (executable, @main)
+    └── depends on ──▶ WordsmithUI (library)
                           ├── Domain/Schemas.swift        (Codable + Sendable wire/DB models)
                           ├── Domain/DesignTokens.swift   (Colors, radii, widths from uxpilot/)
                           ├── Domain/Protocols.swift      (Service & store contracts)
@@ -54,7 +54,7 @@ In Phase 2, `StubServices` will be swapped for `UniFFIServices` wrapping `crates
 
 ## 3. Local Storage / DB Schemas
 
-All data lives locally under `~/.config/whats_the_word/` (zero network telemetry).
+All data lives locally under `~/.config/wordsmith/` (zero network telemetry).
 
 ### 3.1 `macos.toml` (`MacosConfigSchema` ↔ `wtw_core::MacosConfig`)
 - `master_enabled: Bool?`
@@ -110,7 +110,7 @@ CREATE TABLE dismissed_terms (
 );
 ```
 
-### 3.4 In-Memory Core Wire Models (`wtw_core` ↔ `WhatsTheWordUI`)
+### 3.4 In-Memory Core Wire Models (`wtw_core` ↔ `WordsmithUI`)
 - `DiagnosticSchema`: `rule_id`, `rule_name`, `pack_id`, `category`, `severity`, `span`, `matched_text`, `message`, `replacement`, `suggestions`, `slm_prompt`
 - `SpanSchema`: `byte_start`, `byte_end`, `utf16_start`, `utf16_end`, `line`, `column`
 - `LintResultSchema`: `diagnostics`, `latency_us`, `word_count`, `active_packs`

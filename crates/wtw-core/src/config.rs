@@ -118,7 +118,7 @@ pub struct MacosConfig {
 
 impl MacosConfig {
     pub fn default_config_dir() -> Option<PathBuf> {
-        std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config/whats_the_word"))
+        std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config/wordsmith"))
     }
 
     pub fn load_or_default(path: &Path) -> Result<Self> {

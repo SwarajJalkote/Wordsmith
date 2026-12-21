@@ -37,7 +37,7 @@ impl Dictionary {
         }
         let mut sorted: Vec<&str> = self.words.iter().map(String::as_str).collect();
         sorted.sort_unstable();
-        let mut content = String::from("# What'sTheWord custom dictionary (one entry per line)\n");
+        let mut content = String::from("# Wordsmith custom dictionary (one entry per line)\n");
         for word in sorted {
             content.push_str(word);
             content.push('\n');

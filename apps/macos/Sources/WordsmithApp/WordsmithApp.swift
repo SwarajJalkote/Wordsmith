@@ -1,8 +1,8 @@
 import SwiftUI
-import WhatsTheWordUI
+import WordsmithUI
 
 @main
-struct WhatsTheWordApp: App {
+struct WordsmithApp: App {
     @StateObject private var coordinator: AppCoordinator
 
     init() {
@@ -12,12 +12,12 @@ struct WhatsTheWordApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("What'sTheWord", systemImage: "text.badge.checkmark") {
+        MenuBarExtra("Wordsmith", systemImage: "text.badge.checkmark") {
             MenuBarPopoverView(coordinator: coordinator)
         }
         .menuBarExtraStyle(.window)
 
-        Window("What'sTheWord Settings", id: "settings") {
+        Window("Wordsmith Settings", id: "settings") {
             SettingsShellView(coordinator: coordinator)
         }
     }

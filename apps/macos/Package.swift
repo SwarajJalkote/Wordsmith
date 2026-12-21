@@ -2,28 +2,28 @@
 import PackageDescription
 
 let package = Package(
-    name: "WhatsTheWord",
+    name: "Wordsmith",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .library(name: "WhatsTheWordUI", targets: ["WhatsTheWordUI"]),
-        .executable(name: "WhatsTheWordApp", targets: ["WhatsTheWordApp"])
+        .library(name: "WordsmithUI", targets: ["WordsmithUI"]),
+        .executable(name: "WordsmithApp", targets: ["WordsmithApp"])
     ],
     targets: [
         .target(
-            name: "WhatsTheWordUI",
-            path: "Sources/WhatsTheWordUI"
+            name: "WordsmithUI",
+            path: "Sources/WordsmithUI"
         ),
         .executableTarget(
-            name: "WhatsTheWordApp",
-            dependencies: ["WhatsTheWordUI"],
-            path: "Sources/WhatsTheWordApp"
+            name: "WordsmithApp",
+            dependencies: ["WordsmithUI"],
+            path: "Sources/WordsmithApp"
         ),
         .testTarget(
-            name: "WhatsTheWordTests",
-            dependencies: ["WhatsTheWordUI"],
-            path: "Tests/WhatsTheWordTests"
+            name: "WordsmithTests",
+            dependencies: ["WordsmithUI"],
+            path: "Tests/WordsmithTests"
         )
     ]
 )

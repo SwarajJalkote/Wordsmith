@@ -13,7 +13,7 @@ public struct AccessibilityOnboardingView: View {
             HStack(spacing: 12) {
                 BrandMarkView(size: 40)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Welcome to What'sTheWord")
+                    Text("Welcome to Wordsmith")
                         .font(.system(size: 20, weight: .semibold))
                     Text("100% local, zero-telemetry writing assistant for macOS.")
                         .font(.system(size: 13))
@@ -32,7 +32,7 @@ public struct AccessibilityOnboardingView: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(coordinator.accessibilityGranted ? DesignTokens.Colors.successTextDark : DesignTokens.Colors.ink)
 
-                    Text("What'sTheWord uses Accessibility APIs to inspect only the focused text field after a typing pause. Password fields (AXSecureTextField), 1Password, and Terminal are protected automatically.")
+                    Text("Wordsmith uses Accessibility APIs to inspect only the focused text field after a typing pause. Password fields (AXSecureTextField), 1Password, and Terminal are protected automatically.")
                         .font(.system(size: 13))
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
                 }

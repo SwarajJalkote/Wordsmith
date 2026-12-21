@@ -15,7 +15,7 @@ public struct CustomDictionaryView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Custom Dictionary")
                             .font(.system(size: 22, weight: .semibold))
-                        Text("Teach What'sTheWord your names, jargon and brands so they're never flagged.")
+                        Text("Teach Wordsmith your names, jargon and brands so they're never flagged.")
                             .font(.system(size: 14))
                             .foregroundStyle(DesignTokens.Colors.textSecondary)
                     }

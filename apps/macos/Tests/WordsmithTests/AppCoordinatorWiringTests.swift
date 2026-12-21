@@ -1,5 +1,5 @@
 import Testing
-@testable import WhatsTheWordUI
+@testable import WordsmithUI
 
 @Suite("AppCoordinator Wiring")
 @MainActor

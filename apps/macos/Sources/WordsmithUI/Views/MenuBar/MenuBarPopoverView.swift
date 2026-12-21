@@ -15,7 +15,7 @@ public struct MenuBarPopoverView: View {
                 HStack(spacing: 10) {
                     BrandMarkView(size: 32)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("What'sTheWord")
+                        Text("Wordsmith")
                             .font(.system(size: 15, weight: .semibold))
                         Text((coordinator.config.masterEnabled ?? true) ? "Checking as you type" : "Paused everywhere")
                             .font(.system(size: 11))

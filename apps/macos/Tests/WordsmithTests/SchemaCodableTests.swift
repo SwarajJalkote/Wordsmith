@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import WhatsTheWordUI
+@testable import WordsmithUI
 
 @Suite("Schema Codable & Core Parity")
 struct SchemaCodableTests {

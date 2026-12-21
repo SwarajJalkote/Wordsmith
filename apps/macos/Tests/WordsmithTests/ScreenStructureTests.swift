@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import WhatsTheWordUI
+@testable import WordsmithUI
 
 @Suite("Screen Structure")
 @MainActor

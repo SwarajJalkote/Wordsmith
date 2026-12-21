@@ -1,4 +1,4 @@
-# What'sTheWord
+# Wordsmith
 
 > **A zero-telemetry, sub-10ms local writing linter with a native macOS system-wide overlay.**
 
@@ -7,7 +7,7 @@
 [![Core: Rust](https://img.shields.io/badge/core-Rust-orange.svg)](#tech-stack)
 [![Privacy: 100% Local](https://img.shields.io/badge/privacy-100%25%20local-green.svg)](#privacy-guardrails)
 
-**What'sTheWord** (`whats_the_word`) is an open-source, local-first alternative to cloud writing assistants like Grammarly Desktop. It runs directly on your machine across *any* macOS application—Docs, Slack, iMessage, Mail, browsers, and AI chat prompts—combining deterministic Rust-based grammar/style linting with optional, on-device Small Language Models (SLMs).
+**Wordsmith** (`wordsmith`) is an open-source, local-first alternative to cloud writing assistants like Grammarly Desktop. It runs directly on your machine across *any* macOS application—Docs, Slack, iMessage, Mail, browsers, and AI chat prompts—combining deterministic Rust-based grammar/style linting with optional, on-device Small Language Models (SLMs).
 
 No subscriptions. No cloud keystroke logging. No Electron bloat.
 
@@ -16,7 +16,7 @@ No subscriptions. No cloud keystroke logging. No Electron bloat.
 
 ---
 
-## Why What'sTheWord?
+## Why Wordsmith?
 
 - **100% Local & Private:** Your text never leaves your device. The core daemon compiles with zero outbound network permissions.
 - **Sub-10ms Latency:** Powered by a Rust deterministic engine, linting runs on every typing pause without lag.
@@ -28,7 +28,7 @@ No subscriptions. No cloud keystroke logging. No Electron bloat.
 
 ## Architecture Overview
 
-What'sTheWord separates its cross-platform Rust linting core from a lightweight, native macOS Accessibility & Overlay daemon:
+Wordsmith separates its cross-platform Rust linting core from a lightweight, native macOS Accessibility & Overlay daemon:
 
 1. **Tier 1 — Deterministic Engine (Rust → Native + WASM):**
    Tokenizes text and executes fast AST, regex, and dictionary checks (spelling, passive voice, weak verbs, jargon, and domain style guides) in `<5ms`.
@@ -94,7 +94,7 @@ whats_the_word/
 
 ## Configuration & Examples
 
-### 1. macOS App-Aware Routing (`~/.config/whats_the_word/macos.toml`)
+### 1. macOS App-Aware Routing (`~/.config/wordsmith/macos.toml`)
 
 ```toml
 [overlay]

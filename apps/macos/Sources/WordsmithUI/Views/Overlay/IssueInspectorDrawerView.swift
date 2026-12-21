@@ -21,7 +21,7 @@ public struct IssueInspectorDrawerView: View {
             HStack {
                 HStack(spacing: 8) {
                     BrandMarkView(size: 24)
-                    Text("What'sTheWord")
+                    Text("Wordsmith")
                         .font(.system(size: 14, weight: .semibold))
                 }
                 Spacer()

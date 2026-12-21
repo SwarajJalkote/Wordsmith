@@ -8,14 +8,14 @@ public protocol EngineServiceProtocol: Sendable {
     func fetchRules(packID: String) -> [RuleSummarySchema]
 }
 
-/// Contract for persisting `~/.config/whats_the_word/macos.toml`.
+/// Contract for persisting `~/.config/wordsmith/macos.toml`.
 public protocol ConfigStoreProtocol: Sendable {
     func loadConfig() -> MacosConfigSchema
     func saveConfig(_ config: MacosConfigSchema)
     func loadAppRoutes() -> [AppRouteRecord]
 }
 
-/// Contract for persisting `~/.config/whats_the_word/dictionary.toml`.
+/// Contract for persisting `~/.config/wordsmith/dictionary.toml`.
 public protocol DictionaryStoreProtocol: Sendable {
     func loadEntries() -> [DictionaryEntrySchema]
     func loadStats() -> DictionaryStatsSchema

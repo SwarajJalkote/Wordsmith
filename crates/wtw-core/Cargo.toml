@@ -3,7 +3,7 @@ name = "wtw-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Deterministic, sub-10ms local writing linter engine for What'sTheWord"
+description = "Deterministic, sub-10ms local writing linter engine for Wordsmith"
 
 [dependencies]
 regex.workspace = true

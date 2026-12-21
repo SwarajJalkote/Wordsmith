@@ -18,7 +18,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 
 unset _WTW_SCRIPT_PATH _WTW_ROOT
 
-echo "Activated What'sTheWord local toolchain:"
+echo "Activated Wordsmith local toolchain:"
 echo "  RUSTUP_HOME=$RUSTUP_HOME"
 echo "  CARGO_HOME=$CARGO_HOME"
 command -v rustc >/dev/null 2>&1 && echo "  rustc: $(rustc --version)"

@@ -3,7 +3,7 @@ name = "wtw-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "CLI for What'sTheWord deterministic writing linter"
+description = "CLI for Wordsmith deterministic writing linter"
 
 [[bin]]
 name = "wtw"

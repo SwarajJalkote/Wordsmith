@@ -1,4 +1,4 @@
-# What'sTheWord — Master Development Plan
+# Wordsmith — Master Development Plan
 
 > **Single source of truth** mapping every HTML prototype and screenshot in `uxpilot/` to the Rust core (`crates/`), rule packs (`packs/`), and native macOS app (`apps/macos`).  
 > **Companion docs:** [README.md](README.md) · **Last synced with:** commit `ea3dc86` + new `uxpilot/overview_page.html` and `uxpilot/custom-dictionary-page.html`.
@@ -67,7 +67,7 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 ### 2.4 Shared Settings Shell (used by all 5 Settings HTML files)
 - **Window (`#app-window`):** `max-w-[1320px]`, `min-h-[820px]`, rounded-xl border `#E5E7EB`.
 - **Left Sidebar (`#sidebar`, `220px`, `#F3F4F6/90`):**
-  - macOS traffic lights + `W` logo + `What'sTheWord`.
+  - macOS traffic lights + `W` logo + `Wordsmith`.
   - Nav items (`#nav`): `Overview`, `Rule Packs`, `App Routing`, `Local AI Engine`, `Custom Dictionary`, `Privacy & Permissions`.
   - Bottom card (`#engine-card`): `Rust Engine v0.4` + pulsing `#10B981` `Local Mode Active` dot.
 
@@ -189,7 +189,7 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [ ] **T3.1:** SwiftPM app skeleton (`LSUIElement = true`), `NSStatusItem` (`W` badge + status dot), and Accessibility Permission Onboarding (`AXIsProcessTrustedWithOptions`).
 - [ ] **T3.2:** `AccessibilityMonitor` (`AXObserver` + `NSWorkspace.didActivateApplicationNotification`), hard-blocked enforcement (`1Password`, `Bitwarden`, Keychain), `AXSecureTextField` auto-pause, shielded-by-default apps (`Terminal`, `iTerm2`), and ~250ms debounced reads.
 - [ ] **T3.3:** Reliable text replacement engine: direct `AXUIElementSetAttributeValue` primary path + atomic clipboard-preserving fallback for Electron/Chromium/web apps + stale-text guard.
-- [ ] **T3.4:** `ContextRouter` backed by `~/.config/whats_the_word/macos.toml` and per-app temporary pause state.
+- [ ] **T3.4:** `ContextRouter` backed by `~/.config/wordsmith/macos.toml` and per-app temporary pause state.
 - [ ] **T3.5:** Non-activating `NSPanel` overlays:
   - Floating status pill ([screen-overlay.html](uxpilot/screen-overlay.html)).
   - Caret-anchored suggestion popover with `Apply`, `Ignore`, `Add to Dictionary` ([screen-overlay.html](uxpilot/screen-overlay.html)).

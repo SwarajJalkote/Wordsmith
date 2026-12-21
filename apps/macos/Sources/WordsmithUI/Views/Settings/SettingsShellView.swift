@@ -23,7 +23,7 @@ public struct SettingsShellView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 BrandMarkView(size: 28)
-                Text("What'sTheWord")
+                Text("Wordsmith")
                     .font(.system(size: 14, weight: .semibold))
             }
             .padding(.horizontal, 14)
