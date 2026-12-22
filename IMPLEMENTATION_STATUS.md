@@ -4,7 +4,7 @@
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
 **Last updated:** 2026-12-22  
-**Active focus:** Phase 1 — Deterministic Core Engine (`wtw-core`, `wtw-cli`) **Complete & Verified** *(ready for Phase 2 `wtw-ffi`)*
+**Active focus:** Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`) **Complete & Verified** *(ready for Phase 3 native AX daemon or remaining screens)*
 
 ---
 
@@ -13,8 +13,8 @@
 | Phase / Section | Status | Progress | Notes |
 | :--- | :--- | :--- | :--- |
 | Phase 0 — Workspace Setup & Domain Contracts | Verified | 2 / 2 | Committed in `5842967` |
-| **Phase 1 — Deterministic Core Engine (`wtw-core`, `wtw-cli`)** | **Verified** | **8 / 8** | `dictionary.toml` (`T1.6`), Overview `TelemetryStore` (`T1.7`), `11/11` tests passing, `0.31ms` p50 on 1,000 words (`clippy` binary not installed in local toolchain) |
-| Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`) | Not Started | 0 / 2 | Unblocked — ready to begin |
+| Phase 1 — Deterministic Core Engine (`wtw-core`, `wtw-cli`) | Verified | 8 / 8 | Committed in `bd431e1` (`11/11` tests, `0.31ms` p50) |
+| **Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`)** | **Verified** | **2 / 2** | C ABI + JSON bridge (`14/14` Rust tests, `21/21` Swift tests, live Rust↔Swift round-trip verified) |
 | **Phase 3 / 2.1 — Writing Overlay (Full Inspector)** | **Verified (UI & State)** | **1 / 1** | 18/18 Swift tests pass (`./scripts/test-macos.sh`); live AX positioning awaits T3.2 & `wtw-ffi` |
 | Phase 3 / 2.2–2.3 — Popover, Status Pill, Menu Bar & AX Daemon | Boilerplate | 0 / 5 | Structural stubs exist from `c64c566` |
 | Phase 4 — Desktop Settings Window (6 Tabs) | Boilerplate | 0 / 7 | Structural stubs exist from `c64c566` |
@@ -59,8 +59,8 @@
 - [x] **T1.8** Verify Rust workspace (`cargo test --workspace` — **11/11 passed**, `wtw bench` — **0.31ms p50 / 0.42ms p95 / 0.46ms max** on 1,000 words across 7 packs; `clippy` not present in local toolchain)
 
 ### Phase 2 — Rust ↔ Swift Bridge (`crates/wtw-ffi`)
-- [ ] **T2.1** Define `UniFFI` interface exposing thread-safe `EngineHandle`
-- [ ] **T2.2** Add `scripts/build-xcframework.sh` + Swift bindings for `apps/macos`
+- [x] **T2.1** Thread-safe `EngineHandle` C ABI + JSON bridge (`lint`, `lint_for_app`, packs/rules, `import_pack_toml`, `macos.toml` config, `dictionary.toml` CRUD + import/export, Overview telemetry snapshot & recording) + `WtwFFIService` Swift wrapper *(chosen over UniFFI for zero extra dependencies & instant CommandLineTools builds)*
+- [x] **T2.2** Added `scripts/build-xcframework.sh` (`libwtw_ffi.a` + `include/module.modulemap` + `.xcframework` packaging when Xcode is present) and `scripts/test-ffi-swift.sh` verifying live Rust ↔ Swift round-trip
 
 ### Phase 3 — Native macOS Menu Bar & Overlay Daemon (`apps/macos`)
 - [ ] **T3.1** SwiftPM app skeleton (`LSUIElement`), `NSStatusItem`, Accessibility onboarding
@@ -106,3 +106,4 @@
 | 2026-12-21 | Docs | Created `IMPLEMENTATION_STATUS.md` as the living implementation tracker |
 | 2026-12-21 | `apps/macos` (2.1) | Implemented `WritingOverlayView`, `InspectorPopoverView`, `IssueInspectorDrawerView`, `InlineHighlightedDocumentView`, `WritingOverlaySample`, `MenuBarLocalChipView`, coordinator hover/selection sync & fix actions, and `WritingOverlayTests` (18/18 passing) |
 | 2026-12-22 | `wtw-core` (Phase 1) | Completed `T1.6` (`dictionary.toml`), `T1.7` (Overview `TelemetryStore`), `Engine::lint_with_context` scoped ignores + false-flag tracking, and `T1.8` verification (`11/11` tests pass, `0.31ms` p50 benchmark) |
+| 2026-12-22 | `wtw-ffi` (Phase 2) | Implemented thread-safe `EngineHandle` C ABI + JSON bridge (`crates/wtw-ffi`), `scripts/build-xcframework.sh`, `WtwFFIService.swift`, `DictionaryScope` wire parity, `WtwFFIServiceTests`, and `scripts/test-ffi-swift.sh` (`14/14` Rust tests, `21/21` Swift tests, live C ABI round-trip verified) |

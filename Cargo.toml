@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/wtw-core",
     "crates/wtw-cli",
+    "crates/wtw-ffi",
 ]
 
 [workspace.package]

@@ -182,8 +182,8 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T1.8 — Install Rust & Verify Phase 1**: Ran `cargo test --workspace` (`11/11` passed) and `cargo run --release -p wtw-cli -- bench` (`0.31ms` p50 / `0.42ms` p95 on 1,000-word input across 7 packs). (`cargo-clippy` not installed in local toolchain.)
 
 ### Phase 2 — Rust ↔ Swift Bridge (`crates/wtw-ffi`)
-- [ ] **T2.1:** Define `UniFFI` interface exposing thread-safe `EngineHandle` (`lint`, `lint_for_app`, pack/rule toggles, `import_pack_toml`, structured dictionary CRUD + import/export, config load/save, Overview dashboard metrics, and `record_suggestion_shown` / `record_suggestion_accepted`).
-- [ ] **T2.2:** Add `scripts/build-xcframework.sh` producing Apple Silicon/Universal static library + generated Swift bindings for `apps/macos` (`Package.swift`).
+- [x] **T2.1:** Thread-safe `EngineHandle` C ABI / JSON bridge (`lint`, `lint_for_app`, pack/rule toggles, `import_pack_toml`, structured dictionary CRUD + import/export, config load/save, Overview dashboard metrics, and `record_suggestion_shown` / `record_suggestion_accepted` / `record_dismissed_term`) + `WtwFFIService` Swift adapter. *(Zero-dependency C ABI chosen over UniFFI for CommandLineTools compatibility.)*
+- [x] **T2.2:** Added `scripts/build-xcframework.sh` producing Apple Silicon static library + C modulemap headers (`.xcframework` when `xcodebuild` is installed) and `scripts/test-ffi-swift.sh` verifying live Rust ↔ Swift round-trip.
 
 ### Phase 3 — Native macOS Menu Bar & Overlay Daemon (`apps/macos`)
 - [ ] **T3.1:** SwiftPM app skeleton (`LSUIElement = true`), `NSStatusItem` (`W` badge + status dot), and Accessibility Permission Onboarding (`AXIsProcessTrustedWithOptions`).

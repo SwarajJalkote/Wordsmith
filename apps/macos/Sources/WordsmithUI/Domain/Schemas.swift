@@ -413,6 +413,26 @@ public enum DictionaryScope: Codable, Sendable, Equatable, Hashable {
         case .app(let bundleID): bundleID
         }
     }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        if raw.isEmpty || raw.caseInsensitiveCompare("all_apps") == .orderedSame {
+            self = .allApps
+        } else {
+            self = .app(bundleID: raw)
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .allApps:
+            try container.encode("all_apps")
+        case .app(let bundleID):
+            try container.encode(bundleID)
+        }
+    }
 }
 
 public struct DictionaryEntrySchema: Codable, Sendable, Equatable, Identifiable {

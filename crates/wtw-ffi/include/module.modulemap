@@ -1,0 +1,4 @@
+module WtwFFI {
+    header "wtw_ffi.h"
+    export *
+}

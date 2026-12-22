@@ -1,0 +1,15 @@
+[package]
+name = "wtw-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Thread-safe C ABI / JSON bridge exposing wtw-core to Swift and macOS"
+
+[lib]
+name = "wtw_ffi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+wtw-core.workspace = true

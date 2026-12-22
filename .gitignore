@@ -3,5 +3,6 @@ target/
 .swiftpm/
 .toolchain/
 *.xcframework/
+apps/macos/Frameworks/
 *.DS_Store
 *.gguf
