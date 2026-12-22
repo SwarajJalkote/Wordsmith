@@ -201,11 +201,47 @@ fn http_request(
 
     let mut raw = Vec::new();
     stream.read_to_end(&mut raw).map_err(|e| e.to_string())?;
-    let text = String::from_utf8_lossy(&raw);
-    let Some((_, body_part)) = text.split_once("\r\n\r\n") else {
-        return Err("Malformed HTTP response from local model server.".to_string());
-    };
-    Ok(body_part.to_string())
+    let sep = raw
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .ok_or_else(|| "Malformed HTTP response from local model server.".to_string())?;
+    let header_str = String::from_utf8_lossy(&raw[..sep]).to_ascii_lowercase();
+    let body_bytes = &raw[sep + 4..];
+
+    if header_str.contains("transfer-encoding: chunked") {
+        let decoded = decode_chunked_body(body_bytes)?;
+        String::from_utf8(decoded).map_err(|e| format!("Invalid UTF-8 from local model: {e}"))
+    } else {
+        String::from_utf8(body_bytes.to_vec())
+            .map_err(|e| format!("Invalid UTF-8 from local model: {e}"))
+    }
+}
+
+fn decode_chunked_body(mut input: &[u8]) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    loop {
+        let Some(pos) = input.windows(2).position(|w| w == b"\r\n") else {
+            return Err("Malformed chunked HTTP response.".to_string());
+        };
+        let size_line = std::str::from_utf8(&input[..pos])
+            .map_err(|_| "Invalid chunk size encoding.".to_string())?;
+        let size_hex = size_line.split(';').next().unwrap_or("").trim();
+        let size = usize::from_str_radix(size_hex, 16)
+            .map_err(|_| format!("Invalid chunk size '{size_hex}'."))?;
+        input = &input[pos + 2..];
+        if size == 0 {
+            break;
+        }
+        if input.len() < size {
+            return Err("Truncated chunked HTTP response.".to_string());
+        }
+        out.extend_from_slice(&input[..size]);
+        input = &input[size..];
+        if input.starts_with(b"\r\n") {
+            input = &input[2..];
+        }
+    }
+    Ok(out)
 }
 
 #[cfg(test)]
@@ -223,5 +259,12 @@ mod tests {
         );
         assert!(res.is_err());
         assert!(res.unwrap_err().contains("non-local"));
+    }
+
+    #[test]
+    fn decodes_chunked_http_json_body() {
+        let chunked = b"7\r\n{\"ok\":t\r\n4\r\nrue}\r\n0\r\n\r\n";
+        let decoded = decode_chunked_body(chunked).unwrap();
+        assert_eq!(String::from_utf8(decoded).unwrap(), "{\"ok\":true}");
     }
 }
