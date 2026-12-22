@@ -375,6 +375,22 @@ fn load_html(web_dir: Option<&Path>, filename: &str, fallback: &str) -> String {
         .unwrap_or_else(|| fallback.to_string())
 }
 
+fn ui_version(web_dir: Option<&Path>) -> String {
+    if let Some(meta) = web_dir
+        .map(|d| d.join("app.html"))
+        .and_then(|p| std::fs::metadata(p).ok())
+    {
+        let mtime = meta
+            .modified()
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        return format!("{}-{mtime}", meta.len());
+    }
+    format!("{}-{}", env!("CARGO_PKG_VERSION"), APP_HTML_EMBEDDED.len())
+}
+
 fn handle_connection(
     mut stream: TcpStream,
     state: &Arc<Mutex<SandboxState>>,
@@ -428,7 +444,12 @@ fn handle_connection(
         }
         ("GET", "/api/health") => send_json(
             &mut stream,
-            &json!({ "ok": true, "local_only": true, "bytes_sent_externally": 0 }),
+            &json!({
+                "ok": true,
+                "local_only": true,
+                "bytes_sent_externally": 0,
+                "ui_version": ui_version(web_dir),
+            }),
         ),
         ("GET", "/api/state") => {
             let guard = state.lock().unwrap();

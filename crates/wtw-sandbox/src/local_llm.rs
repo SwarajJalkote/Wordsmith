@@ -122,6 +122,7 @@ pub fn probe_status() -> LocalLlmStatus {
 /// Intentionally skips fuzzy dictionary spellcheck (`GRM-0102`) so valid words not in the
 /// small embedded list (like `logs`, `roll`, `asking`, `Priya`) are never corrupted before
 /// reaching the local LLM, which handles context far better.
+#[cfg(test)]
 pub fn apply_deterministic_pass(text: &str) -> (String, usize) {
     let (out, count, _) = apply_deterministic_pass_with_dictionary(text, &Dictionary::new());
     (out, count)

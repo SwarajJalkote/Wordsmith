@@ -509,11 +509,72 @@
       } catch (_) {}
     }
 
+    let activePage = "editor";
+    let lastAiMode = null;
+    let dirtyAiResult = false;
+    let uiVersion = null;
+    let reloadingForUpdate = false;
+    let syncingState = false;
+
+    async function syncFromServer() {
+      if (syncingState) return;
+      syncingState = true;
+      try {
+        state = await api("/api/state");
+        renderAll();
+        if (activePage === "packs") runScratchpad();
+      } catch (_) {}
+      finally { syncingState = false; }
+    }
+
+    async function checkUiVersion() {
+      if (reloadingForUpdate) return;
+      try {
+        const health = await api("/api/health");
+        if (!health || !health.ui_version) return;
+        if (!uiVersion) { uiVersion = health.ui_version; return; }
+        if (health.ui_version !== uiVersion) {
+          reloadingForUpdate = true;
+          try {
+            sessionStorage.setItem("wtw_restore_text", $("ed-input").value);
+            sessionStorage.setItem("wtw_restore_page", activePage);
+          } catch (_) {}
+          toast("App updated — refreshing…");
+          setTimeout(() => location.reload(), 300);
+        }
+      } catch (_) {}
+    }
+
+    function markContextChanged() {
+      renderAll();
+      if (activePage === "packs") runScratchpad();
+      const box = $("ai-result");
+      if (box.style.display !== "none" && lastAiMode && $("ed-input").value.trim()) {
+        if (activePage === "editor") {
+          dirtyAiResult = false;
+          runAiPolish(lastAiMode);
+        } else {
+          dirtyAiResult = true;
+        }
+      }
+      runEditorLint();
+    }
+
     function showPage(name) {
+      activePage = name;
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${name}`));
+      checkUiVersion();
+      if (name === "overview" || name === "packs" || name === "dictionary") syncFromServer();
       if (name === "packs") runScratchpad();
-      if (name === "overview") renderOverview();
+      if (name === "slm") refreshLlmStatus();
+      if (name === "editor") {
+        syncFromServer();
+        if (dirtyAiResult && lastAiMode && $("ed-input").value.trim()) {
+          dirtyAiResult = false;
+          runAiPolish(lastAiMode);
+        }
+      }
     }
     document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => showPage(b.dataset.page));
 
@@ -612,7 +673,7 @@
           const pid = sw.dataset.togglePack;
           const pack = state.packs.find((x) => x.id === pid);
           state = await api("/api/packs/toggle", "POST", { pack_id: pid, enabled: !pack.enabled });
-          renderAll(); runScratchpad(); runEditorLint();
+          markContextChanged();
         };
       });
 
@@ -633,7 +694,7 @@
           const rid = sw.dataset.toggleRule;
           const rule = (state.rules_by_pack[cur.id] || []).find((x) => x.id === rid);
           state = await api("/api/rules/toggle", "POST", { rule_id: rid, enabled: !rule.enabled });
-          renderAll(); runScratchpad(); runEditorLint();
+          markContextChanged();
         };
       });
     }
@@ -741,7 +802,11 @@
         </tr>
       `).join("");
       $("dict-rows").querySelectorAll("[data-rm-dict]").forEach((b) => {
-        b.onclick = async () => { state = await api("/api/dictionary/remove", "POST", { id: b.dataset.rmDict }); renderAll(); runEditorLint(); };
+        b.onclick = async () => {
+          state = await api("/api/dictionary/remove", "POST", { id: b.dataset.rmDict });
+          markContextChanged();
+          toast("Removed entry — refreshed");
+        };
       });
     }
 
@@ -781,7 +846,11 @@
       if (!word) return;
       state = await api("/api/dictionary/add", "POST", { word, entry_type: $("dict-type").value, scope: "all_apps" });
       $("dict-word").value = "";
-      renderAll(); runEditorLint(); toast("Added entry");
+      markContextChanged();
+      toast(`Added '${word}' — refreshed`);
+    };
+    $("dict-word").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("dict-add-btn").click(); }
     };
 
     function openModal(title, initial, onConfirm) {
@@ -802,7 +871,8 @@
         try {
           state = await api("/api/packs/import", "POST", { toml, source: "imported.toml" });
           selectedPackId = state.imported_pack_id;
-          renderAll(); runEditorLint(); toast(`Imported pack '${selectedPackId}'`);
+          markContextChanged();
+          toast(`Imported pack '${selectedPackId}' — refreshed`);
         } catch (e) { toast(e.message); }
       }
     );
@@ -816,7 +886,8 @@
       async (content) => {
         const format = content.includes("[[entries]]") ? "toml" : "text";
         state = await api("/api/dictionary/import", "POST", { format, content });
-        renderAll(); runEditorLint(); toast(`Imported ${state.imported_count} entries`);
+        markContextChanged();
+        toast(`Imported ${state.imported_count} entries — refreshed`);
       }
     );
 
@@ -855,6 +926,8 @@
       const box = $("ai-result");
       const text = $("ed-input").value.trim();
       if (!text) { toast("Paste some text first"); return; }
+      lastAiMode = mode;
+      dirtyAiResult = false;
       const model = $("llm-model-select").value || "qwen3:1.7b";
       box.style.display = "block";
       box.innerHTML = `<div style="font-size:12px;color:var(--muted);">Running <strong>${esc(mode)}</strong> locally on <span class="mono">${esc(model)}</span>...</div>`;
@@ -892,11 +965,11 @@
           toast(`Applied ${mode} via ${res.model}`);
         };
         state = await api("/api/state");
-        renderOverview();
+        renderAll();
         $("ai-copy").onclick = async () => {
           try { await navigator.clipboard.writeText(res.rewritten_text); toast("Copied AI suggestion"); } catch (_) {}
         };
-        $("ai-dismiss").onclick = () => { box.style.display = "none"; };
+        $("ai-dismiss").onclick = () => { box.style.display = "none"; lastAiMode = null; dirtyAiResult = false; };
       } catch (e) {
         box.innerHTML = `<div style="font-size:12px;color:var(--err);">${esc(e.message)}</div>`;
       }
@@ -910,6 +983,7 @@
     });
 
     (async () => {
+      await checkUiVersion();
       state = await api("/api/state");
       // Enable all packs on load so users immediately see every supported rule catch issues.
       for (const p of state.packs) {
@@ -918,9 +992,22 @@
         }
       }
       renderAll();
-      $("ed-input").value = SAMPLE_TEXT;
+      let restoredText = null, restoredPage = null;
+      try {
+        restoredText = sessionStorage.getItem("wtw_restore_text");
+        restoredPage = sessionStorage.getItem("wtw_restore_page");
+        sessionStorage.removeItem("wtw_restore_text");
+        sessionStorage.removeItem("wtw_restore_page");
+      } catch (_) {}
+      $("ed-input").value = restoredText !== null ? restoredText : SAMPLE_TEXT;
+      if (restoredPage) showPage(restoredPage);
       await runEditorLint();
       refreshLlmStatus();
+      window.addEventListener("focus", () => { checkUiVersion(); syncFromServer(); });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) { checkUiVersion(); syncFromServer(); }
+      });
+      setInterval(() => { if (!document.hidden) checkUiVersion(); }, 20000);
     })();
   </script>
 </body>
