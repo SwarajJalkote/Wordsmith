@@ -216,3 +216,13 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T7.1:** Cross-app QA matrix (`docs/QA_MATRIX.md`) + `scripts/verify-all.sh` automated verification suite.
 - [x] **T7.2:** Profiling (`scripts/profile-bench.sh`: `0.33ms` p50 @ 1,000 words, `1.65ms` p50 @ 5,000 words).
 - [x] **T7.3:** CI workflow (`.github/workflows/ci.yml`), `scripts/package-macos.sh` (`Wordsmith.app` + optional codesign), and `packaging/homebrew/wordsmith.rb`.
+
+### Phase 8 — Windows 11 Support (`apps/windows`)
+> Reuses `wtw-core`, `wtw-ffi` (`wtw_ffi.dll` / `.lib`), `wtw-slm`, and all `packs/*.toml` directly. Config lives under `%APPDATA%\Wordsmith\` (`windows.toml`, `dictionary.toml`, `stats.json`).
+
+- [ ] **T8.1 — Cross-Platform FFI Build & Windows Config:** Add `windows.toml` routing/privacy defaults (`1Password.exe`, `Bitwarden.exe`, `KeePassXC.exe`, `CredentialUIBroker.exe` hard-blocked; `WindowsTerminal.exe`, `pwsh.exe`, `cmd.exe` shielded) and `scripts/build-windows-ffi.ps1` producing `wtw_ffi.dll` + header for P/Invoke / WinRT bindings.
+- [ ] **T8.2 — Windows UI Automation Monitor (`UIA`):** Implement focus & debounced text monitoring via `IUIAutomation` (`TextPattern` / `ValuePattern`), auto-pausing on `IsPassword == true` fields (equivalent to macOS `AXSecureTextField`) and enforcing hard-blocked/shielded process names.
+- [ ] **T8.3 — Safe Text Replacement Engine:** Primary direct write via `ValuePattern::SetValue` / `TextPattern` + atomic clipboard-preserving `SendInput` (`Ctrl+V`) fallback for Electron/Chromium apps + stale-text guard.
+- [ ] **T8.4 — System Tray & Non-Activating Overlays:** `Shell_NotifyIcon` tray icon & flyout matching [menu-bar-popup.html](uxpilot/menu-bar-popup.html), plus `WS_EX_NOACTIVATE | WS_EX_TOPMOST` floating pill, anchored popover, `360px` Issue Inspector Drawer, and click-through (`WS_EX_TRANSPARENT`) underlines positioned via `TextPatternRange::GetBoundingRectangles`.
+- [ ] **T8.5 — Windows Settings Window (WinUI 3 / Windows 11 Fluent):** Shared sidebar shell + all 6 tabs (Overview, Rule Packs + Live Scratchpad, App Routing, Local AI Engine with CPU/Vulkan/CUDA detection, Custom Dictionary, Privacy & Permissions) reusing Design Tokens from §3.
+- [ ] **T8.6 — Windows QA, CI & Packaging:** Add `windows-latest` job in `.github/workflows/ci.yml`, cross-app QA matrix (Notepad, Outlook, Teams, Slack, Word, Chrome, Edge, VS Code, Obsidian), Authenticode signing, MSIX/Inno Setup installer, and `winget` manifest.

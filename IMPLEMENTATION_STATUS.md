@@ -20,6 +20,7 @@
 | Phase 5 — Optional On-Device SLM (`wtw-slm`) | Verified | 3 / 3 | Committed in `4174e28` (`3/3` tests; `llama-cpp` feature gated) |
 | Phase 6 — Ecosystem Integrations (`wtw-lsp`, VS Code, WASM, Browser) | Verified | 3 / 3 | Committed in `b146adb` (`wtw-lsp` + `wtw-wasm` tests passing) |
 | Phase 7 — Verification, Profiling & Packaging | Verified | 3 / 3 | `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI & Homebrew formula |
+| Phase 8 — Windows 11 Support (`apps/windows`) | Planned | 0 / 6 | Reuses `wtw-core`, `wtw-ffi` (`.dll`), `wtw-slm`, UIA monitoring & WinUI 3 shell |
 
 ---
 
@@ -93,6 +94,14 @@
 - [x] **T7.2** Profiling (`scripts/profile-bench.sh`: `0.33ms` p50 @ 1k words, `1.65ms` p50 @ 5k words, `3.3M` CLI)
 - [x] **T7.3** GitHub Actions CI (`.github/workflows/ci.yml`), `scripts/package-macos.sh` (`Wordsmith.app` bundle + optional codesign), and `packaging/homebrew/wordsmith.rb`
 
+### Phase 8 — Windows 11 Support (`apps/windows`)
+- [ ] **T8.1** `windows.toml` defaults + `scripts/build-windows-ffi.ps1` (`wtw_ffi.dll` / `.lib`)
+- [ ] **T8.2** Windows UI Automation (`IUIAutomation`) monitor + `IsPassword` auto-pause & hard-blocked processes
+- [ ] **T8.3** Safe text replacement (`ValuePattern::SetValue` + clipboard-preserving `SendInput` fallback + stale-text guard)
+- [ ] **T8.4** System tray icon + non-activating overlays (`WS_EX_NOACTIVATE` / `WS_EX_TRANSPARENT`)
+- [ ] **T8.5** WinUI 3 Settings window (all 6 tabs + CPU/Vulkan/CUDA hardware detection)
+- [ ] **T8.6** `windows-latest` CI job, Windows 11 QA matrix, Authenticode signing, MSIX & `winget` manifest
+
 ---
 
 ## Change Log
@@ -106,3 +115,4 @@
 | 2026-12-22 | `apps/macos` (Phase 3) | Implemented `AccessibilityServices.swift` (`MacOSPermissionService`, `ContextRouter`, `AccessibilityMonitor`, `TextReplacementEngine`), `OverlayWindowController.swift`, interactive `MenuBarPopoverView`, `SuggestionPopoverView`, `AccessibilityOnboardingView`, and `Phase3DaemonTests` (`25/25` Swift tests passing) |
 | 2026-12-22 | `apps/macos` (Phase 4) | Implemented interactive Settings shell + all 6 tabs (`Overview`, `Rule Packs`, `App Routing`, `Local AI Engine`, `Custom Dictionary`, `Privacy & Permissions`) and `Phase4SettingsTests` (`29/29` Swift tests passing) |
 | 2026-12-22 | Phases 5–7 | Implemented `wtw-slm` + `RewritePopoverCardView` (`4174e28`), `wtw-lsp` + `extensions/vscode` + `wtw-wasm` + `extensions/browser` (`b146adb`), `docs/QA_MATRIX.md`, `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI workflow & Homebrew formula (`19/19` Rust, `29/29` Swift, live FFI round-trip passing) |
+| 2026-12-22 | Roadmap (Phase 8) | Added Windows 11 support (`T8.1`–`T8.6`) to `PLAN.md` and `IMPLEMENTATION_STATUS.md` |
