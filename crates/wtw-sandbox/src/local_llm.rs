@@ -6,12 +6,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use wtw_core::Engine;
 
-pub const RECOMMENDED_MODELS: &[&str] = &[
-    "qwen2.5:1.5b",
-    "llama3.2:1b",
-    "qwen2.5:0.5b",
-    "smollm2:360m",
-];
+pub const RECOMMENDED_MODELS: &[&str] = &["qwen3:1.7b"];
 
 #[derive(Serialize)]
 pub struct LocalLlmStatus {
@@ -156,6 +151,7 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
         "model": model,
         "prompt": prompt,
         "stream": false,
+        "think": false,
         "options": {
             "temperature": if mode == "grammar" { 0.0 } else { 0.2 }
         }
@@ -189,7 +185,7 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
         .and_then(Value::as_str)
         .ok_or_else(|| "Local model returned no response text.".to_string())?;
 
-    let cleaned = raw.trim().trim_matches('"').trim().to_string();
+    let cleaned = strip_think_tags(raw).trim().trim_matches('"').trim().to_string();
     Ok(LocalPolishResult {
         rewritten_text: cleaned,
         model: model.to_string(),
@@ -267,6 +263,14 @@ fn http_request(
     } else {
         String::from_utf8(body_bytes.to_vec())
             .map_err(|e| format!("Invalid UTF-8 from local model: {e}"))
+    }
+}
+
+fn strip_think_tags(text: &str) -> &str {
+    if let Some((_, after)) = text.split_once("</think>") {
+        after
+    } else {
+        text
     }
 }
 

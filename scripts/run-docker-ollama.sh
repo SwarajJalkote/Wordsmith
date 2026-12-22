@@ -4,7 +4,7 @@ set -euo pipefail
 # Runs Ollama + a tiny quantized model strictly inside Docker (zero host macOS install).
 # Data is cached in the `wtw-ollama` Docker volume and bound only to 127.0.0.1:11434.
 
-MODEL="${WTW_MODEL:-qwen2.5:0.5b}"
+MODEL="${WTW_MODEL:-qwen3:1.7b}"
 CONTAINER="wtw-ollama"
 
 if ! docker ps -a --format '{{.Names}}' | grep -qx "${CONTAINER}"; then

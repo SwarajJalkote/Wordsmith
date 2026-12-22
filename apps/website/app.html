@@ -764,7 +764,7 @@
       try {
         llmStatus = await api("/api/llm/status");
       } catch (_) {
-        llmStatus = { connected: false, models: [], recommended: ["qwen2.5:0.5b"] };
+        llmStatus = { connected: false, models: [], recommended: ["qwen3:1.7b"] };
       }
       const dot = $("llm-dot"), sel = $("llm-model-select"), hint = $("llm-hint");
       if (llmStatus.connected && llmStatus.models && llmStatus.models.length) {
@@ -775,11 +775,11 @@
       } else if (llmStatus.connected) {
         dot.classList.add("off");
         sel.style.display = "none";
-        hint.textContent = "Ollama running, no models yet — run: ollama pull qwen2.5:0.5b";
+        hint.textContent = "Ollama running, no models yet — run: ./scripts/run-docker-ollama.sh";
       } else {
         dot.classList.add("off");
         sel.style.display = "none";
-        hint.textContent = "Offline — start lightweight model: ollama run qwen2.5:0.5b (~390 MB)";
+        hint.textContent = "Offline — start local model: ./scripts/run-docker-ollama.sh (qwen3:1.7b)";
       }
     }
 
@@ -787,7 +787,7 @@
       const box = $("ai-result");
       const text = $("ed-input").value.trim();
       if (!text) { toast("Paste some text first"); return; }
-      const model = $("llm-model-select").value || "qwen2.5:0.5b";
+      const model = $("llm-model-select").value || "qwen3:1.7b";
       box.style.display = "block";
       box.innerHTML = `<div style="font-size:12px;color:var(--muted);">Running <strong>${esc(mode)}</strong> locally on <span class="mono">${esc(model)}</span>...</div>`;
       try {
