@@ -157,6 +157,16 @@ impl Engine {
 
     /// Lints `text` using the requested `pack_ids` (filtering out globally disabled packs/rules).
     pub fn lint(&mut self, text: &str, pack_ids: &[&str]) -> LintResult {
+        self.lint_with_context(text, pack_ids, None)
+    }
+
+    /// Lints `text` with optional app `bundle_id` context for scoped dictionary & rule ignores.
+    pub fn lint_with_context(
+        &mut self,
+        text: &str,
+        pack_ids: &[&str],
+        bundle_id: Option<&str>,
+    ) -> LintResult {
         let start = Instant::now();
         let word_count = text.split_whitespace().count();
 
@@ -184,14 +194,20 @@ impl Engine {
         let index = TextIndex::new(text);
         let mask = ExclusionMask::build(text);
         let mut raw_diags = Vec::new();
+        let mut false_flags_avoided = 0u64;
 
         if active_packs.iter().any(|id| id == "general") {
-            raw_diags.extend(run_builtin_checks(
-                text,
-                &index,
-                &mask,
-                &self.disabled_rules,
-            ));
+            for diag in run_builtin_checks(text, &index, &mask, &self.disabled_rules) {
+                if self.dictionary.contains_for_app(&diag.matched_text, bundle_id)
+                    || self
+                        .dictionary
+                        .is_rule_ignored(&diag.rule_id, &diag.rule_name, bundle_id)
+                {
+                    false_flags_avoided += 1;
+                    continue;
+                }
+                raw_diags.push(diag);
+            }
         }
 
         for pack_id in &active_packs {
@@ -207,6 +223,13 @@ impl Engine {
                 if self.disabled_rules.contains(&rule.def.id) {
                     continue;
                 }
+                if self
+                    .dictionary
+                    .is_rule_ignored(&rule.def.id, &rule.def.name, bundle_id)
+                {
+                    false_flags_avoided += 1;
+                    continue;
+                }
                 for caps in rule.regex.captures_iter(text) {
                     let Some(m) = caps.get(0) else {
                         continue;
@@ -218,7 +241,8 @@ impl Engine {
                         continue;
                     }
                     let matched = m.as_str();
-                    if self.dictionary.contains(matched) {
+                    if self.dictionary.contains_for_app(matched, bundle_id) {
+                        false_flags_avoided += 1;
                         continue;
                     }
 
@@ -252,14 +276,18 @@ impl Engine {
             }
         }
 
-        raw_diags.retain(|d| !self.dictionary.contains(&d.matched_text));
+        if false_flags_avoided > 0 {
+            self.dictionary
+                .record_false_flag_avoided(false_flags_avoided);
+        }
+
         let diagnostics = resolve_overlaps(raw_diags);
 
         let latency_us = start.elapsed().as_micros() as u64;
-        self.telemetry.record_lint(
+        self.telemetry.record_lint_with_categories(
             word_count,
             latency_us,
-            diagnostics.iter().map(|d| d.rule_id.as_str()),
+            diagnostics.iter().map(|d| (d.rule_id.as_str(), d.category)),
         );
 
         LintResult {
@@ -297,7 +325,7 @@ impl Engine {
         }
 
         let pack_refs: Vec<&str> = decision.packs.iter().map(String::as_str).collect();
-        self.lint(text, &pack_refs)
+        self.lint_with_context(text, &pack_refs, Some(bundle_id))
     }
 }
 

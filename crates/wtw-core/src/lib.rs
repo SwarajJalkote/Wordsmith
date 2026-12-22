@@ -12,9 +12,14 @@ pub use config::{
     AppPrivacyMode, AppRoutingDecision, EngineMode, MacosConfig, OverlayConfig, PrivacyConfig,
     RoutingConfig, SlmConfig,
 };
-pub use dictionary::Dictionary;
+pub use dictionary::{
+    Dictionary, DictionaryDocument, DictionaryEntry, DictionaryEntryType, DictionaryScope,
+};
 pub use engine::Engine;
 pub use error::{CoreError, Result};
 pub use pack::{embedded_packs, CompiledPack, CompiledRule, PackFile, PackMeta, RuleDef};
-pub use telemetry::TelemetryStore;
+pub use telemetry::{
+    current_day_epoch, DailyCategoryBucket, TelemetrySnapshot, TelemetryStore, MAX_LATENCY_SAMPLES,
+    WEEKLY_BUCKET_DAYS,
+};
 pub use types::{Category, Diagnostic, LintResult, PackSummary, RuleSummary, Severity, Span, TextIndex};

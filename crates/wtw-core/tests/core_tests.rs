@@ -1,4 +1,7 @@
-use wtw_core::{AppPrivacyMode, Engine, MacosConfig, Severity, TextIndex};
+use wtw_core::{
+    AppPrivacyMode, Category, Dictionary, DictionaryEntry, DictionaryEntryType, DictionaryScope,
+    Engine, MacosConfig, Severity, TelemetryStore, TextIndex, MAX_LATENCY_SAMPLES,
+};
 
 #[test]
 fn embedded_packs_compile_cleanly() {
@@ -149,4 +152,162 @@ replacement = "collaboration"
     assert_eq!(res.diagnostics[0].replacement.as_deref(), Some("collaboration"));
     assert_eq!(engine.telemetry().hit_count("CS001"), 1);
     assert_eq!(engine.telemetry().words_checked_today, 4);
+}
+
+#[test]
+fn dictionary_toml_roundtrip_scoping_and_import_export() {
+    let mut dict = Dictionary::new();
+    assert!(dict.add_entry(DictionaryEntry::new(
+        "SQLCipher",
+        DictionaryEntryType::Brand,
+        DictionaryScope::AllApps,
+    )));
+    assert!(!dict.add_entry(DictionaryEntry::new(
+        "sqlcipher",
+        DictionaryEntryType::Brand,
+        DictionaryScope::AllApps,
+    )));
+    assert!(dict.add_entry(DictionaryEntry::new(
+        "simply",
+        DictionaryEntryType::Jargon,
+        DictionaryScope::App("md.obsidian".to_string()),
+    )));
+    assert!(dict.add_entry(DictionaryEntry::new(
+        "TD001",
+        DictionaryEntryType::IgnoreRule,
+        DictionaryScope::App("com.tinyspeck.slackmacgap".to_string()),
+    )));
+    dict.record_false_flag_avoided(5);
+
+    assert!(dict.contains("SQLCipher"));
+    assert!(dict.contains_for_app("simply", Some("md.obsidian")));
+    assert!(!dict.contains_for_app("simply", Some("com.apple.mail")));
+    assert!(dict.is_rule_ignored("TD001", "avoid-weasel-words", Some("com.tinyspeck.slackmacgap")));
+    assert!(!dict.is_rule_ignored("TD001", "avoid-weasel-words", Some("md.obsidian")));
+
+    let toml_out = dict.export_toml().expect("TOML export should succeed");
+    let mut imported = Dictionary::new();
+    let added = imported
+        .import_toml(&toml_out)
+        .expect("TOML import should succeed");
+    assert_eq!(added, 3);
+    assert_eq!(imported.false_flags_avoided(), 5);
+
+    let plain = imported.export_plain_text();
+    assert!(plain.contains("sqlcipher"));
+    assert!(plain.contains("simply"));
+    assert!(!plain.contains("td001"));
+
+    let mut from_plain = Dictionary::new();
+    assert_eq!(from_plain.import_plain_text("# comment\nKubernetes\nTauri\n"), 2);
+    assert!(from_plain.contains("kubernetes"));
+    assert!(from_plain.contains("tauri"));
+
+    let tmp_path = std::env::temp_dir().join("wordsmith_test_dictionary.toml");
+    dict.save(&tmp_path).expect("save dictionary.toml");
+    let reloaded = Dictionary::load_or_empty(&tmp_path).expect("reload dictionary.toml");
+    assert_eq!(reloaded.len(), dict.len());
+    assert_eq!(reloaded.false_flags_avoided(), 5);
+    let _ = std::fs::remove_file(&tmp_path);
+}
+
+#[test]
+fn engine_applies_scoped_dictionary_and_counts_false_flags_avoided() {
+    let mut cfg = MacosConfig::default();
+    cfg.routing.apps.insert(
+        "com.tinyspeck.slackmacgap".to_string(),
+        vec!["general".into(), "tech-docs".into()],
+    );
+    cfg.routing
+        .apps
+        .insert("md.obsidian".to_string(), vec!["general".into(), "tech-docs".into()]);
+
+    let mut engine = Engine::new().unwrap();
+    engine.dictionary_mut().add_entry(DictionaryEntry::new(
+        "TD001",
+        DictionaryEntryType::IgnoreRule,
+        DictionaryScope::App("com.tinyspeck.slackmacgap".to_string()),
+    ));
+    engine.dictionary_mut().add_entry(DictionaryEntry::new(
+        "teh",
+        DictionaryEntryType::Jargon,
+        DictionaryScope::AllApps,
+    ));
+
+    let slack_res = engine.lint_for_app("teh code is simply fast", "com.tinyspeck.slackmacgap", &cfg);
+    assert!(
+        slack_res.diagnostics.is_empty(),
+        "expected both typo and TD001 suppressed in Slack, got {:?}",
+        slack_res.diagnostics
+    );
+    assert_eq!(engine.dictionary().false_flags_avoided(), 2);
+
+    // Outside Slack, TD001 should still fire when tech-docs is active
+    let obsidian_res = engine.lint_for_app("simply fast", "md.obsidian", &cfg);
+    assert!(obsidian_res.diagnostics.iter().any(|d| d.rule_id == "TD001"));
+}
+
+#[test]
+fn telemetry_tracks_overview_metrics_ring_buffer_and_rollover() {
+    let mut store = TelemetryStore::new();
+    let day0 = store.day_epoch;
+
+    store.record_lint_with_categories(
+        100,
+        2_000,
+        vec![("GRM-0142", Category::Grammar), ("CLR-0310", Category::Clarity)],
+    );
+    store.record_lint_with_categories(50, 9_000, vec![("TD002", Category::Style)]);
+    store.record_suggestion_shown(10);
+    store.record_suggestion_accepted(7);
+    store.record_dismissed_term("Northbeam");
+    store.record_dismissed_term("Northbeam");
+    store.record_dismissed_term("Tauri");
+    store.record_dismissed_term("Tauri");
+    store.record_dismissed_term("Tauri");
+    store.record_dismissed_term("OnceOnly");
+
+    let snap = store.snapshot(5);
+    assert_eq!(snap.bytes_sent, 0);
+    assert_eq!(snap.words_checked_today, 150);
+    assert_eq!(snap.suggestions_shown, 10);
+    assert_eq!(snap.suggestions_accepted, 7);
+    assert!((store.acceptance_rate() - 0.7).abs() < 1e-9);
+    assert_eq!(snap.p99_latency_ms, 9);
+    assert_eq!(snap.weekly_issues.len(), 7);
+    let today_bucket = snap.weekly_issues.last().unwrap();
+    assert_eq!(today_bucket.day_epoch, day0);
+    assert_eq!(today_bucket.grammar, 1);
+    assert_eq!(today_bucket.clarity, 1);
+    assert_eq!(today_bucket.style, 1);
+    assert_eq!(snap.suggested_dictionary_words, vec!["Tauri", "Northbeam"]);
+
+    // Verify ring buffer stays bounded
+    for i in 0..(MAX_LATENCY_SAMPLES + 20) {
+        store.record_lint(1, (i as u64) * 100, std::iter::empty());
+    }
+    assert_eq!(store.latency_samples_us.len(), MAX_LATENCY_SAMPLES);
+
+    // Next-day rollover preserves yesterday count
+    let prev_today = store.words_checked_today;
+    store.roll_day_to(day0 + 1);
+    assert_eq!(store.words_checked_yesterday, prev_today);
+    assert_eq!(store.words_checked_today, 0);
+
+    // Skipping multiple days clears yesterday count
+    store.roll_day_to(day0 + 5);
+    assert_eq!(store.words_checked_yesterday, 0);
+
+    // Backward-compatible deserialization of legacy stats.json
+    let legacy_json = r#"{
+        "day_epoch": 20000,
+        "words_checked_today": 42,
+        "total_lint_us": 3000,
+        "lint_runs_today": 1,
+        "rule_hits": { "GRM-0142": 2 }
+    }"#;
+    let parsed: TelemetryStore = serde_json::from_str(legacy_json).expect("legacy JSON parses");
+    assert_eq!(parsed.words_checked_today, 42);
+    assert_eq!(parsed.words_checked_yesterday, 0);
+    assert_eq!(parsed.hit_count("GRM-0142"), 2);
 }

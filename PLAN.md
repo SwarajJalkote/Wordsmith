@@ -177,9 +177,9 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T1.3:** `Engine` orchestration, overlap resolution, `MacosConfig` privacy tiers (`HardBlocked`, `ShieldedPaused`, `Paused`, `Active`), basic `Dictionary`, and `TelemetryStore`.
 - [x] **T1.4:** Integration test suite (`crates/wtw-core/tests/core_tests.rs`).
 - [x] **T1.5:** CLI binary `wtw` (`check`, `packs list`, `packs validate`, `bench`) in `crates/wtw-cli/src/main.rs`.
-- [ ] **T1.6 — Upgrade `Dictionary` to `dictionary.toml` Schema** *(aligned with [custom-dictionary-page.html](uxpilot/custom-dictionary-page.html))*: Support `entry_type` (`Jargon`, `Name`, `Brand`, `IgnoreRule`), `scope` (`All` or `bundle_id`), `added_at`, import/export (TOML + plain text), and `false_flags_avoided` counter.
-- [ ] **T1.7 — Expand `TelemetryStore` for Overview Dashboard** *(aligned with [overview_page.html](uxpilot/overview_page.html))*: Add yesterday comparison, `suggestions_shown` / `suggestions_accepted`, rolling `p99` latency ring buffer, 7-day per-category issue buckets, and dismissed-word frequency tracking for dictionary suggestions.
-- [ ] **T1.8 — Install Rust & Verify Phase 1**: Run `cargo test`, `cargo clippy`, and `cargo run -p wtw-cli -- bench` (confirm `<5ms` p50 on 1,000-word input).
+- [x] **T1.6 — Upgrade `Dictionary` to `dictionary.toml` Schema** *(aligned with [custom-dictionary-page.html](uxpilot/custom-dictionary-page.html))*: Support `entry_type` (`Jargon`, `Name`, `Brand`, `IgnoreRule`), `scope` (`All` or `bundle_id`), `added_at`, import/export (TOML + plain text), and `false_flags_avoided` counter.
+- [x] **T1.7 — Expand `TelemetryStore` for Overview Dashboard** *(aligned with [overview_page.html](uxpilot/overview_page.html))*: Add yesterday comparison, `suggestions_shown` / `suggestions_accepted`, rolling `p99` latency ring buffer, 7-day per-category issue buckets, and dismissed-word frequency tracking for dictionary suggestions.
+- [x] **T1.8 — Install Rust & Verify Phase 1**: Ran `cargo test --workspace` (`11/11` passed) and `cargo run --release -p wtw-cli -- bench` (`0.31ms` p50 / `0.42ms` p95 on 1,000-word input across 7 packs). (`cargo-clippy` not installed in local toolchain.)
 
 ### Phase 2 — Rust ↔ Swift Bridge (`crates/wtw-ffi`)
 - [ ] **T2.1:** Define `UniFFI` interface exposing thread-safe `EngineHandle` (`lint`, `lint_for_app`, pack/rule toggles, `import_pack_toml`, structured dictionary CRUD + import/export, config load/save, Overview dashboard metrics, and `record_suggestion_shown` / `record_suggestion_accepted`).
