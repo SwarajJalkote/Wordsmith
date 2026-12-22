@@ -18,7 +18,9 @@ docker run --rm --init -it \
   -v "${ROOT}:/work" \
   -v wtw-cargo:/usr/local/cargo/registry \
   -v wtw-target:/tmp/wtw-target \
+  -v wtw-data:/data \
   -e CARGO_TARGET_DIR=/tmp/wtw-target \
+  -e WTW_DATA_DIR=/data \
   -e WTW_BIND_ADDR=0.0.0.0:8080 \
   -e WTW_WEB_DIR=/work/apps/website \
   -w /work rust:1.88-slim \

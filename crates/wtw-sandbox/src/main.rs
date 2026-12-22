@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use wtw_core::{
-    AppPrivacyMode, DictionaryEntry, DictionaryEntryType, DictionaryScope, Engine, EngineMode,
-    MacosConfig,
+    AppPrivacyMode, Dictionary, DictionaryEntry, DictionaryEntryType, DictionaryScope, Engine,
+    EngineMode, MacosConfig, TelemetryStore,
 };
 use wtw_slm::{CancellationToken, RewriteIntent, RewriteRequest, SlmRuntime};
 
@@ -18,40 +18,101 @@ const DEFAULT_ADDR: &str = "0.0.0.0:8080";
 const SHOWCASE_HTML_EMBEDDED: &str = include_str!("../../../apps/website/showcase.html");
 const APP_HTML_EMBEDDED: &str = include_str!("../../../apps/website/app.html");
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+struct FixHistoryEntry {
+    time: String,
+    category: String,
+    rule_id: String,
+    from: String,
+    to: String,
+}
+
 struct SandboxState {
     engine: Engine,
     config: MacosConfig,
     slm: SlmRuntime,
     temp_paused: HashSet<String>,
+    fix_history: Vec<FixHistoryEntry>,
+    data_dir: Option<PathBuf>,
 }
 
 impl SandboxState {
-    fn new() -> wtw_core::Result<Self> {
+    fn new(data_dir: Option<PathBuf>) -> wtw_core::Result<Self> {
         let mut engine = Engine::new()?;
-        let config = MacosConfig::default();
+        let mut config = MacosConfig::default();
+        let mut fix_history = Vec::new();
+        let mut seeded_dict = false;
+
+        if let Some(dir) = data_dir.as_deref() {
+            let _ = std::fs::create_dir_all(dir);
+            let cfg_path = dir.join("macos.toml");
+            let dict_path = dir.join("dictionary.toml");
+            let stats_path = dir.join("stats.json");
+            let hist_path = dir.join("history.json");
+
+            if let Ok(loaded_cfg) = MacosConfig::load_or_default(&cfg_path) {
+                config = loaded_cfg;
+            }
+            if dict_path.exists() {
+                if let Ok(loaded_dict) = Dictionary::load_or_empty(&dict_path) {
+                    engine.set_dictionary(loaded_dict);
+                    seeded_dict = true;
+                }
+            }
+            if let Ok(loaded_stats) = TelemetryStore::load_or_new(&stats_path) {
+                engine.set_telemetry(loaded_stats);
+            }
+            if hist_path.exists() {
+                if let Ok(raw) = std::fs::read_to_string(&hist_path) {
+                    if let Ok(loaded_hist) = serde_json::from_str::<Vec<FixHistoryEntry>>(&raw) {
+                        fix_history = loaded_hist;
+                    }
+                }
+            }
+        }
+
         engine.apply_config(&config);
-        // Seed a couple realistic dictionary entries so the Dictionary tab isn't bare.
-        engine.dictionary_mut().add_entry(DictionaryEntry::new(
-            "Kubernetes",
-            DictionaryEntryType::Jargon,
-            DictionaryScope::AllApps,
-        ));
-        engine.dictionary_mut().add_entry(DictionaryEntry::new(
-            "SQLCipher",
-            DictionaryEntryType::Brand,
-            DictionaryScope::AllApps,
-        ));
-        engine.dictionary_mut().add_entry(DictionaryEntry::new(
-            "Wordsmith",
-            DictionaryEntryType::Brand,
-            DictionaryScope::AllApps,
-        ));
-        Ok(Self {
+        if !seeded_dict {
+            engine.dictionary_mut().add_entry(DictionaryEntry::new(
+                "Kubernetes",
+                DictionaryEntryType::Jargon,
+                DictionaryScope::AllApps,
+            ));
+            engine.dictionary_mut().add_entry(DictionaryEntry::new(
+                "SQLCipher",
+                DictionaryEntryType::Brand,
+                DictionaryScope::AllApps,
+            ));
+            engine.dictionary_mut().add_entry(DictionaryEntry::new(
+                "Wordsmith",
+                DictionaryEntryType::Brand,
+                DictionaryScope::AllApps,
+            ));
+        }
+
+        let st = Self {
             engine,
             config,
             slm: SlmRuntime::new(Duration::from_secs(600)),
             temp_paused: HashSet::new(),
-        })
+            fix_history,
+            data_dir,
+        };
+        st.persist_all();
+        Ok(st)
+    }
+
+    fn persist_all(&self) {
+        let Some(dir) = self.data_dir.as_deref() else {
+            return;
+        };
+        let _ = std::fs::create_dir_all(dir);
+        let _ = self.config.save(&dir.join("macos.toml"));
+        let _ = self.engine.dictionary().save(&dir.join("dictionary.toml"));
+        let _ = self.engine.telemetry().save(&dir.join("stats.json"));
+        if let Ok(json) = serde_json::to_string_pretty(&self.fix_history) {
+            let _ = std::fs::write(dir.join("history.json"), json);
+        }
     }
 
     fn resolve_mode(&self, bundle_id: &str) -> (AppPrivacyMode, Vec<String>) {
@@ -94,6 +155,8 @@ impl SandboxState {
                 "suggested_words": snap.suggested_dictionary_words,
             },
             "telemetry": snap,
+            "fix_history": self.fix_history,
+            "persisted": self.data_dir.is_some(),
             "slm": {
                 "hardware": hw,
                 "active_model_id": self.slm.active_model_id(),
@@ -280,12 +343,16 @@ struct SelfTestReport {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let addr = std::env::var("WTW_BIND_ADDR").unwrap_or_else(|_| DEFAULT_ADDR.to_string());
     let web_dir = std::env::var("WTW_WEB_DIR").ok().map(PathBuf::from);
-    let state = Arc::new(Mutex::new(SandboxState::new()?));
+    let data_dir = std::env::var("WTW_DATA_DIR").ok().map(PathBuf::from);
+    let state = Arc::new(Mutex::new(SandboxState::new(data_dir.clone())?));
 
     let listener = TcpListener::bind(&addr)?;
     println!("Wordsmith Local Server listening on http://127.0.0.1:8080 (bound {addr})");
     println!("  Showcase site : http://127.0.0.1:8080/");
     println!("  Full Web App  : http://127.0.0.1:8080/app");
+    if let Some(d) = data_dir {
+        println!("  Data volume   : {}", d.display());
+    }
     println!("Zero external requests. All linting executes locally via wtw-core & wtw-slm.");
 
     for stream in listener.incoming() {
@@ -417,6 +484,7 @@ fn handle_connection(
                 let res = guard.engine.lint(&req.text, &refs);
                 serde_json::to_value(res).unwrap()
             };
+            guard.persist_all();
             send_json(&mut stream, &result)
         }
         ("POST", "/api/config/master") => {
@@ -426,6 +494,7 @@ fn handle_connection(
             };
             let mut guard = state.lock().unwrap();
             guard.config.master_enabled = Some(req.enabled);
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/packs/toggle") => {
@@ -442,6 +511,7 @@ fn handle_connection(
             } else if !guard.config.disabled_packs.contains(&req.pack_id) {
                 guard.config.disabled_packs.push(req.pack_id);
             }
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/packs/import") => {
@@ -471,6 +541,7 @@ fn handle_connection(
             } else if !guard.config.disabled_rules.contains(&req.rule_id) {
                 guard.config.disabled_rules.push(req.rule_id);
             }
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/routing/app") => {
@@ -523,6 +594,7 @@ fn handle_connection(
                     _ => {}
                 }
             }
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/dictionary/add") => {
@@ -531,10 +603,8 @@ fn handle_connection(
                 Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
             };
             let mut guard = state.lock().unwrap();
-            guard
-                .engine
-                .dictionary_mut()
-                .add_entry(DictionaryEntry::new(req.word, req.entry_type, req.scope));
+            guard.engine.dictionary_mut().add_entry(DictionaryEntry::new(req.word, req.entry_type, req.scope));
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/dictionary/remove") => {
@@ -544,6 +614,7 @@ fn handle_connection(
             };
             let mut guard = state.lock().unwrap();
             guard.engine.dictionary_mut().remove_by_id(&req.id);
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("GET", "/api/dictionary/export") => {
@@ -578,6 +649,7 @@ fn handle_connection(
                     Err(e) => return send_error(&mut stream, &e.to_string()),
                 }
             };
+            guard.persist_all();
             let mut st = guard.full_state();
             st["imported_count"] = json!(added);
             send_json(&mut stream, &st)
@@ -600,6 +672,24 @@ fn handle_connection(
                 _ => return send_error(&mut stream, "unknown telemetry action"),
             }
             guard.engine.set_telemetry(t);
+            guard.persist_all();
+            send_json(&mut stream, &guard.full_state())
+        }
+        ("POST", "/api/history/add") => {
+            let entry: FixHistoryEntry = match serde_json::from_slice(&body) {
+                Ok(e) => e,
+                Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
+            };
+            let mut guard = state.lock().unwrap();
+            guard.fix_history.insert(0, entry);
+            guard.fix_history.truncate(200);
+            guard.persist_all();
+            send_json(&mut stream, &guard.full_state())
+        }
+        ("POST", "/api/history/clear") => {
+            let mut guard = state.lock().unwrap();
+            guard.fix_history.clear();
+            guard.persist_all();
             send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/slm/mode") => {
@@ -673,6 +763,7 @@ fn handle_connection(
                     );
                     t.record_suggestion_shown(1);
                     guard.engine.set_telemetry(t);
+                    guard.persist_all();
                     send_json(&mut stream, &res)
                 }
                 Err(e) => send_error(&mut stream, &e),
@@ -823,7 +914,7 @@ mod tests {
 
     #[test]
     fn sandbox_state_routes_and_dictionary_work() {
-        let mut st = SandboxState::new().unwrap();
+        let mut st = SandboxState::new(None).unwrap();
         assert_eq!(st.resolve_mode("com.1password.1password").0, AppPrivacyMode::HardBlocked);
         assert_eq!(st.resolve_mode("com.apple.Terminal").0, AppPrivacyMode::ShieldedPaused);
         st.temp_paused.insert("com.apple.notes".into());
@@ -831,5 +922,54 @@ mod tests {
         let full = st.full_state();
         assert_eq!(full["packs"].as_array().unwrap().len(), 7);
         assert_eq!(full["telemetry"]["bytes_sent"], 0);
+    }
+
+    #[test]
+    fn sandbox_state_persists_telemetry_history_and_dictionary() {
+        let dir = std::env::temp_dir().join(format!(
+            "wtw_sandbox_persist_test_{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+
+        {
+            let mut st = SandboxState::new(Some(dir.clone())).unwrap();
+            let mut t = st.engine.telemetry().clone();
+            t.record_suggestion_shown(2);
+            t.record_suggestion_accepted(1);
+            st.engine.set_telemetry(t);
+            st.engine.dictionary_mut().add_entry(DictionaryEntry::new(
+                "AcmeCorp",
+                DictionaryEntryType::Brand,
+                DictionaryScope::AllApps,
+            ));
+            st.fix_history.insert(
+                0,
+                FixHistoryEntry {
+                    time: "12:00".into(),
+                    category: "grammar".into(),
+                    rule_id: "AI-GRAMMAR".into(),
+                    from: "we has".into(),
+                    to: "we have".into(),
+                },
+            );
+            st.persist_all();
+        }
+
+        let reloaded = SandboxState::new(Some(dir.clone())).unwrap();
+        let full = reloaded.full_state();
+        assert_eq!(full["persisted"], true);
+        assert_eq!(full["telemetry"]["suggestions_shown"], 2);
+        assert_eq!(full["telemetry"]["suggestions_accepted"], 1);
+        assert_eq!(full["fix_history"].as_array().unwrap().len(), 1);
+        assert_eq!(full["fix_history"][0]["rule_id"], "AI-GRAMMAR");
+        assert!(reloaded
+            .engine
+            .dictionary()
+            .entries()
+            .iter()
+            .any(|e| e.word == "AcmeCorp"));
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -496,16 +496,20 @@
       try { localStorage.setItem("wordsmith_fix_history", JSON.stringify(fixHistory)); } catch (_) {}
     }
 
-    function recordFix(diag) {
-      fixHistory.unshift({
+    async function recordFix(diag) {
+      const entry = {
         time: nowTime(),
         category: diag.category,
         rule_id: diag.rule_id,
         from: diag.matched_text,
         to: diag.replacement || ""
-      });
+      };
+      fixHistory.unshift(entry);
       if (fixHistory.length > 200) fixHistory.pop();
       saveFixHistory();
+      try {
+        state = await api("/api/history/add", "POST", entry);
+      } catch (_) {}
     }
 
     function showPage(name) {
@@ -533,6 +537,10 @@
 
     function renderAll() {
       if (!state) return;
+      if (Array.isArray(state.fix_history)) {
+        fixHistory = state.fix_history;
+        saveFixHistory();
+      }
       $("side-ver").textContent = "v" + state.version;
       renderOverview();
       renderPacks();
@@ -711,7 +719,13 @@
     $("sp-input").oninput = runScratchpad;
     $("pack-search").oninput = renderPacks;
     $("dict-search").oninput = renderDictionary;
-    $("ovr-clear-history").onclick = () => { fixHistory = []; saveFixHistory(); renderOverview(); toast("Cleared session fix history"); };
+    $("ovr-clear-history").onclick = async () => {
+      fixHistory = [];
+      saveFixHistory();
+      try { state = await api("/api/history/clear", "POST", {}); } catch (_) {}
+      renderOverview();
+      toast("Cleared persistent fix history");
+    };
 
     $("mode-det").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "deterministic_only" }); renderAll(); };
     $("mode-hyb").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "hybrid_local_ai" }); renderAll(); };
@@ -822,7 +836,7 @@
         $("ai-apply").onclick = async () => {
           const cat = mode === "grammar" ? "grammar" : (mode === "clarity" ? "clarity" : "style");
           const snippet = (s) => (s.length > 60 ? s.slice(0, 60) + "…" : s);
-          recordFix({
+          await recordFix({
             category: cat,
             rule_id: `AI-${mode.toUpperCase()}`,
             matched_text: snippet(text),
