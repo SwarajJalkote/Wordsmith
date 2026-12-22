@@ -311,3 +311,30 @@ fn telemetry_tracks_overview_metrics_ring_buffer_and_rollover() {
     assert_eq!(parsed.words_checked_yesterday, 0);
     assert_eq!(parsed.hit_count("GRM-0142"), 2);
 }
+
+#[test]
+fn spellchecker_catches_thans_and_variants_live() {
+    let mut engine = Engine::new().unwrap();
+    let sample = "Hi Dana,\n\nThans for sending over the roadmap. Also thaks and thakns!";
+    let res = engine.lint(sample, &["general"]);
+
+    let flagged: Vec<(&str, Option<&str>)> = res
+        .diagnostics
+        .iter()
+        .filter(|d| d.rule_id == "GRM-0102")
+        .map(|d| (d.matched_text.as_str(), d.replacement.as_deref()))
+        .collect();
+
+    assert!(
+        flagged.contains(&("Thans", Some("Thanks"))),
+        "expected Thans -> Thanks in {flagged:?}"
+    );
+    assert!(
+        flagged.contains(&("thaks", Some("thanks"))),
+        "expected thaks -> thanks in {flagged:?}"
+    );
+    assert!(
+        flagged.contains(&("thakns", Some("thanks"))),
+        "expected thakns -> thanks in {flagged:?}"
+    );
+}

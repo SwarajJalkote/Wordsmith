@@ -5,6 +5,7 @@ pub mod engine;
 pub mod error;
 pub mod mask;
 pub mod pack;
+pub mod spellcheck;
 pub mod telemetry;
 pub mod types;
 
@@ -18,6 +19,7 @@ pub use dictionary::{
 pub use engine::Engine;
 pub use error::{CoreError, Result};
 pub use pack::{embedded_packs, CompiledPack, CompiledRule, PackFile, PackMeta, RuleDef};
+pub use spellcheck::SpellChecker;
 pub use telemetry::{
     current_day_epoch, DailyCategoryBucket, TelemetrySnapshot, TelemetryStore, MAX_LATENCY_SAMPLES,
     WEEKLY_BUCKET_DAYS,

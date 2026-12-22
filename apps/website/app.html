@@ -736,6 +736,11 @@
 
       const d = edDiags[edSelected];
       if (!d) return;
+      const altChips = (d.suggestions || [])
+        .filter((s) => s !== d.replacement && !s.startsWith("Replace with") && !s.startsWith("Keep "))
+        .slice(0, 3)
+        .map((s) => `<button class="btn sm" data-alt-fix="${esc(s)}">${esc(s)}</button>`)
+        .join("");
       $("ed-popover").style.display = "block";
       $("ed-popover").innerHTML = `
         <div class="row" style="justify-content:space-between;margin-bottom:6px;">
@@ -743,16 +748,20 @@
           <span class="mono" style="font-size:11px;color:var(--muted);">${esc(d.rule_id)} · ${esc(d.rule_name)}</span>
         </div>
         <div style="font-size:13px;color:#374151;margin-bottom:8px;">${esc(d.message)}</div>
-        <div class="row" style="justify-content:space-between;">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
           <div style="font-size:14px;"><span class="diff-from">${esc(d.matched_text)}</span>${d.replacement ? ` → <span class="diff-to">${esc(d.replacement)}</span>` : ""}</div>
           <div class="row">
             ${d.replacement ? `<button class="btn primary sm" id="pop-accept">Accept <span class="kbd">⌘↩</span></button>` : ""}
+            ${altChips}
             <button class="btn sm" id="pop-ignore">Ignore</button>
             <button class="btn sm" id="pop-dict">+ Dict</button>
           </div>
         </div>
       `;
       if ($("pop-accept")) $("pop-accept").onclick = () => applyEditorFix(edSelected);
+      $("ed-popover").querySelectorAll("[data-alt-fix]").forEach((btn) => {
+        btn.onclick = () => applyEditorFix(edSelected, btn.dataset.altFix);
+      });
       $("pop-ignore").onclick = async () => {
         state = await api("/api/telemetry/action", "POST", { action: "dismiss", term: d.matched_text });
         edDiags.splice(edSelected, 1);
@@ -764,21 +773,22 @@
       };
     }
 
-    async function applyEditorFix(idx) {
+    async function applyEditorFix(idx, overrideReplacement = null) {
       const d = edDiags[idx];
-      if (!d || !d.replacement) return;
+      const replacement = overrideReplacement || (d && d.replacement);
+      if (!d || !replacement) return;
       const enc = new TextEncoder(), dec = new TextDecoder();
       const bytes = enc.encode($("ed-input").value);
-      const rep = enc.encode(d.replacement);
+      const rep = enc.encode(replacement);
       const merged = new Uint8Array(d.span.byte_start + rep.length + (bytes.length - d.span.byte_end));
       merged.set(bytes.slice(0, d.span.byte_start), 0);
       merged.set(rep, d.span.byte_start);
       merged.set(bytes.slice(d.span.byte_end), d.span.byte_start + rep.length);
       $("ed-input").value = dec.decode(merged);
-      recordFix(d);
+      recordFix({ ...d, replacement });
       await api("/api/telemetry/action", "POST", { action: "accepted", count: 1 });
       await runEditorLint();
-      toast(`Fixed "${d.matched_text}" → "${d.replacement}"`);
+      toast(`Fixed "${d.matched_text}" → "${replacement}"`);
     }
 
     async function fixAllIssues() {

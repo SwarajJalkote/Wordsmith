@@ -1,5 +1,6 @@
 use crate::mask::ExclusionMask;
 use crate::pack::preserve_leading_case;
+use crate::spellcheck::SpellChecker;
 use crate::types::{Category, Diagnostic, Severity, TextIndex};
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -66,14 +67,17 @@ pub fn run_builtin_checks(
     let mut diags = Vec::new();
     let check_repeated = !disabled_rules.contains("CLR-0310");
     let check_typos = !disabled_rules.contains("GRM-0101");
+    let check_spell = !disabled_rules.contains("GRM-0102");
 
-    if !check_repeated && !check_typos {
+    if !check_repeated && !check_typos && !check_spell {
         return diags;
     }
 
     let typos = common_typos();
+    let spellchecker = SpellChecker::global();
     let mut prev_word: Option<(usize, usize, &str)> = None;
     let mut word_start: Option<usize> = None;
+    let mut at_sentence_start = true;
 
     for (idx, ch) in text.char_indices() {
         let is_word_char = ch.is_alphabetic() || ch == '\'';
@@ -89,19 +93,32 @@ pub fn run_builtin_checks(
                     start,
                     idx,
                     word,
+                    at_sentence_start,
                     &mut prev_word,
                     check_repeated,
                     check_typos,
+                    check_spell,
                     typos,
+                    spellchecker,
                     index,
                     &mut diags,
                 );
             } else {
                 prev_word = None;
             }
+            if ch == '.' || ch == '!' || ch == '?' || ch == '\n' {
+                at_sentence_start = true;
+            } else if !ch.is_whitespace() {
+                at_sentence_start = false;
+            } else {
+                at_sentence_start = false;
+            }
             if !ch.is_whitespace() {
                 prev_word = None;
             }
+        } else if ch == '.' || ch == '!' || ch == '?' || ch == '\n' {
+            at_sentence_start = true;
+            prev_word = None;
         } else if !ch.is_whitespace() {
             prev_word = None;
         }
@@ -116,10 +133,13 @@ pub fn run_builtin_checks(
                 start,
                 end,
                 word,
+                at_sentence_start,
                 &mut prev_word,
                 check_repeated,
                 check_typos,
+                check_spell,
                 typos,
+                spellchecker,
                 index,
                 &mut diags,
             );
@@ -135,14 +155,18 @@ fn inspect_word<'a>(
     start: usize,
     end: usize,
     word: &'a str,
+    at_sentence_start: bool,
     prev_word: &mut Option<(usize, usize, &'a str)>,
     check_repeated: bool,
     check_typos: bool,
+    check_spell: bool,
     typos: &HashMap<&'static str, &'static str>,
+    spellchecker: &SpellChecker,
     index: &TextIndex<'_>,
     diags: &mut Vec<Diagnostic>,
 ) {
     let lower = word.to_ascii_lowercase();
+    let mut flagged_typo = false;
 
     if check_typos {
         if let Some(&correction) = typos.get(lower.as_str()) {
@@ -160,6 +184,39 @@ fn inspect_word<'a>(
                 suggestions: vec![format!("Replace with '{fixed}'")],
                 slm_prompt: None,
             });
+            flagged_typo = true;
+        }
+    }
+
+    // SymSpell edit-distance spellchecker: catches arbitrary misspellings (e.g. thans/thaks/thnaks -> thanks).
+    if check_spell && !flagged_typo {
+        let is_all_caps = word.len() >= 2 && word.chars().all(|c| !c.is_alphabetic() || c.is_uppercase());
+        let is_mid_sentence_proper = !at_sentence_start
+            && word.chars().next().is_some_and(|c| c.is_uppercase());
+        let has_neighbor_ident = text[..start].ends_with(|c: char| c.is_ascii_digit() || c == '_')
+            || text[end..].starts_with(|c: char| c.is_ascii_digit() || c == '_');
+        if word.len() >= 3 && !is_all_caps && !is_mid_sentence_proper && !has_neighbor_ident {
+            let suggestions = spellchecker.suggest(word);
+            if let Some(best) = suggestions.first() {
+                let fixed = preserve_leading_case(word, best);
+                let alt_list: Vec<String> = suggestions
+                    .iter()
+                    .map(|s| preserve_leading_case(word, s))
+                    .collect();
+                diags.push(Diagnostic {
+                    rule_id: "GRM-0102".to_string(),
+                    rule_name: "spellcheck".to_string(),
+                    pack_id: BUILTIN_PACK_ID.to_string(),
+                    category: Category::Grammar,
+                    severity: Severity::Error,
+                    span: index.span(start, end),
+                    matched_text: word.to_string(),
+                    message: format!("Possible misspelling: '{word}' → '{fixed}'."),
+                    replacement: Some(fixed),
+                    suggestions: alt_list,
+                    slm_prompt: None,
+                });
+            }
         }
     }
 

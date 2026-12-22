@@ -12,7 +12,7 @@ echo "  Showcase Site : http://127.0.0.1:${PORT}/"
 echo "  Full Web App  : http://127.0.0.1:${PORT}/app"
 echo "Press Ctrl+C to stop."
 
-docker run --rm -it \
+docker run --rm --init -it \
   -p "127.0.0.1:${PORT}:8080" \
   -v "${ROOT}:/work" \
   -v wtw-cargo:/usr/local/cargo/registry \
