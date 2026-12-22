@@ -226,3 +226,22 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [ ] **T8.4 — System Tray & Non-Activating Overlays:** `Shell_NotifyIcon` tray icon & flyout matching [menu-bar-popup.html](uxpilot/menu-bar-popup.html), plus `WS_EX_NOACTIVATE | WS_EX_TOPMOST` floating pill, anchored popover, `360px` Issue Inspector Drawer, and click-through (`WS_EX_TRANSPARENT`) underlines positioned via `TextPatternRange::GetBoundingRectangles`.
 - [ ] **T8.5 — Windows Settings Window (WinUI 3 / Windows 11 Fluent):** Shared sidebar shell + all 6 tabs (Overview, Rule Packs + Live Scratchpad, App Routing, Local AI Engine with CPU/Vulkan/CUDA detection, Custom Dictionary, Privacy & Permissions) reusing Design Tokens from §3.
 - [ ] **T8.6 — Windows QA, CI & Packaging:** Add `windows-latest` job in `.github/workflows/ci.yml`, cross-app QA matrix (Notepad, Outlook, Teams, Slack, Word, Chrome, Edge, VS Code, Obsidian), Authenticode signing, MSIX/Inno Setup installer, and `winget` manifest.
+
+### Phase 9 — Multi-Language Support (Top 5 Languages)
+- [ ] **T9.1 — Language Detection & Routing:** Add fast offline script/language detection in `wtw-core` with per-app/per-field manual override in `macos.toml` / `windows.toml`.
+- [ ] **T9.2 — Top 5 Language Rule Packs:** Expand beyond **English (`en`)** with structured TOML packs for **Spanish (`es`)**, **Mandarin Chinese (`zh`)**, **Hindi (`hi`)**, and **French (`fr`)** — covering common typos, grammar, clarity, and locale-specific punctuation.
+- [ ] **T9.3 — Unicode & Script-Aware Tokenization:** Handle accented Latin, Devanagari, and CJK spacing/segmentation cleanly in `wtw-core` with UTF-16 span regression tests across all 5 languages.
+
+### Phase 10 — Optional BYOK Cloud AI APIs (Fast & Low-Cost Suggestions)
+> Strictly **opt-in / off by default**. The deterministic engine and local checks remain 100% offline (`0 bytes sent`). Never sends text from `Hard-Blocked`, `Shielded`, or password fields.
+
+- [ ] **T10.1 — Multi-Provider Fast/Cheap API Adapter:** Support **BYOK** (bring your own key, stored in macOS Keychain / Windows Credential Manager) for low-latency, low-cost models (e.g. **Gemini Flash-Lite**, **OpenAI mini/nano**, **Claude Haiku**, **Groq**, and any OpenAI-compatible endpoint such as Ollama/OpenRouter).
+- [ ] **T10.2 — Cost-Efficient Hybrid Routing:** Keep deterministic Rust linting for instant free checks; invoke the cloud API only on explicit user triggers or opt-in quick-suggestion requests, with prompt caching, response cancellation, token budgets, and spend-cap tracking.
+- [ ] **T10.3 — Transparent Privacy Controls:** Add per-app cloud allowlist, off-by-default master toggle, and split telemetry display (`Local: 0 bytes sent` vs `BYOK API tokens/requests`).
+
+### Phase 11 — Website & Live App Check / Test Sandbox (`apps/website`)
+> **App-only core:** System-wide checking remains desktop-app only. The website includes an in-browser `wtw-wasm` playground solely to live-check that the engine & rule packs work as expected.
+
+- [ ] **T11.1 — Product Website (`apps/website/`):** Single-repo landing & docs site matching `uxpilot/` design tokens (overview, privacy guarantees, demo GIF, rule pack browser, macOS/Windows download links, roadmap/FAQ).
+- [ ] **T11.2 — Live Check & Expected-Behavior Test Page:** Interactive client-side page running `wtw-wasm` directly in-browser to paste text, pick rule packs/languages, inspect diagnostics/latency, and run built-in regression test cases to confirm everything behaves as expected (zero server uploads).
+- [ ] **T11.3 — Website CI & Deployment:** Add static build + deploy workflow targeting GitHub Pages / Cloudflare Pages / Vercel wired to release artifacts.

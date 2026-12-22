@@ -3,7 +3,7 @@
 > **A zero-telemetry, sub-10ms local writing linter with a native macOS system-wide overlay.**
 
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue.svg)](#license)
-[![Platform: macOS](https://img.shields.io/badge/platform-macOS%20(Apple%20Silicon%20%2F%20Intel)-lightgrey.svg)](#)
+[![Platform: macOS | Windows 11 (Planned)](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%2011%20(Planned)-lightgrey.svg)](#roadmap)
 [![Core: Rust](https://img.shields.io/badge/core-Rust-orange.svg)](#tech-stack)
 [![Privacy: 100% Local](https://img.shields.io/badge/privacy-100%25%20local-green.svg)](#privacy-guardrails)
 
@@ -52,11 +52,12 @@ Wordsmith separates its cross-platform Rust linting core from a lightweight, nat
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
 | **Core Engine** | Rust | Sub-10ms linting, memory safety, single core for native + CLI + WASM. |
-| **Rust ↔ Swift Bridge** | `UniFFI` | Safe, auto-generated Swift bindings for the Rust engine. |
-| **macOS Overlay App** | Swift + AppKit + SwiftUI | Native Accessibility integration, non-activating `NSPanel`, ~25MB RAM footprint. |
-| **Rule Packs** | TOML | Human-readable, community-contributable domain style guides. |
-| **Local AI Runtime** | `llama-cpp-2` (Metal) | Fast, offline sentence rewrites on Apple Silicon. |
-| **Editor Integration** | `tower-lsp` (Rust) | Language Server Protocol support for VS Code, Neovim, Zed, and Helix. |
+| **Rust ↔ Swift / C Bridge** | C ABI + JSON envelope | Zero-dependency, panic-guarded `EngineHandle` (`libwtw_ffi.a` on macOS, `wtw_ffi.dll` planned on Windows). |
+| **macOS Overlay App** | Swift + AppKit + SwiftUI | Native Accessibility integration, non-activating `NSPanel`, SwiftPM (`CommandLineTools`-compatible). |
+| **Windows 11 App *(Planned)*** | WinUI 3 + UI Automation | `IUIAutomation`, `IsPassword` auto-pause, `WS_EX_NOACTIVATE` overlays, `wtw_ffi.dll` P/Invoke. |
+| **Rule Packs** | TOML | Human-readable, domain-specific style guides (`7` embedded packs). |
+| **Local AI Runtime** | `wtw-slm` (`llama-cpp` feature) | Hardware detection, `.gguf` validation, lazy load / idle unload, constrained rewrite prompts. |
+| **Editor Integration** | `wtw-lsp` (JSON-RPC 2.0 / stdio) | Zero-dependency LSP server supporting diagnostics & quick-fix code actions for VS Code & editors. |
 
 ---
 
@@ -64,30 +65,36 @@ Wordsmith separates its cross-platform Rust linting core from a lightweight, nat
 
 ```text
 Wordsmith/
-├── Cargo.toml                 # Rust workspace definition
+├── Cargo.toml                 # Rust workspace (6 crates)
+├── PLAN.md                    # Master development plan (Phases 0–8)
+├── IMPLEMENTATION_STATUS.md   # Living status tracker
 ├── README.md
+├── docs/
+│   ├── LLD.md                 # Low-level design & local DB schemas
+│   └── QA_MATRIX.md           # Cross-app QA & privacy matrix
 ├── crates/
-│   ├── wtw-core/              # Tokenizer, AST, rule runner, diff engine
-│   ├── wtw-ffi/               # UniFFI bridge exporting Swift/C bindings
-│   ├── wtw-lsp/               # Language Server Protocol binary
-│   ├── wtw-cli/               # CLI for terminal & CI/CD linting
-│   ├── wtw-wasm/              # WebAssembly bindings for browser/web
-│   └── wtw-slm/               # Optional local LLM bridge (llama.cpp + Metal)
+│   ├── wtw-core/              # Deterministic engine, dictionary.toml, Overview telemetry
+│   ├── wtw-ffi/               # Thread-safe C ABI / JSON bridge (libwtw_ffi.a / .dll)
+│   ├── wtw-lsp/               # Zero-dependency LSP stdio server
+│   ├── wtw-cli/               # CLI for terminal, CI/CD linting, and benchmarking
+│   ├── wtw-wasm/              # Browser/WASM JSON wrapper
+│   └── wtw-slm/               # Optional local SLM runtime (llama-cpp feature gated)
 ├── apps/
-│   └── macos/                 # Native macOS Menu Bar & Overlay App (Swift)
-│       ├── Accessibility/     # AXObserver, focus tracking, text read/replace
-│       ├── Overlay/           # Non-activating NSPanel pill, popover, underlines
-│       ├── ContextRouter/     # Bundle ID -> rule pack mapping & blocklist
-│       └── App/               # Menu bar UI, onboarding permissions, settings
-├── packs/                     # Community-maintained domain rule packs
+│   └── macos/                 # SwiftPM macOS app (WordsmithUI, WordsmithApp, Tests)
+├── packs/                     # 7 embedded TOML rule packs
 │   ├── general/               # Typos, grammar, repetition (always-on base)
-│   ├── chat-and-prompts/      # Clarity & conciseness for Slack, iMessage, AI prompts
+│   ├── chat-and-prompts/      # Casual & concise phrasing for Slack/iMessage
 │   ├── tech-docs/             # Developer documentation style guide
-│   ├── academic/              # Weasel words, hedging, citation checks
-│   └── legal/                 # Ambiguous phrasing, defined-term checks
-└── extensions/
-    ├── vscode/                # Thin VS Code client wrapping wtw-lsp
-    └── browser/               # Optional Chrome/Safari DOM-underline helper
+│   ├── prompt-optimizer/      # AI prompt clarity & constraint sharpening
+│   ├── academic/              # Weasel words, hedging, scholarly style
+│   ├── legal/                 # Ambiguous obligations, defined-term checks
+│   └── professional-email/    # Executive / formal business communication
+├── extensions/
+│   ├── vscode/                # Thin VS Code client wrapping wtw-lsp
+│   └── browser/               # MV3 content script helper (ignores password/card fields)
+├── scripts/                   # verify-all, build-xcframework, test-macos, test-ffi-swift, profile-bench, package-macos, run-macos
+├── packaging/homebrew/        # Homebrew formula template
+└── .github/workflows/ci.yml   # CI pipeline
 ```
 
 ---
@@ -160,25 +167,37 @@ docs/api-auth.md:14:8
      = help: Remove the word.
 ```
 
+### 4. Quick Start & Verification
+
+```bash
+# Run full automated suite (19 Rust tests, wtw-ffi build, 29 Swift tests, live C ABI round-trip)
+./scripts/verify-all.sh
+
+# Run release latency benchmarks (0.33ms p50 @ 1,000 words | 1.65ms p50 @ 5,000 words)
+./scripts/profile-bench.sh
+
+# Launch the sandboxed macOS Writing Overlay preview (no AX permissions or disk writes)
+./scripts/run-macos.sh
+```
+
 ---
 
 ## Roadmap
 
-- [ ] **Phase 1: Core Engine & FFI Bridge**
-  - Initialize Rust workspace (`wtw-core`, `wtw-cli`, `wtw-ffi`).
-  - Build TOML rule parser, fast diff/span tracker, and base spelling/grammar checks.
-  - Export Swift bindings via `UniFFI` and ship `general` + `chat-and-prompts` packs.
-- [ ] **Phase 2: Native macOS Overlay MVP**
-  - Swift menu bar app with Accessibility permission onboarding.
-  - `AXObserver` text reading + debounced linting against `wtw-ffi`.
-  - Non-activating `NSPanel` floating pill + click/keyboard-to-fix popover.
-  - Reliable replacement across native macOS and Electron/Chromium apps.
-- [ ] **Phase 3: On-Device SLM & Inline Polish**
-  - Integrate `wtw-slm` (Metal-accelerated `llama.cpp`) for on-demand rewrites (`Cmd+Shift+K`).
-  - Add inline bounding-box underlines where supported by the host app.
-- [ ] **Phase 4: Ecosystem & Community Packs**
-  - Ship `wtw-lsp` for code editors and `wtw-wasm` for web/non-macOS users.
-  - Launch a community registry for domain rule packs (Legal, Academic, Engineering RFCs).
+See [PLAN.md](PLAN.md) and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the full task breakdown.
+
+- [x] **Phase 0 — Workspace Setup & Domain Packs:** Rust workspace + 7 embedded TOML rule packs.
+- [x] **Phase 1 — Deterministic Core Engine (`wtw-core`, `wtw-cli`):** `dictionary.toml`, Overview `TelemetryStore`, `11/11` tests, `0.33ms` p50 @ 1,000 words.
+- [x] **Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`):** Thread-safe `EngineHandle` C ABI + JSON bridge, `WtwFFIService`, live round-trip verified.
+- [x] **Phase 3 — Native macOS Menu Bar & Overlay Daemon:** `AccessibilityMonitor`, `ContextRouter`, `TextReplacementEngine`, `OverlayWindowController`, interactive Menu Bar / Popover / Full Inspector / Onboarding.
+- [x] **Phase 4 — Desktop Settings Window:** Shared shell + all 6 tabs (Overview, Rule Packs + Scratchpad, App Routing, Local AI Engine, Custom Dictionary, Privacy & Permissions).
+- [x] **Phase 5 — Optional On-Device SLM (`wtw-slm`):** Hardware detection, `.gguf` validation, lazy load / idle unload, rewrite prompt builder, `⌘⇧K` card (`llama-cpp` feature gated).
+- [x] **Phase 6 — Ecosystem Integrations:** `wtw-lsp`, VS Code extension, `wtw-wasm`, MV3 browser content script.
+- [x] **Phase 7 — Verification, Profiling & Packaging:** QA matrix (`docs/QA_MATRIX.md`), `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI workflow, Homebrew formula.
+- [ ] **Phase 8 — Windows 11 Support (`apps/windows`):** `windows.toml` defaults + `wtw_ffi.dll`, UI Automation (`IUIAutomation` + `IsPassword` auto-pause), safe text replacement, system tray + non-activating overlays, WinUI 3 Settings window, `windows-latest` CI, MSIX/`winget`.
+- [ ] **Phase 9 — Multi-Language Support (Top 5 Languages):** Offline language detection + rule packs for **English (`en`)**, **Spanish (`es`)**, **Mandarin Chinese (`zh`)**, **Hindi (`hi`)**, and **French (`fr`)** with Unicode/script-aware tokenization.
+- [ ] **Phase 10 — Optional BYOK Cloud AI APIs:** Strictly off-by-default fast/cheap API integration (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) with Keychain/Credential Manager keys, caching, token budgets, and per-app allowlists.
+- [ ] **Phase 11 — Website & Live Test Sandbox (`apps/website`):** In-repo site + local `wtw-wasm` live-check & regression test page *(system-wide checking remains desktop-app only)*.
 
 ---
 

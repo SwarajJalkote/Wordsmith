@@ -21,6 +21,9 @@
 | Phase 6 — Ecosystem Integrations (`wtw-lsp`, VS Code, WASM, Browser) | Verified | 3 / 3 | Committed in `b146adb` (`wtw-lsp` + `wtw-wasm` tests passing) |
 | Phase 7 — Verification, Profiling & Packaging | Verified | 3 / 3 | `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI & Homebrew formula |
 | Phase 8 — Windows 11 Support (`apps/windows`) | Planned | 0 / 6 | Reuses `wtw-core`, `wtw-ffi` (`.dll`), `wtw-slm`, UIA monitoring & WinUI 3 shell |
+| Phase 9 — Multi-Language Support (Top 5 Languages) | Planned | 0 / 3 | `en`, `es`, `zh`, `hi`, `fr` packs + Unicode/script-aware tokenization |
+| Phase 10 — Optional BYOK Cloud AI APIs | Planned | 0 / 3 | Off-by-default; fast/cheap models (Flash-Lite, mini/nano, Haiku, Groq) + Keychain storage |
+| Phase 11 — Website & Live Test Sandbox (`apps/website`) | Planned | 0 / 3 | Single-repo site + local `wtw-wasm` live check page (system-wide stays app-only) |
 
 ---
 
@@ -102,6 +105,21 @@
 - [ ] **T8.5** WinUI 3 Settings window (all 6 tabs + CPU/Vulkan/CUDA hardware detection)
 - [ ] **T8.6** `windows-latest` CI job, Windows 11 QA matrix, Authenticode signing, MSIX & `winget` manifest
 
+### Phase 9 — Multi-Language Support (Top 5 Languages)
+- [ ] **T9.1** Offline language detection & per-app/field pack routing
+- [ ] **T9.2** Top 5 language packs: English (`en`), Spanish (`es`), Mandarin Chinese (`zh`), Hindi (`hi`), French (`fr`)
+- [ ] **T9.3** Unicode/script-aware tokenization & UTF-16 span regression tests
+
+### Phase 10 — Optional BYOK Cloud AI APIs (Fast & Low-Cost Suggestions)
+- [ ] **T10.1** BYOK multi-provider adapter (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) with Keychain/Credential Manager storage
+- [ ] **T10.2** Cost-efficient hybrid routing (caching, token budgets, cancellation, spend caps)
+- [ ] **T10.3** Off-by-default privacy toggle, per-app allowlist, split local vs. API telemetry display
+
+### Phase 11 — Website & Live Test Sandbox (`apps/website`)
+- [ ] **T11.1** Marketing & docs website inside `apps/website/`
+- [ ] **T11.2** Local `wtw-wasm` live-check & regression test page (core product remains app-only)
+- [ ] **T11.3** Static build & deployment workflow linked to release artifacts
+
 ---
 
 ## Change Log
@@ -116,3 +134,4 @@
 | 2026-12-22 | `apps/macos` (Phase 4) | Implemented interactive Settings shell + all 6 tabs (`Overview`, `Rule Packs`, `App Routing`, `Local AI Engine`, `Custom Dictionary`, `Privacy & Permissions`) and `Phase4SettingsTests` (`29/29` Swift tests passing) |
 | 2026-12-22 | Phases 5–7 | Implemented `wtw-slm` + `RewritePopoverCardView` (`4174e28`), `wtw-lsp` + `extensions/vscode` + `wtw-wasm` + `extensions/browser` (`b146adb`), `docs/QA_MATRIX.md`, `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI workflow & Homebrew formula (`19/19` Rust, `29/29` Swift, live FFI round-trip passing) |
 | 2026-12-22 | Roadmap (Phase 8) | Added Windows 11 support (`T8.1`–`T8.6`) to `PLAN.md` and `IMPLEMENTATION_STATUS.md` |
+| 2026-12-22 | Docs & Roadmap (Phases 9–11) | Updated `README.md` to match current repo and added Multi-Language (`en`/`es`/`zh`/`hi`/`fr`), opt-in BYOK fast/cheap AI APIs, and `apps/website` live check sandbox to `PLAN.md`, `IMPLEMENTATION_STATUS.md`, and `README.md` |
