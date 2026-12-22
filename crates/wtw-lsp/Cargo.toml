@@ -1,0 +1,15 @@
+[package]
+name = "wtw-lsp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-network Language Server Protocol (stdio) wrapper over wtw-core"
+
+[[bin]]
+name = "wtw-lsp"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+wtw-core.workspace = true

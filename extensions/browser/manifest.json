@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Wordsmith — Local Writing Assistant",
+  "version": "0.1.0",
+  "description": "100% local, zero-network writing checks inside browser editors (powered by wtw-wasm).",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

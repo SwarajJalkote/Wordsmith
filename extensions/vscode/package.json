@@ -1,0 +1,29 @@
+{
+  "name": "wordsmith-vscode",
+  "displayName": "Wordsmith — Local Writing Linter",
+  "description": "100% local, zero-network writing linter powered by wtw-lsp.",
+  "version": "0.1.0",
+  "publisher": "wordsmith",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:plaintext",
+    "onLanguage:latex",
+    "onLanguage:git-commit"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "Wordsmith",
+      "properties": {
+        "wordsmith.serverPath": {
+          "type": "string",
+          "default": "wtw-lsp",
+          "description": "Path to the local wtw-lsp binary."
+        }
+      }
+    }
+  }
+}
