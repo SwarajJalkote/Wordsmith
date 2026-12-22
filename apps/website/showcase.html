@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordsmith — 100% Local, Sub-Millisecond Writing Linter</title>
+  <style>
+    :root {
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: #EEF2FF;
+      --err: #DC2626;
+      --clr: #D97706;
+      --ok: #10B981;
+      --ok-text: #047857;
+      --ink: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --soft: #F9FAFB;
+      --border: #E5E7EB;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #EEF0FF 0%, #FFFFFF 34%, #F9FAFB 100%);
+      line-height: 1.55;
+    }
+    a { color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.82); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      height: 60px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; text-decoration: none; }
+    .mark {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600;
+      text-decoration: none; border: 1px solid var(--border); background: #fff; color: var(--ink);
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 10px 24px -10px rgba(79,70,229,0.55); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.sm { padding: 7px 13px; font-size: 13px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 78px 0 56px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--ok-text); background: rgba(16,185,129,0.12); margin-bottom: 22px;
+    }
+    h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.025em; margin: 0 auto 18px; max-width: 780px; }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Interactive Demo Card */
+    .demo-card {
+      margin-top: 48px; text-align: left;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 28px 70px -24px rgba(17,24,39,0.22); overflow: hidden;
+    }
+    .demo-bar {
+      height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      background: var(--soft); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted);
+    }
+    .lights { display: flex; gap: 7px; }
+    .lights span { width: 11px; height: 11px; border-radius: 50%; }
+    .demo-body { padding: 24px; display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .demo-body { grid-template-columns: 1fr; } }
+    .mini-text { font-size: 16px; line-height: 1.9; }
+    .hl-err { text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+    .hl-clr { text-decoration: underline dotted var(--clr); text-underline-offset: 4px; text-decoration-thickness: 2px; background: rgba(217,119,6,0.08); border-radius: 4px; padding: 1px 2px; }
+    .mini-panel {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13px;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 10px; }
+    .lead { font-size: 16px; color: var(--muted); margin: 0 0 32px; max-width: 640px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .feature {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+    }
+    .feature h3 { font-size: 16px; margin: 10px 0 6px; }
+    .feature p { font-size: 14px; color: var(--muted); margin: 0; }
+    .icon-box {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    @media (max-width: 800px) { .metric-row { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center;
+    }
+    .stat-val { font-size: 30px; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .bar-wrap { margin-top: 10px; height: 10px; background: #EEF2FF; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .roadmap-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .roadmap-item:last-child { border-bottom: none; }
+    .badge-done { background: rgba(16,185,129,0.12); color: var(--ok-text); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .badge-plan { background: #F3F4F6; color: var(--muted); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    footer {
+      border-top: 1px solid var(--border); padding: 34px 0; text-align: center;
+      font-size: 13px; color: var(--muted); background: #fff;
+    }
+    .mono { font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="mark">W</span>
+        <span>Wordsmith</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#benchmarks">Speed</a>
+        <a href="#packs">Rule Packs</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="/app" class="btn primary sm">Launch Web App →</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div class="eyebrow">● 100% Local · 0 Bytes Sent · Rust Core</div>
+    <h1>Write sharply everywhere. Without sending a single word to the cloud.</h1>
+    <p>Wordsmith is a sub-millisecond deterministic writing linter with domain TOML rule packs, app-aware privacy guardrails, and optional on-device AI rewrites.</p>
+    <div class="hero-cta">
+      <a href="/app" class="btn primary">Open Full Local Web App →</a>
+      <a href="#benchmarks" class="btn">View Benchmarks</a>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-bar">
+        <div class="lights">
+          <span style="background:#FF5F57"></span>
+          <span style="background:#FEBC2E"></span>
+          <span style="background:#28C840"></span>
+        </div>
+        <span>Re: Q3 launch timeline — Live wtw-core preview</span>
+        <span class="mono" id="demo-lat">0.33ms</span>
+      </div>
+      <div class="demo-body">
+        <div class="mini-text">
+          Hi Dana,<br /><br />
+          Thanks for sending over the roadmap. I think <span class="hl-err">we has</span> a solid plan, but the beta window is <span class="hl-clr">very very tight</span> and we should probably <span class="hl-clr">make a decision on whether or not to</span> move the launch. Could we <span class="hl-clr">discuss about</span> options <span class="hl-err">for you're calendar</span>?
+        </div>
+        <div class="mini-panel">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-weight:600;">
+            <span>5 issues caught locally</span>
+            <span style="color:var(--ok-text);font-size:12px;">Offline</span>
+          </div>
+          <div id="live-demo-stats" style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+            Checked directly against Rust <span class="mono">wtw-core</span> running in this container.
+          </div>
+          <a href="/app" class="btn primary sm" style="width:100%;justify-content:center;">Try &amp; Edit Live in /app →</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features" class="container">
+    <h2>Built for speed, privacy, and real writing workflows</h2>
+    <p class="lead">Every feature—overlay inspector, rule packs, app routing, custom dictionary, local SLM runtime, and telemetry—runs on your machine with zero cloud dependencies.</p>
+    <div class="grid-3">
+      <div class="feature">
+        <div class="icon-box">⚡</div>
+        <h3>Sub-Millisecond Rust Core</h3>
+        <p>Compiled <code>RegexSet</code> pre-filtering with UTF-8 + UTF-16 span mapping across emojis, code blocks, and URLs.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-box">⛨</div>
+        <h3>Strict Privacy Guardrails</h3>
+        <p>Hard-blocked password managers (1Password, Bitwarden, Keychain), shielded terminals, and <code>AXSecureTextField</code> auto-pause.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-box">▤</div>
+        <h3>App-Aware TOML Rule Packs</h3>
+        <p>Automatically switches rules between Slack, Mail, Obsidian, Legal docs, and AI prompts—and imports custom team TOML packs.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-box">✦</div>
+        <h3>Optional On-Device SLM</h3>
+        <p>Lazy-loaded quantized local models (Qwen 2.5, Phi-4 Mini, SmolLM2) behind <code>wtw-slm</code> for offline <code>⌘⇧K</code> rewrites.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-box">⇄</div>
+        <h3>Editor &amp; Browser Ready</h3>
+        <p>Ships with <code>wtw-cli</code>, zero-dependency <code>wtw-lsp</code> for VS Code, <code>wtw-wasm</code>, and MV3 browser extension scaffold.</p>
+      </div>
+      <div class="feature">
+        <div class="icon-box">◉</div>
+        <h3>Local-Only Insights</h3>
+        <p>Overview dashboard tracks words checked, acceptance rate, p99 latency, top rules, and dictionary suggestions with <code>0 bytes sent</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="container">
+    <h2>Measured Performance (Release Build)</h2>
+    <p class="lead">Actual benchmarks from <code>./scripts/profile-bench.sh</code> across all 7 embedded TOML rule packs.</p>
+    <div class="metric-row" style="margin-bottom:20px;">
+      <div class="stat-card"><div class="stat-val">0.33ms</div><div class="stat-lbl">p50 · 1,000 words</div></div>
+      <div class="stat-card"><div class="stat-val">1.65ms</div><div class="stat-lbl">p50 · 5,000 words</div></div>
+      <div class="stat-card"><div class="stat-val">0 bytes</div><div class="stat-lbl">Sent to the cloud</div></div>
+      <div class="stat-card"><div class="stat-val">3.3 MB</div><div class="stat-lbl">Release CLI binary</div></div>
+    </div>
+    <div class="feature">
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>1,000 words · 7 packs · 240 diagnostics</strong><span class="mono">0.33ms / 5.0ms budget (15× faster)</span></div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:7%;"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:16px;"><strong>5,000 words · 7 packs · 1,200 diagnostics</strong><span class="mono">1.65ms / 5.0ms budget (3× faster)</span></div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:33%;"></div></div>
+    </div>
+  </section>
+
+  <section id="packs" class="container">
+    <h2>7 Embedded Domain Rule Packs</h2>
+    <p class="lead">Loaded live from <code>GET /api/packs</code> via Rust <code>wtw-core</code>.</p>
+    <div class="grid-3" id="showcase-packs"></div>
+  </section>
+
+  <section id="roadmap" class="container">
+    <h2>Roadmap</h2>
+    <p class="lead">Phases 0–7 are implemented and verified with automated tests. Phases 8–11 expand platforms, languages, and optional BYOK AI.</p>
+    <div class="feature" style="padding:0;overflow:hidden;">
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">20/20 Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Active</span><div><strong>Phase 11 — Showcase Website &amp; Full Local Web App</strong><div style="color:var(--muted);font-size:13px;">Dockerized zero-network sandbox running real <code>wtw-core</code> &amp; <code>wtw-slm</code></div></div></div>
+      <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;"><code>wtw_ffi.dll</code>, UI Automation (<code>IsPassword</code> auto-pause), WinUI 3 Settings, MSIX/<code>winget</code></div></div></div>
+      <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 9 — Multi-Language Support (Top 5)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with Unicode/UTF-16 tokenization</div></div></div>
+      <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;">Off-by-default fast/cheap API adapter (Flash-Lite, mini/nano, Haiku, Groq) with Keychain keys</div></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>Wordsmith</strong> · Zero-telemetry local writing assistant · <a href="/app" style="color:var(--accent);font-weight:600;">Open Full Web App</a>
+      <div style="margin-top:6px;font-size:12px;">System-wide checking runs in the desktop app. This web app runs locally inside Docker for zero-alert testing.</div>
+    </div>
+  </footer>
+
+  <script>
+    (async () => {
+      try {
+        const res = await fetch("/api/packs");
+        const packs = await res.json();
+        document.getElementById("showcase-packs").innerHTML = packs.map((p) => `
+          <div class="feature">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:15px;">${p.name}</strong>
+              <span class="mono" style="font-size:11px;color:var(--muted);">${p.rule_count} rules</span>
+            </div>
+            <p style="margin-top:6px;">${p.description}</p>
+          </div>
+        `).join("");
+        const lint = await fetch("/api/lint", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: "I think we has a solid plan, but the beta window is very very tight and we should make a decision on whether or not to move. Let's discuss about options for you're calendar.",
+            packs: ["general"]
+          })
+        }).then((r) => r.json());
+        document.getElementById("demo-lat").textContent = `${(lint.latency_us / 1000).toFixed(2)}ms`;
+        document.getElementById("live-demo-stats").textContent =
+          `Live check: ${lint.diagnostics.length} issues detected in ${(lint.latency_us / 1000).toFixed(2)}ms by Rust wtw-core (0 external bytes).`;
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

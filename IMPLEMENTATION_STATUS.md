@@ -23,7 +23,7 @@
 | Phase 8 — Windows 11 Support (`apps/windows`) | Planned | 0 / 6 | Reuses `wtw-core`, `wtw-ffi` (`.dll`), `wtw-slm`, UIA monitoring & WinUI 3 shell |
 | Phase 9 — Multi-Language Support (Top 5 Languages) | Planned | 0 / 3 | `en`, `es`, `zh`, `hi`, `fr` packs + Unicode/script-aware tokenization |
 | Phase 10 — Optional BYOK Cloud AI APIs | Planned | 0 / 3 | Off-by-default; fast/cheap models (Flash-Lite, mini/nano, Haiku, Groq) + Keychain storage |
-| Phase 11 — Website & Live Test Sandbox (`apps/website`) | In Progress | 1 / 3 | Interactive Docker browser sandbox (`wtw-sandbox` + `apps/website/index.html`) implemented & verified |
+| Phase 11 — Website & Live Test Sandbox (`apps/website`) | In Progress | 2 / 3 | Single-page showcase (`/`) + full interactive web app (`/app`) backed by `wtw-core` & `wtw-slm` |
 
 ---
 
@@ -116,8 +116,8 @@
 - [ ] **T10.3** Off-by-default privacy toggle, per-app allowlist, split local vs. API telemetry display
 
 ### Phase 11 — Website & Live Test Sandbox (`apps/website`)
-- [ ] **T11.1** Marketing & docs website inside `apps/website/`
-- [x] **T11.2** Interactive local browser sandbox & live regression check (`crates/wtw-sandbox`, `apps/website/index.html`, `scripts/run-docker-sandbox.sh`)
+- [x] **T11.1** Single-page showcase website (`apps/website/showcase.html`) served at `/`
+- [x] **T11.2** Full local Wordsmith web app (`apps/website/app.html`) served at `/app` with all features (Writing Overlay, Menu Bar Popover, Overview, Rule Packs + TOML import + Scratchpad, App Routing, Local AI Engine + rewrite tester, Custom Dictionary + import/export, Privacy & live regression suite)
 - [ ] **T11.3** Static build & deployment workflow linked to release artifacts
 
 ---
@@ -136,3 +136,4 @@
 | 2026-12-22 | Roadmap (Phase 8) | Added Windows 11 support (`T8.1`–`T8.6`) to `PLAN.md` and `IMPLEMENTATION_STATUS.md` |
 | 2026-12-22 | Docs & Roadmap (Phases 9–11) | Updated `README.md` to match current repo and added Multi-Language (`en`/`es`/`zh`/`hi`/`fr`), opt-in BYOK fast/cheap AI APIs, and `apps/website` live check sandbox to `PLAN.md`, `IMPLEMENTATION_STATUS.md`, and `README.md` |
 | 2026-12-22 | Browser Sandbox (`wtw-sandbox`) | Added zero-dependency Rust HTTP sandbox server, offline-ready `apps/website/index.html`, and `scripts/run-docker-sandbox.sh` (`20/20` Rust tests passing) |
+| 2026-12-22 | Full Web App & Showcase (`apps/website`) | Expanded `wtw-sandbox` with stateful REST API + `wtw-slm`; added full web app (`app.html` at `/app`) and single-page showcase site (`showcase.html` at `/`) (`21/21` Rust tests passing) |

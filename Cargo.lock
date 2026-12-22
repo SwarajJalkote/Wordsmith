@@ -418,6 +418,7 @@ dependencies = [
  "serde",
  "serde_json",
  "wtw-core",
+ "wtw-slm",
 ]
 
 [[package]]

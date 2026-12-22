@@ -242,6 +242,6 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 ### Phase 11 — Website & Live App Check / Test Sandbox (`apps/website`)
 > **App-only core:** System-wide checking remains desktop-app only. The website includes an in-browser `wtw-wasm` playground solely to live-check that the engine & rule packs work as expected.
 
-- [ ] **T11.1 — Product Website (`apps/website/`):** Single-repo landing & docs site matching `uxpilot/` design tokens (overview, privacy guarantees, demo GIF, rule pack browser, macOS/Windows download links, roadmap/FAQ).
-- [x] **T11.2 — Live Check & Expected-Behavior Test Page:** Interactive client-side page (`apps/website/index.html`) backed locally by `crates/wtw-sandbox` inside Docker (`scripts/run-docker-sandbox.sh`) to edit text, toggle rule packs, click underlines, accept fixes, and run built-in regression assertions against `wtw-core` (zero external uploads).
+- [x] **T11.1 — Product Website (`apps/website/showcase.html`):** Single-page showcase site served at `/` matching `uxpilot/` design tokens (live `wtw-core` demo, privacy guarantees, measured benchmarks, 7 packs overview, roadmap, CTA to `/app`).
+- [x] **T11.2 — Full Local Web App (`apps/website/app.html`):** Complete interactive web app served at `/app` backed by stateful `wtw-sandbox` (`wtw-core` + `wtw-slm`) inside Docker — covering Writing Overlay, Menu Bar Popover, Overview, Rule Packs + TOML import + Scratchpad, App Routing, Local AI Engine, Custom Dictionary + TOML/text import-export, and Privacy & live regression suite.
 - [ ] **T11.3 — Website CI & Deployment:** Add static build + deploy workflow targeting GitHub Pages / Cloudflare Pages / Vercel wired to release artifacts.
