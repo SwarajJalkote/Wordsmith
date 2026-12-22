@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wordsmith — Full Local Web App</title>
+  <title>Wordsmith — Local Web App</title>
   <style>
     :root {
       --accent: #4F46E5;
@@ -31,14 +31,12 @@
       background: linear-gradient(135deg, #EEF0FF 0%, #F9FAFB 55%, #FFF4E0 100%);
       display: flex; flex-direction: column;
     }
-    /* Top Menu Strip */
     .topbar {
-      height: 44px; flex-shrink: 0;
+      height: 46px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 18px;
-      background: rgba(255,255,255,0.82); backdrop-filter: blur(18px);
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      position: relative; z-index: 40;
     }
     .row { display: flex; align-items: center; gap: 10px; }
     .mark {
@@ -62,18 +60,18 @@
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn.primary:hover { background: var(--accent-hover); }
     .btn.danger { color: var(--err); border-color: rgba(220,38,38,0.28); }
-    .btn.sm { padding: 4px 8px; font-size: 11px; }
+    .btn.sm { padding: 4px 9px; font-size: 11px; }
+    .btn.chip.active { background: var(--accent-soft); border-color: rgba(79,70,229,0.4); color: var(--accent); }
     .kbd {
       font-family: var(--mono); font-size: 10px; color: var(--muted);
       background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px;
     }
     .btn.primary .kbd { background: rgba(255,255,255,0.2); color: #fff; border-color: transparent; }
 
-    /* Shell */
     .shell { flex: 1; display: flex; min-height: 0; }
     .sidebar {
-      width: 226px; flex-shrink: 0; padding: 14px 10px;
-      background: rgba(243,244,246,0.9); border-right: 1px solid var(--border);
+      width: 220px; flex-shrink: 0; padding: 14px 10px;
+      background: rgba(243,244,246,0.92); border-right: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 4px;
     }
     .nav-btn {
@@ -93,7 +91,6 @@
     h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
     .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
 
-    /* Cards & Grids */
     .card {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
       box-shadow: 0 12px 28px -18px rgba(17,24,39,0.22); overflow: hidden;
@@ -111,12 +108,11 @@
     .kpi-title { font-size: 12px; color: var(--muted); font-weight: 500; }
     .kpi-val { font-size: 26px; font-weight: 600; font-family: var(--mono); margin: 4px 0; }
     .kpi-sub { font-size: 11px; color: var(--subtle); }
-    .split { display: grid; grid-template-columns: 1fr 310px; gap: 18px; align-items: start; }
-    .overlay-grid { display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: start; }
+    .split { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+    .editor-grid { display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: start; }
     .packs-grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 1050px) { .split, .overlay-grid, .packs-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1050px) { .split, .editor-grid, .packs-grid { grid-template-columns: 1fr; } }
 
-    /* Form elements */
     .input, select {
       border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
       font-size: 13px; background: #fff; color: var(--ink); outline: none;
@@ -126,9 +122,8 @@
     }
     textarea {
       width: 100%; border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-size: 15px; line-height: 1.65; resize: vertical; outline: none;
+      padding: 13px; font-size: 15px; line-height: 1.65; resize: vertical; outline: none;
     }
-    /* Toggle */
     .switch {
       width: 38px; height: 22px; border-radius: 999px; background: #D1D5DB;
       position: relative; cursor: pointer; border: none; transition: 0.16s; flex-shrink: 0;
@@ -140,7 +135,6 @@
     }
     .switch.on::after { left: 19px; }
 
-    /* Highlights */
     .preview-box {
       padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--soft);
       font-size: 15px; line-height: 1.9; white-space: pre-wrap; word-wrap: break-word; min-height: 120px;
@@ -153,7 +147,6 @@
     .hl.active.clarity { background: rgba(217,119,6,0.18); box-shadow: 0 0 0 2px rgba(217,119,6,0.40); }
     .hl.active.style { background: rgba(79,70,229,0.16); box-shadow: 0 0 0 2px rgba(79,70,229,0.35); }
 
-    /* Issue rows */
     .issue-list { padding: 8px; max-height: 410px; overflow-y: auto; display: grid; gap: 6px; }
     .issue {
       padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
@@ -171,14 +164,14 @@
     .mono { font-family: var(--mono); }
     .diff-from { text-decoration: line-through; color: var(--subtle); }
     .diff-to { color: var(--accent); font-weight: 600; }
-    .tag {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    }
-    .tag.active, .tag.brand { background: rgba(16,185,129,0.13); color: var(--ok-text); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .tag.brand { background: rgba(16,185,129,0.13); color: var(--ok-text); }
     .tag.jargon { background: rgba(217,119,6,0.13); color: #B45309; }
     .tag.name { background: rgba(79,70,229,0.12); color: var(--accent); }
-    .tag.paused, .tag.shielded_paused, .tag.ignore_rule { background: #F3F4F6; color: var(--muted); }
-    .tag.hard_blocked { background: rgba(220,38,38,0.12); color: var(--err); }
+    .tag.ignore_rule { background: #F3F4F6; color: var(--muted); }
+    .tag.grammar { background: rgba(220,38,38,0.11); color: var(--err); }
+    .tag.clarity { background: rgba(217,119,6,0.13); color: #B45309; }
+    .tag.style { background: rgba(79,70,229,0.12); color: var(--accent); }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
@@ -187,17 +180,6 @@
     }
     td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 
-    /* Menu bar flyout */
-    .menubar-flyout {
-      position: fixed; top: 50px; right: 16px; width: 350px; z-index: 60;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(20px);
-      border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 24px 60px -16px rgba(17,24,39,0.28);
-      padding: 14px; display: none;
-    }
-    .menubar-flyout.open { display: block; }
-
-    /* Modal */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(17,24,39,0.35); z-index: 80;
       display: none; place-items: center; padding: 20px;
@@ -217,50 +199,20 @@
     <div class="row">
       <div class="mark">W</div>
       <strong style="font-size:14px;">Wordsmith</strong>
-      <a href="/" class="btn sm" style="text-decoration:none;">← Showcase Site</a>
+      <a href="/" class="btn sm" style="text-decoration:none;">← Showcase</a>
     </div>
     <div class="row">
-      <span class="pill-ok"><span class="dot" id="top-dot"></span><span id="top-status">100% Local · 0 bytes sent</span></span>
-      <button class="btn sm" id="menubar-toggle">W Menu Bar Popover ▾</button>
+      <span class="pill-ok"><span class="dot"></span>100% Local · 0 bytes sent</span>
     </div>
   </header>
 
-  <!-- Menu Bar Popover Flyout (`menu-bar-popup.html`) -->
-  <div class="menubar-flyout" id="menubar-flyout">
-    <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-      <div class="row">
-        <div class="mark" style="width:28px;height:28px;">W</div>
-        <div>
-          <div style="font-weight:600;font-size:13px;">Wordsmith</div>
-          <div id="mb-power-label" style="font-size:11px;color:var(--muted);">Checking as you type</div>
-        </div>
-      </div>
-      <button class="switch on" id="mb-master-switch" aria-label="Toggle checking"></button>
-    </div>
-    <div class="pill-ok" style="width:100%;justify-content:center;margin-bottom:10px;">Offline · 0 bytes sent</div>
-    <div class="card card-pad" style="margin-bottom:10px;padding:10px 12px;">
-      <div style="font-size:10px;color:var(--subtle);text-transform:uppercase;">Currently Watching</div>
-      <div class="row" style="justify-content:space-between;margin:4px 0 8px;">
-        <strong id="mb-app-name" style="font-size:13px;">Apple Notes</strong>
-        <span class="tag active" id="mb-app-mode">Active</span>
-      </div>
-      <select id="mb-pack-select" style="width:100%;margin-bottom:8px;"></select>
-      <button class="btn" id="mb-pause-btn" style="width:100%;justify-content:center;">Pause in App</button>
-    </div>
-    <div style="font-size:10px;color:var(--subtle);text-transform:uppercase;margin-bottom:6px;">Rule Packs</div>
-    <div id="mb-pack-list" style="display:grid;gap:4px;margin-bottom:10px;"></div>
-    <div style="font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;" id="mb-stats">0 words checked locally today</div>
-  </div>
-
   <div class="shell">
     <nav class="sidebar">
-      <button class="nav-btn active" data-page="overlay">✎ Writing Overlay</button>
-      <button class="nav-btn" data-page="overview">◉ Overview</button>
+      <button class="nav-btn active" data-page="editor">✎ Check &amp; Fix Text</button>
+      <button class="nav-btn" data-page="overview">◉ Overview &amp; Fixes</button>
       <button class="nav-btn" data-page="packs">▤ Rule Packs</button>
-      <button class="nav-btn" data-page="routing">⇄ App Routing</button>
       <button class="nav-btn" data-page="slm">✦ Local AI Engine</button>
       <button class="nav-btn" data-page="dictionary">▤ Custom Dictionary</button>
-      <button class="nav-btn" data-page="privacy">⛨ Privacy & Tests</button>
 
       <div class="engine-card">
         <div class="row" style="gap:6px;margin-bottom:4px;">
@@ -268,101 +220,108 @@
           <span class="mono" style="color:var(--muted);font-size:11px;" id="side-ver">v0.1.0</span>
         </div>
         <div class="row" style="gap:6px;font-size:11px;">
-          <span class="dot" id="side-dot"></span>
-          <span id="side-mode" style="color:var(--ok-text);font-weight:500;">Local Mode Active</span>
+          <span class="dot"></span>
+          <span style="color:var(--ok-text);font-weight:500;">Local Mode Active</span>
         </div>
       </div>
     </nav>
 
     <main class="content">
-      <!-- 1. WRITING OVERLAY (2.1 Full Inspector + 2.2 Popover + ⌘⇧K Rewrite) -->
-      <section class="page active" id="page-overlay">
+      <!-- 1. CHECK & FIX TEXT (Core Web App Workflow) -->
+      <section class="page active" id="page-editor">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <div>
-            <h1>Writing Overlay & Full Inspector</h1>
-            <p class="sub" style="margin:0;">Switch simulated host apps, edit text live, click underlines, accept fixes, or run a ⌘⇧K local rewrite.</p>
+            <h1>Check &amp; Fix Text</h1>
+            <p class="sub" style="margin:0;">Paste any text below. Wordsmith runs every enabled rule pack locally and lets you fix all supported issues in one click.</p>
           </div>
           <div class="row">
-            <select id="ov-app-select"></select>
-            <button class="btn" id="ov-reset">Reset Sample</button>
+            <button class="btn sm" id="ed-sample">Load Sample</button>
+            <button class="btn sm" id="ed-clear">Clear</button>
+            <button class="btn sm" id="ed-copy">Copy Text</button>
           </div>
         </div>
 
-        <div class="overlay-grid">
+        <div class="editor-grid">
           <div class="card">
-            <div class="card-pad" style="border-bottom:1px solid var(--border);background:var(--soft);display:flex;justify-content:space-between;align-items:center;padding:10px 16px;">
-              <strong id="ov-title" style="font-size:13px;">Re: Q3 launch timeline</strong>
-              <span class="mono" id="ov-status" style="font-size:11px;color:var(--muted);">ready</span>
+            <div class="card-pad" style="border-bottom:1px solid var(--border);background:var(--soft);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 14px;">
+              <div id="ed-pack-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+              <span class="mono" id="ed-status" style="font-size:11px;color:var(--muted);">ready</span>
             </div>
             <div class="card-pad" style="display:grid;gap:14px;">
-              <div id="ov-privacy-notice" style="display:none;padding:10px 12px;border-radius:8px;background:rgba(220,38,38,0.08);color:var(--err);font-size:12px;font-weight:500;"></div>
-              <textarea id="ov-input" rows="6" spellcheck="false"></textarea>
-              <div>
-                <div style="font-size:10px;color:var(--subtle);text-transform:uppercase;margin-bottom:6px;">Inline Underline Preview (hover or click any span)</div>
-                <div class="preview-box" id="ov-preview"></div>
+              <textarea id="ed-input" rows="8" placeholder="Paste or type your text here..." spellcheck="false"></textarea>
+              <div class="row" style="justify-content:space-between;">
+                <span style="font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:0.03em;">Highlighted Issues (click any underline)</span>
+                <button class="btn primary sm" id="ed-run">Run All Rules</button>
               </div>
-              <!-- Inline Active Popover -->
-              <div id="ov-popover" class="card card-pad" style="background:var(--accent-soft);border-color:rgba(79,70,229,0.28);display:none;"></div>
-              <!-- Local Rewrite Card (⌘⇧K) -->
-              <div id="ov-rewrite" class="card card-pad" style="display:none;border-color:rgba(79,70,229,0.35);"></div>
+              <div class="preview-box" id="ed-preview"></div>
+              <div id="ed-popover" class="card card-pad" style="background:var(--accent-soft);border-color:rgba(79,70,229,0.28);display:none;"></div>
+              <div id="ed-rewrite" class="card card-pad" style="display:none;border-color:rgba(79,70,229,0.35);"></div>
             </div>
           </div>
 
-          <!-- 360px Inspector Drawer -->
           <aside class="card">
             <div class="card-pad" style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
               <div class="row" style="gap:8px;"><div class="mark" style="width:20px;height:20px;font-size:10px;">W</div><strong style="font-size:13px;">Inspector</strong></div>
-              <span class="pill-ok" style="font-size:10px;">100% Local · Offline</span>
+              <span class="pill-ok" style="font-size:10px;">Offline · wtw-core</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);text-align:center;">
-              <div style="padding:10px;border-right:1px solid var(--border);"><div class="mono" style="font-size:20px;font-weight:600;color:var(--err);" id="ov-cnt-grm">0</div><div style="font-size:11px;color:var(--muted);">Grammar</div></div>
-              <div style="padding:10px;border-right:1px solid var(--border);"><div class="mono" style="font-size:20px;font-weight:600;color:var(--clr);" id="ov-cnt-clr">0</div><div style="font-size:11px;color:var(--muted);">Clarity</div></div>
-              <div style="padding:10px;"><div class="mono" style="font-size:20px;font-weight:600;" id="ov-cnt-lat">0ms</div><div style="font-size:11px;color:var(--muted);">Latency</div></div>
+              <div style="padding:10px;border-right:1px solid var(--border);"><div class="mono" style="font-size:20px;font-weight:600;color:var(--err);" id="ed-cnt-grm">0</div><div style="font-size:11px;color:var(--muted);">Grammar</div></div>
+              <div style="padding:10px;border-right:1px solid var(--border);"><div class="mono" style="font-size:20px;font-weight:600;color:var(--clr);" id="ed-cnt-clr">0</div><div style="font-size:11px;color:var(--muted);">Clarity</div></div>
+              <div style="padding:10px;"><div class="mono" style="font-size:20px;font-weight:600;" id="ed-cnt-lat">0ms</div><div style="font-size:11px;color:var(--muted);">Latency</div></div>
             </div>
-            <div class="issue-list" id="ov-issues"></div>
+            <div class="issue-list" id="ed-issues"></div>
             <div class="card-pad" style="padding:10px 12px;border-top:1px solid var(--border);background:var(--soft);display:flex;justify-content:space-between;">
-              <button class="btn primary sm" id="ov-accept-all">Accept all <span class="kbd">⌥⌘A</span></button>
-              <button class="btn sm" id="ov-rewrite-btn">Rewrite <span class="kbd">⌘⇧K</span></button>
+              <button class="btn primary sm" id="ed-fix-all">Fix All Issues <span class="kbd">⌥⌘A</span></button>
+              <button class="btn sm" id="ed-rewrite-btn">Rewrite <span class="kbd">⌘⇧K</span></button>
             </div>
           </aside>
         </div>
       </section>
 
-      <!-- 2. OVERVIEW -->
+      <!-- 2. OVERVIEW & FIX HISTORY -->
       <section class="page" id="page-overview">
         <div class="row" style="justify-content:space-between;margin-bottom:8px;">
           <div>
-            <h1>Overview</h1>
-            <p class="sub" style="margin:0;">Your writing assistant at a glance. Everything below was computed locally by Rust.</p>
+            <h1>Overview &amp; Fix History</h1>
+            <p class="sub" style="margin:0;">Every rule check and every fix you accepted in this local session is tracked below.</p>
           </div>
-          <div class="row"><span style="font-size:13px;font-weight:500;">Checking</span><button class="switch on" id="ovr-master-switch"></button></div>
+          <button class="btn sm" id="ovr-clear-history">Clear Fix History</button>
         </div>
         <div class="banner">
-          <div><strong>Protected & 100% Local</strong><span>No network requests from the checker. Password fields are never read.</span></div>
+          <div><strong>100% Local Processing</strong><span>Your text and fix history stay purely in this container.</span></div>
           <span class="pill-ok mono" style="background:#fff;border:1px solid rgba(16,185,129,0.3);">0 bytes sent</span>
         </div>
         <div class="kpi-grid" id="ovr-kpis"></div>
-        <div class="split">
+        <div class="split" style="margin-bottom:18px;">
           <div class="card card-pad">
             <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-              <strong>Issues caught this week</strong>
+              <strong>Issues caught by category</strong>
               <div class="row" style="font-size:11px;color:var(--muted);">
                 <span><span class="dot" style="background:var(--err);"></span> Grammar</span>
                 <span><span class="dot" style="background:var(--clr);"></span> Clarity</span>
                 <span><span class="dot" style="background:var(--accent);"></span> Style</span>
               </div>
             </div>
-            <svg id="ovr-chart" viewBox="0 0 600 220" style="width:100%;height:220px;"></svg>
+            <svg id="ovr-chart" viewBox="0 0 600 210" style="width:100%;height:210px;"></svg>
           </div>
           <div class="card card-pad">
             <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-              <strong>Top rules</strong>
+              <strong>Top rules triggered</strong>
               <button class="btn sm" onclick="showPage('packs')">Manage packs</button>
             </div>
-            <div id="ovr-top-rules" style="display:grid;gap:8px;margin-bottom:14px;"></div>
-            <div style="font-size:10px;color:var(--subtle);text-transform:uppercase;margin-bottom:8px;">Currently Watching</div>
-            <div id="ovr-watching" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <div id="ovr-top-rules" style="display:grid;gap:8px;"></div>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="card-pad row" style="justify-content:space-between;border-bottom:1px solid var(--border);">
+            <strong>Fixes Applied</strong>
+            <span class="mono" id="ovr-fix-count" style="font-size:11px;color:var(--muted);">0 fixes</span>
+          </div>
+          <table>
+            <thead><tr><th>Time</th><th>Category</th><th>Rule</th><th>Change Applied</th></tr></thead>
+            <tbody id="ovr-fix-rows"></tbody>
+          </table>
         </div>
       </section>
 
@@ -371,7 +330,7 @@
         <div class="row" style="justify-content:space-between;margin-bottom:14px;">
           <div>
             <h1>Domain Rule Packs</h1>
-            <p class="sub" style="margin:0;">Enable packs, toggle individual rules, import custom TOML packs, and test in the Live Scratchpad.</p>
+            <p class="sub" style="margin:0;">Toggle packs or individual rules, import custom TOML packs, and verify changes in the scratchpad.</p>
           </div>
           <div class="row">
             <input class="input" id="pack-search" placeholder="Search rules or packs..." style="width:220px;" />
@@ -400,31 +359,10 @@
         </div>
       </section>
 
-      <!-- 4. APP ROUTING -->
-      <section class="page" id="page-routing">
-        <h1>App Routing & Privacy</h1>
-        <p class="sub">Automatically switch rule packs or pause checking based on the frontmost app.</p>
-        <div class="banner">
-          <div><strong>macOS Accessibility Permission (Simulated)</strong><span>Reads only the focused text field after a typing pause.</span></div>
-          <strong>AXSecureTextField Protection: Always On</strong>
-        </div>
-        <div class="card" style="margin-bottom:14px;">
-          <table>
-            <thead><tr><th>Application</th><th>Mode</th><th>Assigned Rule Pack</th><th>Action</th></tr></thead>
-            <tbody id="routing-rows"></tbody>
-          </table>
-        </div>
-        <div class="card card-pad row">
-          <input class="input" id="rt-bundle" placeholder="Bundle ID (e.g. com.notion.id)" style="flex:1;" />
-          <select id="rt-pack"></select>
-          <button class="btn primary" id="rt-add">+ Add Application Override</button>
-        </div>
-      </section>
-
-      <!-- 5. LOCAL AI ENGINE -->
+      <!-- 4. LOCAL AI ENGINE -->
       <section class="page" id="page-slm">
         <h1>Local AI Engine</h1>
-        <p class="sub">Fast deterministic Rust linting runs always. Optionally enable an on-device quantized model via wtw-slm.</p>
+        <p class="sub">Deterministic Rust linting runs always. Optionally enable a quantized local model via <code>wtw-slm</code> for rewrites.</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
           <div class="card card-pad" id="mode-det" style="cursor:pointer;">
             <strong>Deterministic Only</strong> <span class="tag brand">Recommended</span>
@@ -456,12 +394,12 @@
         </div>
       </section>
 
-      <!-- 6. CUSTOM DICTIONARY -->
+      <!-- 5. CUSTOM DICTIONARY -->
       <section class="page" id="page-dictionary">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <div>
             <h1>Custom Dictionary</h1>
-            <p class="sub" style="margin:0;">Teach Wordsmith names, jargon, brands, or rules to ignore per app.</p>
+            <p class="sub" style="margin:0;">Add names, jargon, brands, or rule IDs so they are never flagged.</p>
           </div>
           <div class="row">
             <button class="btn" id="dict-import-btn">Import</button>
@@ -478,7 +416,6 @@
                 <option value="brand">Brand</option>
                 <option value="ignore_rule">Ignore rule</option>
               </select>
-              <select id="dict-scope"></select>
               <button class="btn primary" id="dict-add-btn">+ Add</button>
             </div>
             <div class="card-pad row" style="border-bottom:1px solid var(--border);padding:10px 14px;">
@@ -486,7 +423,7 @@
               <span class="mono" id="dict-count" style="font-size:11px;color:var(--muted);">0 entries</span>
             </div>
             <table>
-              <thead><tr><th>Word</th><th>Type</th><th>Scope</th><th>Added</th><th></th></tr></thead>
+              <thead><tr><th>Word</th><th>Type</th><th>Added</th><th></th></tr></thead>
               <tbody id="dict-rows"></tbody>
             </table>
           </div>
@@ -508,33 +445,9 @@
           </div>
         </div>
       </section>
-
-      <!-- 7. PRIVACY & LIVE SELF-TESTS -->
-      <section class="page" id="page-privacy">
-        <h1>Privacy, Permissions & Live Tests</h1>
-        <p class="sub">Inspect hard-blocked apps, shielded defaults, shortcuts, and run the live wtw-core & wtw-slm verification suite.</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-          <div class="card card-pad">
-            <strong style="display:block;margin-bottom:8px;color:var(--err);">Hard-Blocked Bundle IDs</strong>
-            <div id="priv-blocked" style="display:grid;gap:4px;font-size:12px;" class="mono"></div>
-          </div>
-          <div class="card card-pad">
-            <strong style="display:block;margin-bottom:8px;">Shielded by Default</strong>
-            <div id="priv-shielded" style="display:grid;gap:4px;font-size:12px;" class="mono"></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-pad row" style="justify-content:space-between;border-bottom:1px solid var(--border);">
-            <strong>Live Expected-Behavior Regression Suite</strong>
-            <button class="btn primary" id="priv-run-tests">Run All Assertions</button>
-          </div>
-          <div id="priv-test-results" class="card-pad" style="font-size:13px;color:var(--muted);">Click "Run All Assertions" to execute live checks against wtw-core and wtw-slm.</div>
-        </div>
-      </section>
     </main>
   </div>
 
-  <!-- Modal for TOML Pack Import / Dictionary Import-Export -->
   <div class="modal-bg" id="modal-bg">
     <div class="modal">
       <h3 id="modal-title" style="margin:0 0 10px;">Import</h3>
@@ -548,20 +461,19 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const SAMPLES = {
-      "com.apple.Notes": { title: "Re: Q3 launch timeline", text: "Hi Dana,\n\nThanks for sending over the roadmap. I think we has a solid plan, but I wanted to flag that the beta window is very very tight and we should probably make a decision on whether or not to move the launch.\n\nCould we get on a call Thursday to discuss about options? Let me know what works for you're calendar.\n\nBest,\nSam" },
-      "com.apple.mail": { title: "New Message — Apple Mail", text: "Hi Marcus,\n\nTo be candid, their is no guarantee that the full migration lands by Friday, so we suggest a staged rollout in order to facilitate the utilization of the new reporting API." },
-      "com.tinyspeck.slackmacgap": { title: "Slack — #engineering", text: "Hey team, just wanted to reach out and say we has a quick sync at 3pm regarding the Kubernetes rollout." },
-      "md.obsidian": { title: "Obsidian — api-notes.md", text: "The endpoint was configured by the admin, and you should basically utilize get_user_profile in order to fetch data. It is not uncommon to fail." },
-      "com.1password.1password": { title: "1Password (Hard-Blocked)", text: "We has teh secret password here — Wordsmith MUST never flag anything inside 1Password." },
-      "com.apple.Terminal": { title: "Terminal (Shielded Default)", text: "We has teh command — paused by default unless you opt in under App Routing." }
-    };
+    const SAMPLE_TEXT =
+      "Hi Dana,\n\n" +
+      "Thanks for sending over the roadmap. I think we has a solid plan, but I wanted to flag that the beta window is very very tight and we should probably make a decision on whether or not to move the launch.\n\n" +
+      "To be candid, their is no guarantee that the endpoint was configured by the admin, so you should basically utilize get_user_profile in order to facilitate the utilization of the reporting API. It is not uncommon to fail.\n\n" +
+      "Could we get on a call Thursday to discuss about options? Let me know what works for you're calendar.\n\n" +
+      "Best,\nSam";
 
     let state = null;
-    let ovDiags = [];
-    let ovSelected = 0;
+    let edDiags = [];
+    let edSelected = 0;
     let selectedPackId = "general";
     let modalHandler = null;
+    let fixHistory = [];
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
@@ -569,6 +481,7 @@
       const el = $("toast"); el.textContent = msg; el.classList.add("show");
       setTimeout(() => el.classList.remove("show"), 2000);
     };
+    const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
     async function api(path, method = "GET", body = null) {
       const opts = { method, headers: {} };
@@ -579,13 +492,24 @@
       return data;
     }
 
+    function recordFix(diag) {
+      fixHistory.unshift({
+        time: nowTime(),
+        category: diag.category,
+        rule_id: diag.rule_id,
+        from: diag.matched_text,
+        to: diag.replacement || ""
+      });
+      if (fixHistory.length > 200) fixHistory.pop();
+    }
+
     function showPage(name) {
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${name}`));
       if (name === "packs") runScratchpad();
+      if (name === "overview") renderOverview();
     }
     document.querySelectorAll(".nav-btn").forEach((b) => b.onclick = () => showPage(b.dataset.page));
-    $("menubar-toggle").onclick = () => $("menubar-flyout").classList.toggle("open");
 
     function renderHighlights(el, text, diags, activeIdx, onPick) {
       const enc = new TextEncoder(), dec = new TextDecoder();
@@ -604,49 +528,33 @@
 
     function renderAll() {
       if (!state) return;
-      const masterOn = state.config.master_enabled !== false;
-      $("top-dot").classList.toggle("off", !masterOn);
-      $("side-dot").classList.toggle("off", !masterOn);
-      $("top-status").textContent = masterOn ? "100% Local · 0 bytes sent" : "Paused · 0 bytes sent";
-      $("side-mode").textContent = masterOn ? "Local Mode Active" : "Checking Paused";
       $("side-ver").textContent = "v" + state.version;
-      $("mb-master-switch").classList.toggle("on", masterOn);
-      $("ovr-master-switch").classList.toggle("on", masterOn);
-      $("mb-power-label").textContent = masterOn ? "Checking as you type" : "Paused everywhere";
-
-      // Host app dropdown
-      const curApp = $("ov-app-select").value || "com.apple.Notes";
-      $("ov-app-select").innerHTML = Object.keys(SAMPLES).map((id) => `<option value="${id}">${esc(SAMPLES[id].title)}</option>`).join("");
-      $("ov-app-select").value = curApp;
-
-      // Menu bar flyout
-      const activeRoute = state.routes.find((r) => r.bundle_id === curApp) || state.routes[0];
-      $("mb-app-name").textContent = activeRoute.display_name;
-      $("mb-app-mode").textContent = activeRoute.mode;
-      $("mb-app-mode").className = `tag ${activeRoute.mode}`;
-      $("mb-pack-select").innerHTML = state.packs.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-      if (activeRoute.assigned_pack_id) $("mb-pack-select").value = activeRoute.assigned_pack_id;
-      $("mb-pause-btn").disabled = activeRoute.mode === "hard_blocked";
-      $("mb-pause-btn").textContent = activeRoute.mode === "active" ? `Pause in ${activeRoute.display_name}` : `Resume in ${activeRoute.display_name}`;
-      $("mb-pack-list").innerHTML = state.packs.map((p) => `<div class="row" style="justify-content:space-between;font-size:12px;padding:3px 6px;"><span>${p.enabled ? "●" : "○"} ${esc(p.name)}</span><span class="mono" style="color:var(--muted);">${p.rule_count}</span></div>`).join("");
-      $("mb-stats").textContent = `${state.telemetry.words_checked_today} words checked locally today · Avg ${state.telemetry.avg_latency_ms}ms`;
+      $("ed-pack-chips").innerHTML = state.packs.map((p) => `
+        <button class="btn sm chip${p.enabled ? " active" : ""}" data-ed-pack="${p.id}">${esc(p.name)}</button>
+      `).join("");
+      $("ed-pack-chips").querySelectorAll("[data-ed-pack]").forEach((btn) => {
+        btn.onclick = async () => {
+          const pid = btn.dataset.edPack;
+          const pack = state.packs.find((x) => x.id === pid);
+          state = await api("/api/packs/toggle", "POST", { pack_id: pid, enabled: !pack.enabled });
+          renderAll();
+          runEditorLint();
+        };
+      });
 
       renderOverview();
       renderPacks();
-      renderRouting();
       renderSlm();
       renderDictionary();
-      renderPrivacy();
     }
 
     function renderOverview() {
       const t = state.telemetry;
       const activePacks = state.packs.filter((p) => p.enabled);
       const loadedRules = activePacks.reduce((a, b) => a + b.rule_count, 0);
-      const rate = t.suggestions_shown ? Math.round((t.suggestions_accepted / t.suggestions_shown) * 100) : 0;
       $("ovr-kpis").innerHTML = [
-        ["Words checked today", t.words_checked_today, `Yesterday: ${t.words_checked_yesterday}`],
-        ["Suggestions accepted", t.suggestions_accepted, `of ${t.suggestions_shown} shown · ${rate}%`],
+        ["Words checked", t.words_checked_today, "Local session"],
+        ["Fixes applied", fixHistory.length, `${t.suggestions_accepted} accepted`],
         ["Avg latency", `${t.avg_latency_ms}ms`, `p99 · ${t.p99_latency_ms}ms`],
         ["Active packs", activePacks.length, `${loadedRules} rules loaded`]
       ].map(([l, v, s]) => `<div class="card card-pad"><div class="kpi-title">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`).join("");
@@ -656,20 +564,30 @@
       const maxVal = Math.max(4, ...buckets.map((b) => b.grammar + b.clarity + b.style));
       let svg = "";
       buckets.forEach((b, i) => {
-        const x = 40 + i * 78, w = 40, base = 188, scale = 150 / maxVal;
+        const x = 40 + i * 78, w = 40, base = 180, scale = 140 / maxVal;
         const hG = b.grammar * scale, hC = b.clarity * scale, hS = b.style * scale;
         svg += `<rect x="${x}" y="${base - hG}" width="${w}" height="${hG}" fill="#DC2626" rx="3"/>`;
         svg += `<rect x="${x}" y="${base - hG - hC}" width="${w}" height="${hC}" fill="#D97706"/>`;
         svg += `<rect x="${x}" y="${base - hG - hC - hS}" width="${w}" height="${hS}" fill="#4F46E5" rx="3"/>`;
-        svg += `<text x="${x + w / 2}" y="208" font-size="11" fill="#6B7280" text-anchor="middle">${days[i % 7]}</text>`;
+        svg += `<text x="${x + w / 2}" y="200" font-size="11" fill="#6B7280" text-anchor="middle">${days[i % 7]}</text>`;
       });
       $("ovr-chart").innerHTML = svg;
 
       $("ovr-top-rules").innerHTML = (t.top_rules || []).length
         ? t.top_rules.map(([id, cnt]) => `<div class="row" style="justify-content:space-between;font-size:12px;"><span class="mono">${esc(id)}</span><span class="mono" style="color:var(--muted);">${cnt}</span></div>`).join("")
-        : `<div style="font-size:12px;color:var(--muted);">Type in Writing Overlay to record rule hits.</div>`;
+        : `<div style="font-size:12px;color:var(--muted);">Paste &amp; check text to record rule hits.</div>`;
 
-      $("ovr-watching").innerHTML = state.routes.slice(0, 5).map((r) => `<span class="tag ${r.mode}">${esc(r.display_name)}${r.mode === "hard_blocked" ? " (locked)" : ""}</span>`).join("");
+      $("ovr-fix-count").textContent = `${fixHistory.length} ${fixHistory.length === 1 ? "fix" : "fixes"}`;
+      $("ovr-fix-rows").innerHTML = fixHistory.length
+        ? fixHistory.map((f) => `
+          <tr>
+            <td class="mono" style="font-size:11px;color:var(--subtle);white-space:nowrap;">${esc(f.time)}</td>
+            <td><span class="tag ${esc(f.category)}">${esc(f.category)}</span></td>
+            <td class="mono" style="font-size:12px;">${esc(f.rule_id)}</td>
+            <td><span class="diff-from">${esc(f.from)}</span> → <span class="diff-to">${esc(f.to)}</span></td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:24px;">No fixes applied yet. Click <strong>Accept</strong> or <strong>Fix All Issues</strong> in Check &amp; Fix Text.</td></tr>`;
     }
 
     function renderPacks() {
@@ -697,7 +615,7 @@
           const pid = sw.dataset.togglePack;
           const pack = state.packs.find((x) => x.id === pid);
           state = await api("/api/packs/toggle", "POST", { pack_id: pid, enabled: !pack.enabled });
-          renderAll(); runScratchpad();
+          renderAll(); runScratchpad(); runEditorLint();
         };
       });
 
@@ -718,7 +636,7 @@
           const rid = sw.dataset.toggleRule;
           const rule = (state.rules_by_pack[cur.id] || []).find((x) => x.id === rid);
           state = await api("/api/rules/toggle", "POST", { rule_id: rid, enabled: !rule.enabled });
-          renderAll(); runScratchpad();
+          renderAll(); runScratchpad(); runEditorLint();
         };
       });
     }
@@ -728,30 +646,6 @@
       const data = await api("/api/lint", "POST", { text: $("sp-input").value, packs: enabledIds });
       $("sp-badge").textContent = `${data.diagnostics.length} matches · ${(data.latency_us / 1000).toFixed(2)}ms`;
       renderHighlights($("sp-preview"), $("sp-input").value, data.diagnostics, -1, () => {});
-    }
-
-    function renderRouting() {
-      $("rt-pack").innerHTML = state.packs.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
-      $("routing-rows").innerHTML = state.routes.map((r) => `
-        <tr>
-          <td><strong>${esc(r.display_name)}</strong><div class="mono" style="font-size:11px;color:var(--subtle);">${esc(r.bundle_id)}</div></td>
-          <td><span class="tag ${r.mode}">${esc(r.mode.replace("_", " "))}</span></td>
-          <td>${r.mode === "hard_blocked" ? '<span style="color:var(--subtle);font-size:12px;">Never Inspect</span>' : `<select data-rt-pack="${esc(r.bundle_id)}">${state.packs.map((p) => `<option value="${p.id}"${p.id === r.assigned_pack_id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>`}</td>
-          <td>${r.mode === "hard_blocked" ? '<span style="color:var(--subtle);font-size:12px;">🔒 Locked</span>' : `<button class="btn sm" data-rt-action="${r.mode === "active" ? "pause" : (r.mode === "shielded_paused" ? "opt_in_shielded" : "resume")}" data-rt-id="${esc(r.bundle_id)}">${r.mode === "active" ? "Pause" : "Enable"}</button>`}</td>
-        </tr>
-      `).join("");
-      $("routing-rows").querySelectorAll("[data-rt-pack]").forEach((sel) => {
-        sel.onchange = async () => {
-          state = await api("/api/routing/app", "POST", { bundle_id: sel.dataset.rtPack, pack_id: sel.value });
-          renderAll(); runOverlayLint(); toast("Updated app rule pack");
-        };
-      });
-      $("routing-rows").querySelectorAll("[data-rt-action]").forEach((btn) => {
-        btn.onclick = async () => {
-          state = await api("/api/routing/app", "POST", { bundle_id: btn.dataset.rtId, action: btn.dataset.rtAction });
-          renderAll(); runOverlayLint();
-        };
-      });
     }
 
     function renderSlm() {
@@ -778,8 +672,6 @@
     }
 
     function renderDictionary() {
-      const scopes = [{ v: "all_apps", l: "All apps" }, ...state.routes.filter((r) => r.mode !== "hard_blocked").map((r) => ({ v: r.bundle_id, l: r.display_name }))];
-      $("dict-scope").innerHTML = scopes.map((s) => `<option value="${esc(s.v)}">${esc(s.l)}</option>`).join("");
       const q = ($("dict-search").value || "").toLowerCase();
       const entries = state.dictionary.entries.filter((e) => !q || e.word.toLowerCase().includes(q) || e.entry_type.includes(q));
       $("dict-count").textContent = `${entries.length} entries`;
@@ -789,65 +681,48 @@
         <tr>
           <td class="mono" style="font-weight:500;">${esc(e.word)}</td>
           <td><span class="tag ${e.entry_type}">${esc(e.entry_type.replace("_", " "))}</span></td>
-          <td style="font-size:12px;color:var(--muted);">${esc(e.scope)}</td>
           <td class="mono" style="font-size:11px;color:var(--subtle);">${esc(e.added_at)}</td>
           <td><button class="btn sm danger" data-rm-dict="${esc(e.id)}">Remove</button></td>
         </tr>
       `).join("");
       $("dict-rows").querySelectorAll("[data-rm-dict]").forEach((b) => {
-        b.onclick = async () => { state = await api("/api/dictionary/remove", "POST", { id: b.dataset.rmDict }); renderAll(); runOverlayLint(); };
+        b.onclick = async () => { state = await api("/api/dictionary/remove", "POST", { id: b.dataset.rmDict }); renderAll(); runEditorLint(); };
       });
       $("dict-suggested").innerHTML = (state.dictionary.suggested_words || []).length
         ? state.dictionary.suggested_words.map((w) => `<div class="row" style="justify-content:space-between;"><span class="mono" style="font-size:12px;">${esc(w)}</span><button class="btn sm primary" data-sug-add="${esc(w)}">Add</button></div>`).join("")
-        : `<div style="font-size:12px;color:var(--muted);">Dismiss the same word twice in the Overlay to see suggestions here.</div>`;
+        : `<div style="font-size:12px;color:var(--muted);">Ignore the same word twice in the Editor to see suggestions here.</div>`;
       $("dict-suggested").querySelectorAll("[data-sug-add]").forEach((b) => {
-        b.onclick = async () => { state = await api("/api/dictionary/add", "POST", { word: b.dataset.sugAdd, entry_type: "jargon", scope: "all_apps" }); renderAll(); runOverlayLint(); };
+        b.onclick = async () => { state = await api("/api/dictionary/add", "POST", { word: b.dataset.sugAdd, entry_type: "jargon", scope: "all_apps" }); renderAll(); runEditorLint(); };
       });
     }
 
-    function renderPrivacy() {
-      $("priv-blocked").innerHTML = state.config.privacy.hard_blocked_bundle_ids.map((id) => `<div>🔒 ${esc(id)}</div>`).join("");
-      $("priv-shielded").innerHTML = state.config.privacy.shielded_bundle_ids.map((id) => `<div>⛨ ${esc(id)}</div>`).join("");
-    }
+    async function runEditorLint() {
+      const text = $("ed-input").value;
+      const enabledIds = state.packs.filter((p) => p.enabled).map((p) => p.id);
+      const data = await api("/api/lint", "POST", { text, packs: enabledIds });
+      edDiags = data.diagnostics || [];
+      if (edSelected >= edDiags.length) edSelected = Math.max(0, edDiags.length - 1);
 
-    // Writing Overlay Logic
-    async function runOverlayLint() {
-      const bundleId = $("ov-app-select").value || "com.apple.Notes";
-      const text = $("ov-input").value;
-      const data = await api("/api/lint", "POST", { text, bundle_id: bundleId });
-      ovDiags = data.diagnostics || [];
-      if (ovSelected >= ovDiags.length) ovSelected = Math.max(0, ovDiags.length - 1);
-
-      const notice = $("ov-privacy-notice");
-      if (data.privacy_mode && data.privacy_mode !== "active") {
-        notice.style.display = "block";
-        notice.textContent = `Checking paused for ${bundleId} (${data.privacy_mode}). Zero text inspected.`;
-      } else {
-        notice.style.display = "none";
-      }
-
-      $("ov-cnt-grm").textContent = ovDiags.filter((d) => d.category === "grammar").length;
-      $("ov-cnt-clr").textContent = ovDiags.filter((d) => d.category === "clarity").length;
+      $("ed-cnt-grm").textContent = edDiags.filter((d) => d.category === "grammar").length;
+      $("ed-cnt-clr").textContent = edDiags.filter((d) => d.category === "clarity").length;
       const ms = (data.latency_us / 1000).toFixed(2);
-      $("ov-cnt-lat").textContent = `${ms}ms`;
-      $("ov-status").textContent = `${data.word_count} words · ${ovDiags.length} issues · ${ms}ms`;
+      $("ed-cnt-lat").textContent = `${ms}ms`;
+      $("ed-status").textContent = `${data.word_count} words · ${edDiags.length} issues · ${ms}ms`;
 
-      renderHighlights($("ov-preview"), text, ovDiags, ovSelected, (idx) => { ovSelected = idx; renderOverlayListAndPop(); });
-      renderOverlayListAndPop();
+      renderEditorListAndPop();
       state = await api("/api/state");
       renderOverview();
-      $("mb-stats").textContent = `${state.telemetry.words_checked_today} words checked locally today · Avg ${state.telemetry.avg_latency_ms}ms`;
     }
 
-    function renderOverlayListAndPop() {
-      renderHighlights($("ov-preview"), $("ov-input").value, ovDiags, ovSelected, (idx) => { ovSelected = idx; renderOverlayListAndPop(); });
-      if (!ovDiags.length) {
-        $("ov-issues").innerHTML = `<div style="text-align:center;padding:30px;color:var(--ok-text);font-weight:600;">All clear — no issues found.</div>`;
-        $("ov-popover").style.display = "none";
+    function renderEditorListAndPop() {
+      renderHighlights($("ed-preview"), $("ed-input").value, edDiags, edSelected, (idx) => { edSelected = idx; renderEditorListAndPop(); });
+      if (!edDiags.length) {
+        $("ed-issues").innerHTML = `<div style="text-align:center;padding:30px;color:var(--ok-text);font-weight:600;">All clear — no issues found.</div>`;
+        $("ed-popover").style.display = "none";
         return;
       }
-      $("ov-issues").innerHTML = ovDiags.map((d, i) => `
-        <div class="issue${i === ovSelected ? " active" : ""}" data-oi="${i}">
+      $("ed-issues").innerHTML = edDiags.map((d, i) => `
+        <div class="issue${i === edSelected ? " active" : ""}" data-oi="${i}">
           <div class="row" style="justify-content:space-between;font-size:12px;font-weight:600;">
             <span style="color:${d.category === "grammar" ? "var(--err)" : d.category === "clarity" ? "var(--clr)" : "var(--accent)"};">● ${d.category}</span>
             <span class="mono" style="font-size:11px;color:var(--subtle);font-weight:400;">${esc(d.rule_id)}</span>
@@ -855,14 +730,14 @@
           <div style="font-size:13px;margin-top:3px;"><span class="diff-from">${esc(d.matched_text)}</span>${d.replacement ? ` → <span class="diff-to">${esc(d.replacement)}</span>` : ""}</div>
         </div>
       `).join("");
-      $("ov-issues").querySelectorAll("[data-oi]").forEach((el) => {
-        el.onclick = () => { ovSelected = Number(el.dataset.oi); renderOverlayListAndPop(); };
+      $("ed-issues").querySelectorAll("[data-oi]").forEach((el) => {
+        el.onclick = () => { edSelected = Number(el.dataset.oi); renderEditorListAndPop(); };
       });
 
-      const d = ovDiags[ovSelected];
+      const d = edDiags[edSelected];
       if (!d) return;
-      $("ov-popover").style.display = "block";
-      $("ov-popover").innerHTML = `
+      $("ed-popover").style.display = "block";
+      $("ed-popover").innerHTML = `
         <div class="row" style="justify-content:space-between;margin-bottom:6px;">
           <strong style="font-size:12px;">${esc(d.category)} · ${esc(d.pack_id)}</strong>
           <span class="mono" style="font-size:11px;color:var(--muted);">${esc(d.rule_id)} · ${esc(d.rule_name)}</span>
@@ -877,46 +752,40 @@
           </div>
         </div>
       `;
-      if ($("pop-accept")) $("pop-accept").onclick = () => applyOverlayFix(ovSelected);
+      if ($("pop-accept")) $("pop-accept").onclick = () => applyEditorFix(edSelected);
       $("pop-ignore").onclick = async () => {
         state = await api("/api/telemetry/action", "POST", { action: "dismiss", term: d.matched_text });
-        ovDiags.splice(ovSelected, 1);
-        renderOverlayListAndPop(); renderDictionary(); toast(`Dismissed "${d.matched_text}"`);
+        edDiags.splice(edSelected, 1);
+        renderEditorListAndPop(); renderDictionary(); toast(`Ignored "${d.matched_text}"`);
       };
       $("pop-dict").onclick = async () => {
         state = await api("/api/dictionary/add", "POST", { word: d.matched_text, entry_type: "jargon", scope: "all_apps" });
-        renderAll(); runOverlayLint(); toast(`Added "${d.matched_text}" to dictionary.toml`);
+        renderAll(); runEditorLint(); toast(`Added "${d.matched_text}" to dictionary.toml`);
       };
     }
 
-    async function applyOverlayFix(idx) {
-      const d = ovDiags[idx];
+    async function applyEditorFix(idx) {
+      const d = edDiags[idx];
       if (!d || !d.replacement) return;
       const enc = new TextEncoder(), dec = new TextDecoder();
-      const bytes = enc.encode($("ov-input").value);
+      const bytes = enc.encode($("ed-input").value);
       const rep = enc.encode(d.replacement);
       const merged = new Uint8Array(d.span.byte_start + rep.length + (bytes.length - d.span.byte_end));
       merged.set(bytes.slice(0, d.span.byte_start), 0);
       merged.set(rep, d.span.byte_start);
       merged.set(bytes.slice(d.span.byte_end), d.span.byte_start + rep.length);
-      $("ov-input").value = dec.decode(merged);
+      $("ed-input").value = dec.decode(merged);
+      recordFix(d);
       await api("/api/telemetry/action", "POST", { action: "accepted", count: 1 });
-      await runOverlayLint();
+      await runEditorLint();
+      toast(`Fixed "${d.matched_text}" → "${d.replacement}"`);
     }
 
-    // Event Bindings
-    $("ov-app-select").onchange = () => {
-      const id = $("ov-app-select").value;
-      $("ov-title").textContent = SAMPLES[id].title;
-      $("ov-input").value = SAMPLES[id].text;
-      renderAll(); runOverlayLint();
-    };
-    $("ov-reset").onclick = () => { $("ov-app-select").onchange(); };
-    $("ov-accept-all").onclick = async () => {
-      const fixable = ovDiags.filter((d) => d.replacement).sort((a, b) => b.span.byte_start - a.span.byte_start);
-      if (!fixable.length) return;
+    async function fixAllIssues() {
+      const fixable = edDiags.filter((d) => d.replacement).sort((a, b) => b.span.byte_start - a.span.byte_start);
+      if (!fixable.length) { toast("No auto-fixable issues remaining"); return; }
       const enc = new TextEncoder(), dec = new TextDecoder();
-      let bytes = enc.encode($("ov-input").value);
+      let bytes = enc.encode($("ed-input").value);
       for (const d of fixable) {
         const rep = enc.encode(d.replacement);
         const merged = new Uint8Array(d.span.byte_start + rep.length + (bytes.length - d.span.byte_end));
@@ -924,54 +793,47 @@
         merged.set(rep, d.span.byte_start);
         merged.set(bytes.slice(d.span.byte_end), d.span.byte_start + rep.length);
         bytes = merged;
+        recordFix(d);
       }
-      $("ov-input").value = dec.decode(bytes);
+      $("ed-input").value = dec.decode(bytes);
       await api("/api/telemetry/action", "POST", { action: "accepted", count: fixable.length });
-      await runOverlayLint(); toast(`Applied ${fixable.length} fixes`);
+      await runEditorLint();
+      toast(`Applied ${fixable.length} fixes — logged in Overview`);
+    }
+
+    // Bindings
+    $("ed-run").onclick = runEditorLint;
+    $("ed-fix-all").onclick = fixAllIssues;
+    $("ed-sample").onclick = () => { $("ed-input").value = SAMPLE_TEXT; runEditorLint(); };
+    $("ed-clear").onclick = () => { $("ed-input").value = ""; runEditorLint(); };
+    $("ed-copy").onclick = async () => {
+      try { await navigator.clipboard.writeText($("ed-input").value); toast("Copied fixed text"); }
+      catch (_) { toast("Copy failed — select text manually"); }
     };
-    $("ov-rewrite-btn").onclick = async () => {
+    $("ed-rewrite-btn").onclick = async () => {
       try {
-        if (!state.slm.active_model_id) {
-          state = await api("/api/slm/load", "POST", { model_id: "qwen-2.5-1.5b-q4" });
-          renderAll();
-        }
-        const resp = await api("/api/slm/rewrite", "POST", { text: $("ov-input").value, intent: "concise" });
-        const box = $("ov-rewrite");
+        if (!state.slm.active_model_id) { state = await api("/api/slm/load", "POST", { model_id: "qwen-2.5-1.5b-q4" }); renderAll(); }
+        const resp = await api("/api/slm/rewrite", "POST", { text: $("ed-input").value, intent: "concise" });
+        const box = $("ed-rewrite");
         box.style.display = "block";
         box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:6px;"><strong>✦ Local Rewrite (${esc(resp.model_id)})</strong><span class="mono" style="font-size:11px;color:var(--muted);">${resp.elapsed_ms}ms</span></div><div style="font-size:13px;background:var(--accent-soft);padding:10px;border-radius:8px;margin-bottom:8px;">${esc(resp.rewritten_text)}</div><div class="row"><button class="btn primary sm" id="rw-apply">Apply</button><button class="btn sm" id="rw-close">Cancel</button></div>`;
-        $("rw-apply").onclick = () => { $("ov-input").value = resp.rewritten_text; box.style.display = "none"; runOverlayLint(); };
+        $("rw-apply").onclick = () => {
+          recordFix({ category: "style", rule_id: "SLM-REWRITE", matched_text: "(full buffer)", replacement: "(rewritten)" });
+          $("ed-input").value = resp.rewritten_text;
+          box.style.display = "none";
+          runEditorLint();
+        };
         $("rw-close").onclick = () => { box.style.display = "none"; };
       } catch (e) { toast(e.message); }
     };
 
-    let ovTimer = null;
-    $("ov-input").oninput = () => { clearTimeout(ovTimer); ovTimer = setTimeout(runOverlayLint, 140); };
+    let edTimer = null;
+    $("ed-input").oninput = () => { clearTimeout(edTimer); edTimer = setTimeout(runEditorLint, 140); };
     $("sp-input").oninput = runScratchpad;
     $("pack-search").oninput = renderPacks;
     $("dict-search").oninput = renderDictionary;
+    $("ovr-clear-history").onclick = () => { fixHistory = []; renderOverview(); toast("Cleared session fix history"); };
 
-    $("mb-master-switch").onclick = $("ovr-master-switch").onclick = async () => {
-      state = await api("/api/config/master", "POST", { enabled: state.config.master_enabled === false });
-      renderAll(); runOverlayLint();
-    };
-    $("mb-pause-btn").onclick = async () => {
-      const id = $("ov-app-select").value;
-      const r = state.routes.find((x) => x.bundle_id === id);
-      const action = r.mode === "active" ? "pause" : (r.mode === "shielded_paused" ? "opt_in_shielded" : "resume");
-      state = await api("/api/routing/app", "POST", { bundle_id: id, action });
-      renderAll(); runOverlayLint();
-    };
-    $("mb-pack-select").onchange = async () => {
-      state = await api("/api/routing/app", "POST", { bundle_id: $("ov-app-select").value, pack_id: $("mb-pack-select").value });
-      renderAll(); runOverlayLint();
-    };
-    $("rt-add").onclick = async () => {
-      const id = $("rt-bundle").value.trim();
-      if (!id) return;
-      state = await api("/api/routing/app", "POST", { bundle_id: id, pack_id: $("rt-pack").value });
-      $("rt-bundle").value = "";
-      renderAll(); toast("Added app override");
-    };
     $("mode-det").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "deterministic_only" }); renderAll(); };
     $("mode-hyb").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "hybrid_local_ai" }); renderAll(); };
     $("slm-test-run").onclick = async () => {
@@ -985,16 +847,11 @@
     $("dict-add-btn").onclick = async () => {
       const word = $("dict-word").value.trim();
       if (!word) return;
-      state = await api("/api/dictionary/add", "POST", { word, entry_type: $("dict-type").value, scope: $("dict-scope").value });
+      state = await api("/api/dictionary/add", "POST", { word, entry_type: $("dict-type").value, scope: "all_apps" });
       $("dict-word").value = "";
-      renderAll(); runOverlayLint(); toast("Added entry");
-    };
-    $("priv-run-tests").onclick = async () => {
-      const r = await api("/api/selftest");
-      $("priv-test-results").innerHTML = `<div style="font-weight:600;color:var(--ok-text);margin-bottom:8px;">${r.passed} / ${r.total} passed</div>` + r.cases.map((c) => `<div class="row" style="justify-content:space-between;padding:7px 0;border-top:1px solid var(--border);"><span><strong style="color:${c.passed ? "var(--ok-text)" : "var(--err)"};">${c.passed ? "PASS" : "FAIL"}</strong> · ${esc(c.name)}</span><span class="mono" style="font-size:11px;color:var(--muted);">${esc(c.detail)}</span></div>`).join("");
+      renderAll(); runEditorLint(); toast("Added entry");
     };
 
-    // Modals
     function openModal(title, initial, onConfirm) {
       $("modal-title").textContent = title;
       $("modal-text").value = initial;
@@ -1013,7 +870,7 @@
         try {
           state = await api("/api/packs/import", "POST", { toml, source: "imported.toml" });
           selectedPackId = state.imported_pack_id;
-          renderAll(); toast(`Imported pack '${selectedPackId}'`);
+          renderAll(); runEditorLint(); toast(`Imported pack '${selectedPackId}'`);
         } catch (e) { toast(e.message); }
       }
     );
@@ -1027,17 +884,21 @@
       async (content) => {
         const format = content.includes("[[entries]]") ? "toml" : "text";
         state = await api("/api/dictionary/import", "POST", { format, content });
-        renderAll(); toast(`Imported ${state.imported_count} entries`);
+        renderAll(); runEditorLint(); toast(`Imported ${state.imported_count} entries`);
       }
     );
 
-    // Boot
     (async () => {
       state = await api("/api/state");
+      // Enable all packs on load so users immediately see every supported rule catch issues.
+      for (const p of state.packs) {
+        if (!p.enabled) {
+          state = await api("/api/packs/toggle", "POST", { pack_id: p.id, enabled: true });
+        }
+      }
       renderAll();
-      $("ov-title").textContent = SAMPLES["com.apple.Notes"].title;
-      $("ov-input").value = SAMPLES["com.apple.Notes"].text;
-      await runOverlayLint();
+      $("ed-input").value = SAMPLE_TEXT;
+      await runEditorLint();
     })();
   </script>
 </body>
