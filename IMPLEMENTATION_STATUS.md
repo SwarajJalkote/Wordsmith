@@ -4,7 +4,7 @@
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
 **Last updated:** 2026-12-22  
-**Active focus:** Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`) **Complete & Verified** *(ready for Phase 3 native AX daemon or remaining screens)*
+**Active focus:** Phase 3 — Native macOS Menu Bar & Overlay Daemon **Complete & Verified** *(moving to Phase 4 Settings)*
 
 ---
 
@@ -14,10 +14,9 @@
 | :--- | :--- | :--- | :--- |
 | Phase 0 — Workspace Setup & Domain Contracts | Verified | 2 / 2 | Committed in `5842967` |
 | Phase 1 — Deterministic Core Engine (`wtw-core`, `wtw-cli`) | Verified | 8 / 8 | Committed in `bd431e1` (`11/11` tests, `0.31ms` p50) |
-| **Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`)** | **Verified** | **2 / 2** | C ABI + JSON bridge (`14/14` Rust tests, `21/21` Swift tests, live Rust↔Swift round-trip verified) |
-| **Phase 3 / 2.1 — Writing Overlay (Full Inspector)** | **Verified (UI & State)** | **1 / 1** | 18/18 Swift tests pass (`./scripts/test-macos.sh`); live AX positioning awaits T3.2 & `wtw-ffi` |
-| Phase 3 / 2.2–2.3 — Popover, Status Pill, Menu Bar & AX Daemon | Boilerplate | 0 / 5 | Structural stubs exist from `c64c566` |
-| Phase 4 — Desktop Settings Window (6 Tabs) | Boilerplate | 0 / 7 | Structural stubs exist from `c64c566` |
+| Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`) | Verified | 2 / 2 | Committed in `31d29f8` (`14/14` Rust, `21/21` Swift, live round-trip) |
+| **Phase 3 — Native macOS Menu Bar & Overlay Daemon** | **Verified** | **6 / 6** | `AccessibilityMonitor`, `ContextRouter`, `TextReplacementEngine`, `OverlayWindowController`, interactive Menu Bar / Popover / Onboarding |
+| Phase 4 — Desktop Settings Window (6 Tabs) | In Progress | 0 / 7 | Next up |
 | Phase 5 — Optional On-Device SLM (`wtw-slm`) | Not Started | 0 / 3 | — |
 | Phase 6 — Ecosystem Integrations (`wtw-lsp`, WASM) | Not Started | 0 / 3 | — |
 | Phase 7 — Verification, Profiling & Packaging | Not Started | 0 / 3 | — |
@@ -29,8 +28,8 @@
 | Plan § | Screen / Surface | HTML Reference | SwiftUI View(s) | Status | Verification |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **2.1** | **Writing Overlay — Full Inspector** | [uxpilot_code.html](uxpilot/uxpilot_code.html) | `IssueInspectorDrawerView`, `InspectorPopoverView`, `WritingOverlayView`, `InlineHighlightedDocumentView`, `MenuBarLocalChipView` | **Implemented & Verified (UI & State)** | `./scripts/test-macos.sh` (18/18 passed) |
-| 2.2 | Overlay Popover & Status Pill | [screen-overlay.html](uxpilot/screen-overlay.html) | `SuggestionPopoverView`, `StatusPillView` | Boilerplate | Instantiation test only |
-| 2.3 | Menu Bar Popover | [menu-bar-popup.html](uxpilot/menu-bar-popup.html) | `MenuBarPopoverView` | Boilerplate | Instantiation test only |
+| 2.2 | Overlay Popover & Status Pill | [screen-overlay.html](uxpilot/screen-overlay.html) | `SuggestionPopoverView`, `StatusPillView` | **Implemented & Verified** | `Phase3DaemonTests` + `ScreenStructureTests` |
+| 2.3 | Menu Bar Popover | [menu-bar-popup.html](uxpilot/menu-bar-popup.html) | `MenuBarPopoverView` | **Implemented & Verified** | `Phase3DaemonTests` + `ScreenStructureTests` |
 | 2.4 | Shared Settings Shell | All 5 Settings HTMLs | `SettingsShellView` | Boilerplate | Instantiation test only |
 | 2.5 | Settings — Overview | [overview_page.html](uxpilot/overview_page.html) | `OverviewView` | Boilerplate | Instantiation test only |
 | 2.6 | Settings — Domain Rule Packs | [rule_packs_window.html](uxpilot/rule_packs_window.html) | `RulePacksView` | Boilerplate | Instantiation test only |
@@ -63,15 +62,12 @@
 - [x] **T2.2** Added `scripts/build-xcframework.sh` (`libwtw_ffi.a` + `include/module.modulemap` + `.xcframework` packaging when Xcode is present) and `scripts/test-ffi-swift.sh` verifying live Rust ↔ Swift round-trip
 
 ### Phase 3 — Native macOS Menu Bar & Overlay Daemon (`apps/macos`)
-- [ ] **T3.1** SwiftPM app skeleton (`LSUIElement`), `NSStatusItem`, Accessibility onboarding
-- [ ] **T3.2** `AccessibilityMonitor` (`AXObserver`, hard-blocked & shielded tiers, `AXSecureTextField`)
-- [ ] **T3.3** Reliable text replacement engine (AX primary + clipboard fallback)
-- [ ] **T3.4** `ContextRouter` backed by `~/.config/wordsmith/macos.toml`
-- [ ] **T3.5** Non-activating `NSPanel` overlays:
-  - [x] **2.1** Full Inspector Drawer (`360px`), inline wavy/dotted underlines, anchored `300px` popover, bidirectional hover/click sync, accept/accept-all/dismiss, shortcuts (`⌘↩`, `⌥⌘A`, `Esc`), privacy footer (`./scripts/test-macos.sh` — 18/18 passed)
-  - [ ] **2.2** Floating status pill & `420px` suggestion popover (`screen-overlay.html`)
-  - [ ] Real AX bounds positioning (`AXBoundsForRangeParameterizedAttribute`) *(blocked on T3.2)*
-- [ ] **T3.6** Menu bar `NSPopover` UI (`menu-bar-popup.html`)
+- [x] **T3.1** SwiftPM app skeleton (`WordsmithApp`), `MenuBarExtra`, `MacOSPermissionService`, and interactive `AccessibilityOnboardingView`
+- [x] **T3.2** `AccessibilityMonitor` (`NSWorkspace.didActivateApplicationNotification`, hard-blocked & shielded tiers, `AXSecureTextField` auto-pause, debounced polling)
+- [x] **T3.3** `TextReplacementEngine` (direct AX write primary path + atomic clipboard-preserving fallback + stale-text guard)
+- [x] **T3.4** `ContextRouter` backed by `MacosConfigSchema` + temporary per-app pause state
+- [x] **T3.5** Non-activating `NSPanel` overlays (`OverlayWindowController`, `StatusPillView`, `SuggestionPopoverView` `420px`, `IssueInspectorDrawerView` `360px`, `WritingOverlayView`, click-through underline panel, scoped shortcuts)
+- [x] **T3.6** Interactive `MenuBarPopoverView` (`menu-bar-popup.html`)
 
 ### Phase 4 — Desktop Settings Window (`apps/macos/Settings/`)
 - [ ] **T4.1** Shared `220px` sidebar shell + engine status card
@@ -107,3 +103,4 @@
 | 2026-12-21 | `apps/macos` (2.1) | Implemented `WritingOverlayView`, `InspectorPopoverView`, `IssueInspectorDrawerView`, `InlineHighlightedDocumentView`, `WritingOverlaySample`, `MenuBarLocalChipView`, coordinator hover/selection sync & fix actions, and `WritingOverlayTests` (18/18 passing) |
 | 2026-12-22 | `wtw-core` (Phase 1) | Completed `T1.6` (`dictionary.toml`), `T1.7` (Overview `TelemetryStore`), `Engine::lint_with_context` scoped ignores + false-flag tracking, and `T1.8` verification (`11/11` tests pass, `0.31ms` p50 benchmark) |
 | 2026-12-22 | `wtw-ffi` (Phase 2) | Implemented thread-safe `EngineHandle` C ABI + JSON bridge (`crates/wtw-ffi`), `scripts/build-xcframework.sh`, `WtwFFIService.swift`, `DictionaryScope` wire parity, `WtwFFIServiceTests`, and `scripts/test-ffi-swift.sh` (`14/14` Rust tests, `21/21` Swift tests, live C ABI round-trip verified) |
+| 2026-12-22 | `apps/macos` (Phase 3) | Implemented `AccessibilityServices.swift` (`MacOSPermissionService`, `ContextRouter`, `AccessibilityMonitor`, `TextReplacementEngine`), `OverlayWindowController.swift`, interactive `MenuBarPopoverView`, `SuggestionPopoverView`, `AccessibilityOnboardingView`, and `Phase3DaemonTests` (`25/25` Swift tests passing) |

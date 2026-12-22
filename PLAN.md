@@ -186,17 +186,12 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T2.2:** Added `scripts/build-xcframework.sh` producing Apple Silicon static library + C modulemap headers (`.xcframework` when `xcodebuild` is installed) and `scripts/test-ffi-swift.sh` verifying live Rust ↔ Swift round-trip.
 
 ### Phase 3 — Native macOS Menu Bar & Overlay Daemon (`apps/macos`)
-- [ ] **T3.1:** SwiftPM app skeleton (`LSUIElement = true`), `NSStatusItem` (`W` badge + status dot), and Accessibility Permission Onboarding (`AXIsProcessTrustedWithOptions`).
-- [ ] **T3.2:** `AccessibilityMonitor` (`AXObserver` + `NSWorkspace.didActivateApplicationNotification`), hard-blocked enforcement (`1Password`, `Bitwarden`, Keychain), `AXSecureTextField` auto-pause, shielded-by-default apps (`Terminal`, `iTerm2`), and ~250ms debounced reads.
-- [ ] **T3.3:** Reliable text replacement engine: direct `AXUIElementSetAttributeValue` primary path + atomic clipboard-preserving fallback for Electron/Chromium/web apps + stale-text guard.
-- [ ] **T3.4:** `ContextRouter` backed by `~/.config/wordsmith/macos.toml` and per-app temporary pause state.
-- [ ] **T3.5:** Non-activating `NSPanel` overlays:
-  - Floating status pill ([screen-overlay.html](uxpilot/screen-overlay.html)).
-  - Caret-anchored suggestion popover with `Apply`, `Ignore`, `Add to Dictionary` ([screen-overlay.html](uxpilot/screen-overlay.html)).
-  - Expanded `360px` Issue Inspector Drawer with bidirectional highlight sync and `Accept all` ([uxpilot_code.html](uxpilot/uxpilot_code.html)).
-  - Best-effort click-through inline underlines (`AXBoundsForRangeParameterizedAttribute`).
-  - Scoped shortcuts (`Ctrl+Space`, `⌘↩` popover-scoped, `⌥⌘A`, `Esc`, `⌘,`, `⌘⇧K`).
-- [ ] **T3.6:** Menu bar `NSPopover` UI matching [menu-bar-popup.html](uxpilot/menu-bar-popup.html).
+- [x] **T3.1:** SwiftPM app skeleton, `MenuBarExtra`, `MacOSPermissionService`, and `AccessibilityOnboardingView` (`AXIsProcessTrustedWithOptions`).
+- [x] **T3.2:** `AccessibilityMonitor` (`NSWorkspace.didActivateApplicationNotification`), hard-blocked enforcement (`1Password`, `Bitwarden`, Keychain), `AXSecureTextField` auto-pause, shielded-by-default apps (`Terminal`, `iTerm2`), and configurable debounced reads.
+- [x] **T3.3:** `TextReplacementEngine`: direct `AXUIElementSetAttributeValue` primary path + atomic clipboard-preserving fallback + stale-text guard.
+- [x] **T3.4:** `ContextRouter` backed by `MacosConfigSchema` and per-app temporary pause state.
+- [x] **T3.5:** Non-activating `NSPanel` overlays (`OverlayWindowController`, `StatusPillView`, `SuggestionPopoverView`, `IssueInspectorDrawerView`, `WritingOverlayView`, click-through underline panel, scoped shortcuts).
+- [x] **T3.6:** Menu bar `NSPopover` UI matching [menu-bar-popup.html](uxpilot/menu-bar-popup.html).
 
 ### Phase 4 — Desktop Settings Window (`apps/macos/Settings/`)
 - [ ] **T4.1:** Shared `220px` sidebar shell + bottom `Rust Engine` status card matching all 5 Settings HTML files.

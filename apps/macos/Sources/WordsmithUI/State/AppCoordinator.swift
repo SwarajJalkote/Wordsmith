@@ -11,6 +11,7 @@ public final class AppCoordinator: ObservableObject {
     public let telemetryStore: any TelemetryStoreProtocol
     public let permissionService: any PermissionServiceProtocol
     public let localAIService: any LocalAIServiceProtocol
+    public let contextRouter: ContextRouter
 
     // MARK: - Navigation & Overlay State
     @Published public var selectedSettingsTab: SettingsTab = .overview
@@ -24,6 +25,16 @@ public final class AppCoordinator: ObservableObject {
     @Published public var overlayRecipientLine = ""
     @Published public var overlayText = ""
     @Published public var overlayAnchorFrames: [String: CGRect] = [:]
+
+    // MARK: - Phase 4 Settings Form State (no @State macros needed on CLT)
+    @Published public var ruleSearchQuery = ""
+    @Published public var dictionarySearchQuery = ""
+    @Published public var newDictionaryWord = ""
+    @Published public var newDictionaryType: DictionaryEntryType = .jargon
+    @Published public var newDictionaryScope: DictionaryScope = .allApps
+    @Published public var newOverrideBundleID = ""
+    @Published public var newOverrideDisplayName = ""
+    @Published public var statusFeedbackMessage: String?
 
     // MARK: - Connected Domain State
     @Published public var config: MacosConfigSchema
@@ -57,7 +68,9 @@ public final class AppCoordinator: ObservableObject {
         self.telemetryStore = telemetryStore
         self.permissionService = permissionService
         self.localAIService = localAIService
-        self.config = configStore.loadConfig()
+        let loaded = configStore.loadConfig()
+        self.config = loaded
+        self.contextRouter = ContextRouter(config: loaded)
     }
 
     public static func makeStub() -> AppCoordinator {
@@ -182,14 +195,234 @@ public final class AppCoordinator: ObservableObject {
 
     public func requestAccessibilityPermission() {
         permissionService.requestAccessibilityPermission()
+        accessibilityGranted = permissionService.isAccessibilityTrusted()
+    }
+
+    public func refreshAccessibilityStatus() {
+        accessibilityGranted = permissionService.isAccessibilityTrusted()
     }
 
     public func toggleMasterChecking() {
-        // Wired in Phase 3
+        let current = config.masterEnabled ?? true
+        config.masterEnabled = !current
+        contextRouter.updateConfig(config)
+        configStore.saveConfig(config)
     }
 
     public func togglePauseForCurrentApp() {
-        // Wired in Phase 3
+        guard let current = activeFrontmostApp else { return }
+        toggleAppMode(bundleID: current.bundleID)
+    }
+
+    public func selectQuickPack(_ packID: String) {
+        selectedPackID = packID
+        rulesByPack[packID] = engineService.fetchRules(packID: packID)
+        if let current = activeFrontmostApp, current.mode != .hardBlocked {
+            assignPack(packID, forBundleID: current.bundleID)
+        }
+    }
+
+    public func assignPack(_ packID: String, forBundleID bundleID: String) {
+        guard let idx = appRoutes.firstIndex(where: { $0.bundleID == bundleID }),
+              appRoutes[idx].mode != .hardBlocked else { return }
+        appRoutes[idx].assignedPackID = packID
+        if activeFrontmostApp?.bundleID == bundleID {
+            activeFrontmostApp = appRoutes[idx]
+        }
+        config.routing.apps[bundleID] = packID == "general" ? ["general"] : ["general", packID]
+        contextRouter.updateConfig(config)
+        configStore.saveConfig(config)
+    }
+
+    public func toggleAppMode(bundleID: String) {
+        guard let idx = appRoutes.firstIndex(where: { $0.bundleID == bundleID }) else { return }
+        guard appRoutes[idx].mode != .hardBlocked else { return }
+
+        if appRoutes[idx].mode == .shieldedPaused {
+            appRoutes[idx].mode = .active
+            if !config.privacy.enabledShieldedBundleIDs.contains(bundleID) {
+                config.privacy.enabledShieldedBundleIDs.append(bundleID)
+            }
+            contextRouter.setTemporarilyPaused(false, bundleID: bundleID)
+        } else if appRoutes[idx].mode == .active {
+            appRoutes[idx].mode = .paused
+            if !config.privacy.ignoredBundleIDs.contains(bundleID) {
+                config.privacy.ignoredBundleIDs.append(bundleID)
+            }
+            contextRouter.setTemporarilyPaused(true, bundleID: bundleID)
+        } else {
+            appRoutes[idx].mode = .active
+            config.privacy.ignoredBundleIDs.removeAll { $0 == bundleID }
+            contextRouter.setTemporarilyPaused(false, bundleID: bundleID)
+        }
+
+        if activeFrontmostApp?.bundleID == bundleID {
+            activeFrontmostApp = appRoutes[idx]
+        }
+        contextRouter.updateConfig(config)
+        configStore.saveConfig(config)
+    }
+
+    public func addApplicationOverride(bundleID: String, displayName: String, packID: String) {
+        let trimmedID = bundleID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedID.isEmpty else { return }
+        let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedName = name.isEmpty ? trimmedID : name
+        if let idx = appRoutes.firstIndex(where: { $0.bundleID == trimmedID }) {
+            if appRoutes[idx].mode != .hardBlocked {
+                appRoutes[idx].assignedPackID = packID
+            }
+        } else {
+            let mode: AppPrivacyModeSchema = contextRouter.isHardBlocked(bundleID: trimmedID) ? .hardBlocked : .active
+            appRoutes.append(
+                AppRouteRecord(
+                    bundleID: trimmedID,
+                    displayName: resolvedName,
+                    subtitle: trimmedID,
+                    mode: mode,
+                    assignedPackID: mode == .hardBlocked ? nil : packID,
+                    isAutoMatched: false
+                )
+            )
+        }
+        if !contextRouter.isHardBlocked(bundleID: trimmedID) {
+            config.routing.apps[trimmedID] = packID == "general" ? ["general"] : ["general", packID]
+            contextRouter.updateConfig(config)
+            configStore.saveConfig(config)
+        }
+        newOverrideBundleID = ""
+        newOverrideDisplayName = ""
+    }
+
+    // MARK: - Rule Packs & Scratchpad (Phase 4)
+
+    public func selectPack(id: String) {
+        selectedPackID = id
+        if rulesByPack[id] == nil {
+            rulesByPack[id] = engineService.fetchRules(packID: id)
+        }
+        refreshScratchpad()
+    }
+
+    public func setPackEnabled(packID: String, enabled: Bool) {
+        guard let idx = packs.firstIndex(where: { $0.id == packID }) else { return }
+        packs[idx].enabled = enabled
+        if enabled {
+            config.disabledPacks.removeAll { $0 == packID }
+        } else if !config.disabledPacks.contains(packID) {
+            config.disabledPacks.append(packID)
+        }
+        contextRouter.updateConfig(config)
+        configStore.saveConfig(config)
+        refreshScratchpad()
+    }
+
+    public func setRuleEnabled(packID: String, ruleID: String, enabled: Bool) {
+        if var rules = rulesByPack[packID], let idx = rules.firstIndex(where: { $0.id == ruleID }) {
+            rules[idx].enabled = enabled
+            rulesByPack[packID] = rules
+        }
+        if enabled {
+            config.disabledRules.removeAll { $0 == ruleID }
+        } else if !config.disabledRules.contains(ruleID) {
+            config.disabledRules.append(ruleID)
+        }
+        configStore.saveConfig(config)
+        refreshScratchpad()
+    }
+
+    public func refreshScratchpad() {
+        let activeIDs = packs.filter(\.enabled).map(\.id)
+        scratchpadResult = engineService.lint(text: scratchpadText, packIDs: activeIDs)
+    }
+
+    // MARK: - Dictionary Actions (Phase 3 & 4)
+
+    public func addDictionaryEntry(
+        word: String,
+        entryType: DictionaryEntryType,
+        scope: DictionaryScope
+    ) {
+        let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let exists = dictionaryEntries.contains {
+            $0.word.caseInsensitiveCompare(trimmed) == .orderedSame
+                && $0.entryType == entryType
+                && $0.scope == scope
+        }
+        guard !exists else { return }
+
+        let entry = DictionaryEntrySchema(
+            id: "\(entryType.rawValue)-\(UUID().uuidString.prefix(8))",
+            word: trimmed,
+            entryType: entryType,
+            scope: scope,
+            addedAt: Self.isoToday()
+        )
+        dictionaryEntries.insert(entry, at: 0)
+        dictionaryStore.addEntry(entry)
+        dictionaryStats = DictionaryStatsSchema(
+            totalWords: dictionaryEntries.count,
+            falseFlagsAvoided: dictionaryStats.falseFlagsAvoided,
+            suggestedWords: dictionaryStats.suggestedWords.filter { $0.caseInsensitiveCompare(trimmed) != .orderedSame }
+        )
+        newDictionaryWord = ""
+    }
+
+    public func removeDictionaryEntry(id: String) {
+        dictionaryEntries.removeAll { $0.id == id }
+        dictionaryStore.removeEntry(id: id)
+        dictionaryStats = DictionaryStatsSchema(
+            totalWords: dictionaryEntries.count,
+            falseFlagsAvoided: dictionaryStats.falseFlagsAvoided,
+            suggestedWords: dictionaryStats.suggestedWords
+        )
+    }
+
+    public func acceptSuggestedWord(_ word: String) {
+        addDictionaryEntry(word: word, entryType: .brand, scope: .allApps)
+    }
+
+    public func addSelectedToDictionary() {
+        guard let diag = selectedDiagnostic ?? diagnostics.first else { return }
+        addDictionaryEntry(word: diag.matchedText, entryType: .jargon, scope: .allApps)
+        ignoreIssue(id: diag.id)
+    }
+
+    // MARK: - Local AI Mode & Model Actions (Phase 4)
+
+    public func setEngineMode(_ mode: EngineModeSchema) {
+        config.slm.mode = mode
+        configStore.saveConfig(config)
+    }
+
+    public func setActiveLocalModel(id: String?) {
+        config.slm.activeModelID = id
+        for idx in models.indices {
+            if models[idx].id == id {
+                models[idx].state = .loaded
+            } else if case .loaded = models[idx].state {
+                models[idx].state = .downloaded
+            }
+        }
+        configStore.saveConfig(config)
+    }
+
+    public func removeLocalModel(id: String) {
+        if let idx = models.firstIndex(where: { $0.id == id }) {
+            models[idx].state = .notDownloaded
+        }
+        if config.slm.activeModelID == id {
+            config.slm.activeModelID = nil
+            configStore.saveConfig(config)
+        }
+    }
+
+    private static func isoToday() -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
     }
 
     public func applySelectedFix() {
@@ -295,10 +528,6 @@ public final class AppCoordinator: ObservableObject {
         hoveredIssueID = nil
         selectedIssueID = diagnostics.first?.id
         isPopoverPresented = (selectedIssueID != nil)
-    }
-
-    public func addSelectedToDictionary() {
-        // Wired in Phase 3 -> dictionaryStore.addEntry(...)
     }
 
     private func stringRange(for span: SpanSchema, in text: String) -> Range<String.Index>? {
