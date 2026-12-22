@@ -1,0 +1,15 @@
+[package]
+name = "wtw-sandbox"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-external-dependency local HTTP sandbox server for Wordsmith browser testing"
+
+[[bin]]
+name = "wtw-sandbox"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+wtw-core.workspace = true

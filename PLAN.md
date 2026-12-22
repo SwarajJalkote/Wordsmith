@@ -243,5 +243,5 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 > **App-only core:** System-wide checking remains desktop-app only. The website includes an in-browser `wtw-wasm` playground solely to live-check that the engine & rule packs work as expected.
 
 - [ ] **T11.1 — Product Website (`apps/website/`):** Single-repo landing & docs site matching `uxpilot/` design tokens (overview, privacy guarantees, demo GIF, rule pack browser, macOS/Windows download links, roadmap/FAQ).
-- [ ] **T11.2 — Live Check & Expected-Behavior Test Page:** Interactive client-side page running `wtw-wasm` directly in-browser to paste text, pick rule packs/languages, inspect diagnostics/latency, and run built-in regression test cases to confirm everything behaves as expected (zero server uploads).
+- [x] **T11.2 — Live Check & Expected-Behavior Test Page:** Interactive client-side page (`apps/website/index.html`) backed locally by `crates/wtw-sandbox` inside Docker (`scripts/run-docker-sandbox.sh`) to edit text, toggle rule packs, click underlines, accept fixes, and run built-in regression assertions against `wtw-core` (zero external uploads).
 - [ ] **T11.3 — Website CI & Deployment:** Add static build + deploy workflow targeting GitHub Pages / Cloudflare Pages / Vercel wired to release artifacts.

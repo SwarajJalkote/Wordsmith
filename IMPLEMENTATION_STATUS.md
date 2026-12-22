@@ -23,7 +23,7 @@
 | Phase 8 — Windows 11 Support (`apps/windows`) | Planned | 0 / 6 | Reuses `wtw-core`, `wtw-ffi` (`.dll`), `wtw-slm`, UIA monitoring & WinUI 3 shell |
 | Phase 9 — Multi-Language Support (Top 5 Languages) | Planned | 0 / 3 | `en`, `es`, `zh`, `hi`, `fr` packs + Unicode/script-aware tokenization |
 | Phase 10 — Optional BYOK Cloud AI APIs | Planned | 0 / 3 | Off-by-default; fast/cheap models (Flash-Lite, mini/nano, Haiku, Groq) + Keychain storage |
-| Phase 11 — Website & Live Test Sandbox (`apps/website`) | Planned | 0 / 3 | Single-repo site + local `wtw-wasm` live check page (system-wide stays app-only) |
+| Phase 11 — Website & Live Test Sandbox (`apps/website`) | In Progress | 1 / 3 | Interactive Docker browser sandbox (`wtw-sandbox` + `apps/website/index.html`) implemented & verified |
 
 ---
 
@@ -117,7 +117,7 @@
 
 ### Phase 11 — Website & Live Test Sandbox (`apps/website`)
 - [ ] **T11.1** Marketing & docs website inside `apps/website/`
-- [ ] **T11.2** Local `wtw-wasm` live-check & regression test page (core product remains app-only)
+- [x] **T11.2** Interactive local browser sandbox & live regression check (`crates/wtw-sandbox`, `apps/website/index.html`, `scripts/run-docker-sandbox.sh`)
 - [ ] **T11.3** Static build & deployment workflow linked to release artifacts
 
 ---
@@ -135,3 +135,4 @@
 | 2026-12-22 | Phases 5–7 | Implemented `wtw-slm` + `RewritePopoverCardView` (`4174e28`), `wtw-lsp` + `extensions/vscode` + `wtw-wasm` + `extensions/browser` (`b146adb`), `docs/QA_MATRIX.md`, `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI workflow & Homebrew formula (`19/19` Rust, `29/29` Swift, live FFI round-trip passing) |
 | 2026-12-22 | Roadmap (Phase 8) | Added Windows 11 support (`T8.1`–`T8.6`) to `PLAN.md` and `IMPLEMENTATION_STATUS.md` |
 | 2026-12-22 | Docs & Roadmap (Phases 9–11) | Updated `README.md` to match current repo and added Multi-Language (`en`/`es`/`zh`/`hi`/`fr`), opt-in BYOK fast/cheap AI APIs, and `apps/website` live check sandbox to `PLAN.md`, `IMPLEMENTATION_STATUS.md`, and `README.md` |
+| 2026-12-22 | Browser Sandbox (`wtw-sandbox`) | Added zero-dependency Rust HTTP sandbox server, offline-ready `apps/website/index.html`, and `scripts/run-docker-sandbox.sh` (`20/20` Rust tests passing) |

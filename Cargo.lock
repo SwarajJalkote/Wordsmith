@@ -412,6 +412,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "wtw-sandbox"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "wtw-core",
+]
+
+[[package]]
 name = "wtw-slm"
 version = "0.1.0"
 dependencies = [

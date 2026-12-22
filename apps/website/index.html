@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordsmith — Local Browser Sandbox</title>
+  <style>
+    :root {
+      --accent: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: #EEF2FF;
+      --err: #DC2626;
+      --clr: #D97706;
+      --ok: #10B981;
+      --ok-text: #047857;
+      --ink: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #F9FAFB;
+      --bg-sidebar: #F3F4F6;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, #EEF0FF 0%, #F9FAFB 52%, #FFF4E0 100%);
+      min-height: 100vh;
+    }
+    header {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: rgba(255,255,255,0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .mark {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: var(--accent); color: #fff;
+      display: grid; place-items: center; font-size: 12px; font-weight: 700;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+      color: var(--ok-text); background: rgba(16,185,129,0.12);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    main {
+      max-width: 1260px; margin: 28px auto; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start;
+    }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 42px -14px rgba(17,24,39,0.14);
+      overflow: hidden;
+    }
+    .titlebar {
+      height: 44px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-soft); border-bottom: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); font-weight: 500;
+    }
+    .lights { display: flex; gap: 7px; }
+    .lights span { width: 11px; height: 11px; border-radius: 50%; }
+    .presets, .packs {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px;
+      border-bottom: 1px solid var(--border); background: #fff;
+    }
+    button {
+      font: inherit; cursor: pointer;
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 500;
+      transition: 0.15s;
+    }
+    button:hover { background: var(--bg-soft); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.chip.active { background: var(--accent-soft); border-color: rgba(79,70,229,0.4); color: var(--accent); }
+    .editor-wrap { padding: 20px; display: grid; gap: 16px; }
+    textarea {
+      width: 100%; min-height: 150px; resize: vertical;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; font: inherit; font-size: 15px; line-height: 1.65;
+      color: var(--ink); background: #fff; outline: none;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+    .preview {
+      padding: 16px; border-radius: 10px; background: var(--bg-soft);
+      border: 1px solid var(--border); font-size: 15px; line-height: 1.85;
+      white-space: pre-wrap; word-wrap: break-word; min-height: 110px;
+    }
+    .hl {
+      border-radius: 4px; padding: 1px 2px; cursor: pointer; transition: 0.12s;
+    }
+    .hl.grammar { text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+    .hl.clarity { text-decoration: underline dotted var(--clr); text-underline-offset: 4px; text-decoration-thickness: 2px; background: rgba(217,119,6,0.06); }
+    .hl.style { text-decoration: underline solid var(--accent); text-underline-offset: 4px; text-decoration-thickness: 1.5px; background: rgba(79,70,229,0.05); }
+    .hl.active.grammar { background: rgba(220,38,38,0.14); box-shadow: 0 0 0 2px rgba(220,38,38,0.35); }
+    .hl.active.clarity { background: rgba(217,119,6,0.18); box-shadow: 0 0 0 2px rgba(217,119,6,0.40); }
+    .hl.active.style { background: rgba(79,70,229,0.15); box-shadow: 0 0 0 2px rgba(79,70,229,0.35); }
+    .summary {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border); text-align: center;
+    }
+    .summary > div { padding: 12px 6px; border-right: 1px solid var(--border); }
+    .summary > div:last-child { border-right: none; }
+    .metric { font-size: 20px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .issues { max-height: 430px; overflow-y: auto; padding: 8px; display: grid; gap: 6px; }
+    .issue {
+      padding: 11px 12px; border-radius: 10px; border: 1px solid transparent;
+      cursor: pointer; position: relative; transition: 0.12s;
+    }
+    .issue:hover { background: var(--bg-soft); border-color: var(--border); }
+    .issue.active {
+      background: rgba(238,242,255,0.85);
+      border-color: rgba(79,70,229,0.35);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.10);
+    }
+    .issue.active::before {
+      content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px;
+      width: 3px; border-radius: 3px; background: var(--accent);
+    }
+    .issue-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: var(--subtle); font-weight: 400; }
+    .diff { font-size: 13px; margin: 4px 0; }
+    .diff .from { text-decoration: line-through; color: var(--subtle); }
+    .diff .to { color: var(--accent); font-weight: 600; }
+    .msg { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+    .footer-actions {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-top: 1px solid var(--border); background: var(--bg-soft);
+    }
+    .selftest { max-width: 1260px; margin: 0 auto 36px; padding: 0 24px; }
+    .test-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; border-top: 1px solid var(--border); font-size: 13px;
+    }
+    .pass { color: var(--ok-text); font-weight: 600; }
+    .fail { color: var(--err); font-weight: 600; }
+    .note { text-align: center; font-size: 12px; color: var(--muted); padding: 0 16px 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark">W</div>
+      <span>Wordsmith — Browser Sandbox</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button id="run-selftest">Run Live Regression Check</button>
+      <span class="badge"><span class="dot"></span>100% Local Container · 0 external bytes</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="titlebar">
+        <div class="lights">
+          <span style="background:#FF5F57"></span>
+          <span style="background:#FEBC2E"></span>
+          <span style="background:#28C840"></span>
+        </div>
+        <span id="doc-title">Re: Q3 launch timeline</span>
+        <span id="status-line" style="font-family:ui-monospace,monospace;font-size:11px;">ready</span>
+      </div>
+
+      <div class="presets">
+        <button class="preset" data-preset="notes">Notes Sample</button>
+        <button class="preset" data-preset="mail">Mail Sample</button>
+        <button class="preset" data-preset="tech">Tech Docs Scratchpad</button>
+        <button class="preset" data-preset="code">Code & URL Masking</button>
+        <button class="preset" data-preset="emoji">UTF-16 Emoji Check</button>
+      </div>
+
+      <div class="packs" id="pack-bar"></div>
+
+      <div class="editor-wrap">
+        <textarea id="input" spellcheck="false"></textarea>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--subtle);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">
+            Live Highlighted Overlay Preview (click any underline)
+          </div>
+          <div id="preview" class="preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="titlebar">
+        <div class="brand"><div class="mark" style="width:20px;height:20px;font-size:10px;">W</div><span>Inspector</span></div>
+        <span class="badge" style="font-size:10px;">Offline · wtw-core</span>
+      </div>
+      <div class="summary">
+        <div><div class="metric" id="cnt-grm" style="color:var(--err)">0</div><div class="metric-label">Grammar</div></div>
+        <div><div class="metric" id="cnt-clr" style="color:var(--clr)">0</div><div class="metric-label">Clarity</div></div>
+        <div><div class="metric" id="cnt-lat">0ms</div><div class="metric-label">Latency</div></div>
+      </div>
+      <div class="issues" id="issues"></div>
+      <div class="footer-actions">
+        <button class="primary" id="accept-all">Accept all</button>
+        <button id="reset-sample">Reset sample</button>
+      </div>
+    </aside>
+  </main>
+
+  <section class="selftest" id="selftest-section" style="display:none;">
+    <div class="card">
+      <div class="titlebar">
+        <span>Live wtw-core Expected-Behavior Regression Suite</span>
+        <span id="selftest-summary" class="pass"></span>
+      </div>
+      <div id="selftest-rows"></div>
+    </div>
+  </section>
+
+  <div class="note">
+    Running locally via <strong>wtw-core</strong> inside Docker — no unsigned macOS binary, no Accessibility prompt, no cloud requests. System-wide checking remains desktop-app only.
+  </div>
+
+  <script>
+    const PRESETS = {
+      notes: {
+        title: "Re: Q3 launch timeline",
+        packs: ["general"],
+        text: "Hi Dana,\n\nThanks for sending over the roadmap. I think we has a solid plan, but I wanted to flag that the beta window is very very tight and we should probably make a decision on whether or not to move the launch.\n\nCould we get on a call Thursday to discuss about options? Let me know what works for you're calendar.\n\nBest,\nSam"
+      },
+      mail: {
+        title: "New Message — Apple Mail",
+        packs: ["general", "tech-docs"],
+        text: "Hi Marcus,\n\nTo be candid, their is no guarantee that the full migration lands by Friday, so we suggest a staged rollout in order to facilitate the utilization of the new reporting API.\n\nKind regards,\nSam Rivera"
+      },
+      tech: {
+        title: "Technical Docs Scratchpad",
+        packs: ["general", "tech-docs"],
+        text: "The endpoint was configured by the admin, and you should basically utilize get_user_profile in order to fetch data. It is not uncommon to fail."
+      },
+      code: {
+        title: "Code & URL Masking Check",
+        packs: ["general", "tech-docs"],
+        text: "Check `get_user_profile` or https://example.com/get_user_profile/simply.\n\n```rust\nlet my_var_name = \"simply\";\n```\n\nExpect zero diagnostics above."
+      },
+      emoji: {
+        title: "UTF-16 Emoji Span Check",
+        packs: ["general"],
+        text: "🚀 Café\nWe has teh bug."
+      }
+    };
+
+    const inputEl = document.getElementById("input");
+    const previewEl = document.getElementById("preview");
+    const issuesEl = document.getElementById("issues");
+    const packBar = document.getElementById("pack-bar");
+
+    let activePacks = new Set(["general", "tech-docs"]);
+    let currentDiagnostics = [];
+    let selectedIdx = 0;
+    let lastPreset = "notes";
+    let debounceTimer = null;
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function byteSlice(text, startByte, endByte) {
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+      return dec.decode(enc.encode(text).slice(startByte, endByte));
+    }
+
+    async function loadPacks() {
+      const res = await fetch("/api/packs");
+      const packs = await res.json();
+      packBar.innerHTML = "";
+      for (const p of packs) {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (activePacks.has(p.id) ? " active" : "");
+        btn.textContent = `${p.name} (${p.rule_count})`;
+        btn.onclick = () => {
+          if (activePacks.has(p.id)) {
+            if (activePacks.size > 1) activePacks.delete(p.id);
+          } else {
+            activePacks.add(p.id);
+          }
+          btn.classList.toggle("active", activePacks.has(p.id));
+          runLint();
+        };
+        packBar.appendChild(btn);
+      }
+    }
+
+    async function runLint() {
+      const text = inputEl.value;
+      const res = await fetch("/api/lint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, packs: Array.from(activePacks) })
+      });
+      const data = await res.json();
+      currentDiagnostics = data.diagnostics || [];
+      if (selectedIdx >= currentDiagnostics.length) selectedIdx = Math.max(0, currentDiagnostics.length - 1);
+
+      const grm = currentDiagnostics.filter((d) => d.category === "grammar").length;
+      const clr = currentDiagnostics.filter((d) => d.category === "clarity").length;
+      document.getElementById("cnt-grm").textContent = grm;
+      document.getElementById("cnt-clr").textContent = clr;
+      const ms = (data.latency_us / 1000).toFixed(2);
+      document.getElementById("cnt-lat").textContent = `${ms}ms`;
+      document.getElementById("status-line").textContent = `${data.word_count} words · ${currentDiagnostics.length} issues · ${ms}ms`;
+
+      renderPreview(text);
+      renderIssues();
+    }
+
+    function renderPreview(text) {
+      const bytes = new TextEncoder().encode(text);
+      const dec = new TextDecoder();
+      let html = "";
+      let cursor = 0;
+
+      currentDiagnostics.forEach((d, idx) => {
+        if (d.span.byte_start < cursor || d.span.byte_end > bytes.length) return;
+        html += escapeHtml(dec.decode(bytes.slice(cursor, d.span.byte_start)));
+        const cls = `hl ${d.category}${idx === selectedIdx ? " active" : ""}`;
+        html += `<span class="${cls}" data-idx="${idx}">${escapeHtml(dec.decode(bytes.slice(d.span.byte_start, d.span.byte_end)))}</span>`;
+        cursor = d.span.byte_end;
+      });
+      html += escapeHtml(dec.decode(bytes.slice(cursor)));
+      previewEl.innerHTML = html;
+
+      previewEl.querySelectorAll(".hl").forEach((el) => {
+        el.onclick = () => {
+          selectedIdx = Number(el.dataset.idx);
+          renderPreview(inputEl.value);
+          renderIssues();
+        };
+      });
+    }
+
+    function applyDiagnostic(idx) {
+      const d = currentDiagnostics[idx];
+      if (!d || !d.replacement) return;
+      const bytes = new TextEncoder().encode(inputEl.value);
+      const dec = new TextDecoder();
+      const before = dec.decode(bytes.slice(0, d.span.byte_start));
+      const after = dec.decode(bytes.slice(d.span.byte_end));
+      inputEl.value = before + d.replacement + after;
+      runLint();
+    }
+
+    function renderIssues() {
+      if (currentDiagnostics.length === 0) {
+        issuesEl.innerHTML = `<div style="text-align:center;padding:34px 16px;color:var(--ok-text);font-weight:600;">All clear — no issues found.</div>`;
+        return;
+      }
+      issuesEl.innerHTML = "";
+      currentDiagnostics.forEach((d, idx) => {
+        const div = document.createElement("div");
+        div.className = "issue" + (idx === selectedIdx ? " active" : "");
+        const color = d.category === "grammar" ? "var(--err)" : d.category === "clarity" ? "var(--clr)" : "var(--accent)";
+        const diffHtml = d.replacement
+          ? `<div class="diff"><span class="from">${escapeHtml(d.matched_text)}</span> → <span class="to">${escapeHtml(d.replacement)}</span></div>`
+          : `<div class="diff"><span class="from">${escapeHtml(d.matched_text)}</span></div>`;
+        div.innerHTML = `
+          <div class="issue-top">
+            <span style="color:${color}">● ${d.category.charAt(0).toUpperCase() + d.category.slice(1)}</span>
+            <span class="code">${escapeHtml(d.rule_id)}</span>
+          </div>
+          ${diffHtml}
+          <div class="msg">${escapeHtml(d.message)}</div>
+          <div style="display:flex;gap:6px;">
+            ${d.replacement ? `<button class="primary" data-apply="${idx}">Accept</button>` : ""}
+          </div>
+        `;
+        div.onclick = (e) => {
+          if (e.target.dataset.apply !== undefined) {
+            e.stopPropagation();
+            applyDiagnostic(Number(e.target.dataset.apply));
+            return;
+          }
+          selectedIdx = idx;
+          renderPreview(inputEl.value);
+          renderIssues();
+        };
+        issuesEl.appendChild(div);
+      });
+    }
+
+    function loadPreset(key) {
+      lastPreset = key;
+      const p = PRESETS[key];
+      document.getElementById("doc-title").textContent = p.title;
+      activePacks = new Set(p.packs);
+      inputEl.value = p.text;
+      selectedIdx = 0;
+      loadPacks().then(runLint);
+    }
+
+    document.querySelectorAll(".preset").forEach((b) => {
+      b.onclick = () => loadPreset(b.dataset.preset);
+    });
+    document.getElementById("reset-sample").onclick = () => loadPreset(lastPreset);
+    document.getElementById("accept-all").onclick = () => {
+      const fixable = currentDiagnostics
+        .filter((d) => d.replacement)
+        .sort((a, b) => b.span.byte_start - a.span.byte_start);
+      let bytes = new TextEncoder().encode(inputEl.value);
+      const enc = new TextEncoder();
+      for (const d of fixable) {
+        const rep = enc.encode(d.replacement);
+        const merged = new Uint8Array(d.span.byte_start + rep.length + (bytes.length - d.span.byte_end));
+        merged.set(bytes.slice(0, d.span.byte_start), 0);
+        merged.set(rep, d.span.byte_start);
+        merged.set(bytes.slice(d.span.byte_end), d.span.byte_start + rep.length);
+        bytes = merged;
+      }
+      inputEl.value = new TextDecoder().decode(bytes);
+      runLint();
+    };
+    document.getElementById("run-selftest").onclick = async () => {
+      const sec = document.getElementById("selftest-section");
+      const rows = document.getElementById("selftest-rows");
+      sec.style.display = "block";
+      const res = await fetch("/api/selftest");
+      const report = await res.json();
+      document.getElementById("selftest-summary").textContent = `${report.passed} / ${report.total} passed`;
+      rows.innerHTML = report.cases.map((c) => `
+        <div class="test-row">
+          <span><span class="${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span> · ${escapeHtml(c.name)}</span>
+          <span class="code">${escapeHtml(c.detail)}</span>
+        </div>
+      `).join("");
+      sec.scrollIntoView({ behavior: "smooth" });
+    };
+
+    inputEl.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runLint, 120);
+    });
+
+    loadPreset("notes");
+  </script>
+</body>
+</html>
