@@ -4,12 +4,13 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::{json, Value};
+use wtw_core::Engine;
 
 pub const RECOMMENDED_MODELS: &[&str] = &[
-    "smollm2:360m",
-    "qwen2.5:0.5b",
     "qwen2.5:1.5b",
     "llama3.2:1b",
+    "qwen2.5:0.5b",
+    "smollm2:360m",
 ];
 
 #[derive(Serialize)]
@@ -27,6 +28,7 @@ pub struct LocalPolishResult {
     pub model: String,
     pub mode: String,
     pub elapsed_ms: u64,
+    pub deterministic_fixes_applied: usize,
     pub local_only: bool,
 }
 
@@ -49,7 +51,7 @@ pub fn probe_status() -> LocalLlmStatus {
         match http_request(&base, "GET", "/api/tags", None, Duration::from_secs(2)) {
             Ok(body) => {
                 if let Ok(val) = serde_json::from_str::<Value>(&body) {
-                    let models = val
+                    let mut models = val
                         .get("models")
                         .and_then(Value::as_array)
                         .map(|arr| {
@@ -59,6 +61,13 @@ pub fn probe_status() -> LocalLlmStatus {
                                 .collect::<Vec<_>>()
                         })
                         .unwrap_or_default();
+                    // Prefer larger/stronger local models first (e.g. qwen2.5:1.5b over 0.5b).
+                    models.sort_by_key(|m| {
+                        RECOMMENDED_MODELS
+                            .iter()
+                            .position(|r| m.starts_with(r))
+                            .unwrap_or(usize::MAX)
+                    });
                     return LocalLlmStatus {
                         connected: true,
                         endpoint: base,
@@ -81,22 +90,66 @@ pub fn probe_status() -> LocalLlmStatus {
     }
 }
 
-/// Sends a strictly local rewrite prompt to Ollama (`POST /api/generate`).
+/// Runs Tier 1 deterministic `wtw-core` fixes first (zero hallucination, <1ms)
+/// to clear obvious typos, grammar bugs, and wordiness before calling the local model.
+pub fn apply_deterministic_pass(text: &str) -> (String, usize) {
+    let Ok(mut engine) = Engine::new() else {
+        return (text.to_string(), 0);
+    };
+    let packs = ["general", "tech-docs", "professional-email", "chat-and-prompts"];
+    let res = engine.lint(text, &packs);
+    let mut fixable: Vec<_> = res
+        .diagnostics
+        .into_iter()
+        .filter(|d| d.replacement.is_some())
+        .collect();
+    fixable.sort_by(|a, b| b.span.byte_start.cmp(&a.span.byte_start));
+
+    let count = fixable.len();
+    let mut out = text.to_string();
+    for d in fixable {
+        if let Some(rep) = d.replacement {
+            if d.span.byte_start <= d.span.byte_end
+                && d.span.byte_end <= out.len()
+                && out.is_char_boundary(d.span.byte_start)
+                && out.is_char_boundary(d.span.byte_end)
+            {
+                out.replace_range(d.span.byte_start..d.span.byte_end, &rep);
+            }
+        }
+    }
+    (out, count)
+}
+
+/// Hybrid Tier 1 -> Tier 2 rewrite: deterministic Rust fixes followed by strictly local Ollama polish.
 pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishResult, String> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
         return Err("Text is empty.".to_string());
     }
+
+    let start = Instant::now();
+    let (cleaned_text, deterministic_fixes_applied) = apply_deterministic_pass(trimmed);
+
     let instruction = match mode {
-        "grammar" => "Fix all spelling, grammar, punctuation, and wrong-word-in-context errors. Keep the original meaning and tone.",
-        "concise" => "Rewrite this text to be concise and direct while fixing all spelling and grammar errors. Keep the key meaning.",
-        "professional" => "Rewrite this text in a clear, polite, professional tone while fixing all spelling and grammar errors.",
-        "friendly" => "Rewrite this text in a warm, natural, friendly tone while fixing all spelling and grammar errors.",
-        "clarity" => "Rewrite this text for maximum clarity using active voice and plain words while fixing all spelling and grammar errors.",
-        _ => "Fix all spelling and grammar errors while preserving meaning.",
+        "grammar" => "Proofread this message. Fix any remaining spelling, grammar, punctuation, or wrong-word-in-context errors (for example 'waited to flag' -> 'wanted to flag', 'move the lunch' -> 'move the launch'). Keep the exact original tone, structure, and meaning.",
+        "concise" => "Rewrite this message to be noticeably shorter, sharper, and direct. Remove filler words and fix any remaining spelling/grammar/context errors.",
+        "professional" => "Rewrite this message in a clear, polite, executive/professional tone. Fix any remaining spelling/grammar/context errors and prefer active voice.",
+        "friendly" => "Rewrite this message in a warm, natural, friendly tone while fixing any remaining spelling/grammar/context errors.",
+        "clarity" => "Rewrite this message for maximum clarity using active voice and plain everyday language. Fix any remaining spelling/grammar/context errors.",
+        _ => "Fix all spelling, grammar, and wrong-word-in-context errors while preserving meaning.",
     };
+
     let prompt = format!(
-        "{instruction}\nReturn ONLY the revised text with no explanations, quotes, or preamble.\n\nText:\n{trimmed}\n\nRevised:"
+        "You are a careful local writing editor.\n\
+         Task: {instruction}\n\
+         Strict rules:\n\
+         - NEVER change people's names, days of the week, dates, times, numbers, or API/code identifiers.\n\
+         - Keep the exact greeting (e.g. 'Hi ...') and sign-off (e.g. 'Best, ...') if present.\n\
+         - Do NOT add commentary, explanations, notes, or surrounding quotes.\n\
+         - Return ONLY the revised message.\n\n\
+         Message:\n{cleaned_text}\n\n\
+         Revised message:"
     );
 
     let payload = json!({
@@ -104,7 +157,7 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
         "prompt": prompt,
         "stream": false,
         "options": {
-            "temperature": if mode == "grammar" { 0.1 } else { 0.35 }
+            "temperature": if mode == "grammar" { 0.0 } else { 0.2 }
         }
     });
     let payload_str = serde_json::to_string(&payload).map_err(|e| e.to_string())?;
@@ -112,18 +165,17 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
     let status = probe_status();
     if !status.connected {
         return Err(
-            "Local Ollama server not reachable. Start it with: ollama serve && ollama pull qwen2.5:0.5b"
+            "Local Ollama server not reachable. Start it with: ./scripts/run-docker-ollama.sh"
                 .to_string(),
         );
     }
 
-    let start = Instant::now();
     let body = http_request(
         &status.endpoint,
         "POST",
         "/api/generate",
         Some(&payload_str),
-        Duration::from_secs(60),
+        Duration::from_secs(90),
     )?;
     let elapsed_ms = start.elapsed().as_millis() as u64;
 
@@ -143,6 +195,7 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
         model: model.to_string(),
         mode: mode.to_string(),
         elapsed_ms,
+        deterministic_fixes_applied,
         local_only: true,
     })
 }
@@ -266,5 +319,18 @@ mod tests {
         let chunked = b"7\r\n{\"ok\":t\r\n4\r\nrue}\r\n0\r\n\r\n";
         let decoded = decode_chunked_body(chunked).unwrap();
         assert_eq!(String::from_utf8(decoded).unwrap(), "{\"ok\":true}");
+    }
+
+    #[test]
+    fn deterministic_pass_cleans_typos_and_wordiness() {
+        let (fixed, count) = apply_deterministic_pass(
+            "Thans for sening over the roamap. We has to discuss about options.",
+        );
+        assert!(count >= 4, "expected >= 4 fixes, got {count} ({fixed})");
+        assert!(fixed.contains("Thanks"));
+        assert!(fixed.contains("sending"));
+        assert!(fixed.contains("roadmap"));
+        assert!(fixed.contains("We have"));
+        assert!(fixed.contains("discuss options"));
     }
 }
