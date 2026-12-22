@@ -1,0 +1,123 @@
+name: wordsmith
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: wtw-ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - wtw-ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      WTW_MODEL: ${WTW_MODEL:-qwen3:1.7b}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if ollama list | awk '{print $$1}' | grep -Fxq "$$WTW_MODEL"; then
+          echo "Model '$$WTW_MODEL' already cached."
+        else
+          echo "Pulling lightweight model '$$WTW_MODEL'..."
+          ollama pull "$$WTW_MODEL"
+        fi
+    restart: "no"
+
+  certs:
+    image: alpine:3.20
+    volumes:
+      - wtw-certs:/certs
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -f /certs/localhost.crt ] || [ ! -f /certs/localhost.key ]; then
+          echo "Generating local self-signed TLS cert in wtw-certs..."
+          apk add --no-cache openssl >/dev/null
+          openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+            -keyout /certs/localhost.key \
+            -out /certs/localhost.crt \
+            -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+        else
+          echo "Self-signed TLS cert already cached."
+        fi
+    restart: "no"
+
+  sandbox:
+    image: rust:1.88-slim
+    container_name: wtw-sandbox
+    init: true
+    stdin_open: true
+    tty: true
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${WTW_PORT:-8080}:8080"
+    volumes:
+      - .:/work
+      - wtw-cargo:/usr/local/cargo/registry
+      - wtw-target:/tmp/wtw-target
+      - wtw-data:/data
+    environment:
+      CARGO_TARGET_DIR: /tmp/wtw-target
+      WTW_DATA_DIR: /data
+      WTW_BIND_ADDR: 0.0.0.0:8080
+      WTW_WEB_DIR: /work/apps/website
+      WTW_LLM_URL: http://host.docker.internal:11434
+    working_dir: /work
+    command:
+      - sh
+      - -c
+      - |
+        if [ -d /usr/local/cargo/registry/cache ] && [ -n "$$(ls -A /usr/local/cargo/registry/cache 2>/dev/null)" ]; then
+          exec cargo run --offline -p wtw-sandbox
+        else
+          echo "First run: populating wtw-cargo cache volume..."
+          exec cargo run -p wtw-sandbox
+        fi
+
+  https:
+    image: nginx:alpine
+    container_name: wtw-https
+    init: true
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+      sandbox:
+        condition: service_started
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:${WTW_HTTPS_PORT:-8443}:443"
+    volumes:
+      - wtw-certs:/etc/nginx/certs:ro
+      - ./apps/website/nginx-https.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  wtw-ollama:
+    name: wtw-ollama
+  wtw-cargo:
+    name: wtw-cargo
+  wtw-target:
+    name: wtw-target
+  wtw-data:
+    name: wtw-data
+  wtw-certs:
+    name: wtw-certs
