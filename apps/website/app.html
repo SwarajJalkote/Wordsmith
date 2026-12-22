@@ -470,6 +470,10 @@
     let selectedPackId = "general";
     let modalHandler = null;
     let fixHistory = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem("wordsmith_fix_history") || "[]");
+      if (Array.isArray(saved)) fixHistory = saved;
+    } catch (_) {}
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
@@ -488,6 +492,10 @@
       return data;
     }
 
+    function saveFixHistory() {
+      try { localStorage.setItem("wordsmith_fix_history", JSON.stringify(fixHistory)); } catch (_) {}
+    }
+
     function recordFix(diag) {
       fixHistory.unshift({
         time: nowTime(),
@@ -497,6 +505,7 @@
         to: diag.replacement || ""
       });
       if (fixHistory.length > 200) fixHistory.pop();
+      saveFixHistory();
     }
 
     function showPage(name) {
@@ -570,7 +579,7 @@
             <td><span class="diff-from">${esc(f.from)}</span> → <span class="diff-to">${esc(f.to)}</span></td>
           </tr>
         `).join("")
-        : `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:24px;">No fixes applied yet. Click <strong>Accept</strong> or <strong>Fix All Issues</strong> in Check &amp; Fix Text.</td></tr>`;
+        : `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:24px;">No fixes applied yet. Click <strong>Fix Grammar &amp; Spelling</strong> or a tone button in Check &amp; Fix Text, then click <strong>Apply</strong>.</td></tr>`;
     }
 
     function renderPacks() {
@@ -702,7 +711,7 @@
     $("sp-input").oninput = runScratchpad;
     $("pack-search").oninput = renderPacks;
     $("dict-search").oninput = renderDictionary;
-    $("ovr-clear-history").onclick = () => { fixHistory = []; renderOverview(); toast("Cleared session fix history"); };
+    $("ovr-clear-history").onclick = () => { fixHistory = []; saveFixHistory(); renderOverview(); toast("Cleared session fix history"); };
 
     $("mode-det").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "deterministic_only" }); renderAll(); };
     $("mode-hyb").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "hybrid_local_ai" }); renderAll(); };
@@ -811,13 +820,22 @@
           </div>
         `;
         $("ai-apply").onclick = async () => {
-          recordFix({ category: "style", rule_id: `AI-${mode.toUpperCase()}`, matched_text: "(full text)", replacement: res.model });
+          const cat = mode === "grammar" ? "grammar" : (mode === "clarity" ? "clarity" : "style");
+          const snippet = (s) => (s.length > 60 ? s.slice(0, 60) + "…" : s);
+          recordFix({
+            category: cat,
+            rule_id: `AI-${mode.toUpperCase()}`,
+            matched_text: snippet(text),
+            replacement: `${snippet(res.rewritten_text)} (${res.deterministic_fixes_applied} Rust + ${res.model})`
+          });
           $("ed-input").value = res.rewritten_text;
           box.style.display = "none";
           await api("/api/telemetry/action", "POST", { action: "accepted", count: 1 });
           await runEditorLint();
           toast(`Applied ${mode} via ${res.model}`);
         };
+        state = await api("/api/state");
+        renderOverview();
         $("ai-copy").onclick = async () => {
           try { await navigator.clipboard.writeText(res.rewritten_text); toast("Copied AI suggestion"); } catch (_) {}
         };

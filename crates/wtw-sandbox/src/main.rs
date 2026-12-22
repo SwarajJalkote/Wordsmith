@@ -653,8 +653,28 @@ fn handle_connection(
                 Ok(r) => r,
                 Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
             };
+            let word_count = req.text.split_whitespace().count();
             match local_llm::polish_text(&req.text, &req.model, &req.mode) {
-                Ok(res) => send_json(&mut stream, &res),
+                Ok(res) => {
+                    let mut guard = state.lock().unwrap();
+                    let mut t = guard.engine.telemetry().clone();
+                    let rule_tag = format!("AI-{}", res.mode.to_ascii_uppercase());
+                    let cat = if res.mode == "grammar" {
+                        wtw_core::Category::Grammar
+                    } else if res.mode == "clarity" {
+                        wtw_core::Category::Clarity
+                    } else {
+                        wtw_core::Category::Style
+                    };
+                    t.record_lint_with_categories(
+                        word_count,
+                        res.elapsed_ms.saturating_mul(1000),
+                        std::iter::once((rule_tag.as_str(), cat)),
+                    );
+                    t.record_suggestion_shown(1);
+                    guard.engine.set_telemetry(t);
+                    send_json(&mut stream, &res)
+                }
                 Err(e) => send_error(&mut stream, &e),
             }
         }
