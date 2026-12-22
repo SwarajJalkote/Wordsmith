@@ -1,0 +1,17 @@
+[package]
+name = "wtw-slm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Optional on-device SLM runtime, hardware detection, and constrained rewrite prompts for Wordsmith"
+
+[features]
+default = []
+# Enable when building with native llama.cpp / Apple Metal SDK installed.
+llama-cpp = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+wtw-core.workspace = true

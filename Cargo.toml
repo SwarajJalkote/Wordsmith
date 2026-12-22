@@ -4,6 +4,7 @@ members = [
     "crates/wtw-core",
     "crates/wtw-cli",
     "crates/wtw-ffi",
+    "crates/wtw-slm",
 ]
 
 [workspace.package]
