@@ -8,11 +8,21 @@ use wtw_core::Engine;
 
 pub const RECOMMENDED_MODELS: &[&str] = &["qwen3:1.7b"];
 
+#[derive(Serialize, Clone)]
+pub struct LocalModelInfo {
+    pub name: String,
+    pub size_bytes: u64,
+    pub family: Option<String>,
+    pub parameter_size: Option<String>,
+    pub quantization: Option<String>,
+}
+
 #[derive(Serialize)]
 pub struct LocalLlmStatus {
     pub connected: bool,
     pub endpoint: String,
     pub models: Vec<String>,
+    pub model_details: Vec<LocalModelInfo>,
     pub recommended: Vec<&'static str>,
     pub error: Option<String>,
 }
@@ -46,27 +56,48 @@ pub fn probe_status() -> LocalLlmStatus {
         match http_request(&base, "GET", "/api/tags", None, Duration::from_secs(2)) {
             Ok(body) => {
                 if let Ok(val) = serde_json::from_str::<Value>(&body) {
-                    let mut models = val
+                    let mut model_details = val
                         .get("models")
                         .and_then(Value::as_array)
                         .map(|arr| {
                             arr.iter()
-                                .filter_map(|m| m.get("name").and_then(Value::as_str))
-                                .map(String::from)
+                                .filter_map(|m| {
+                                    let name = m.get("name").and_then(Value::as_str)?.to_string();
+                                    let size_bytes = m.get("size").and_then(Value::as_u64).unwrap_or(0);
+                                    let details = m.get("details");
+                                    Some(LocalModelInfo {
+                                        name,
+                                        size_bytes,
+                                        family: details
+                                            .and_then(|d| d.get("family"))
+                                            .and_then(Value::as_str)
+                                            .map(String::from),
+                                        parameter_size: details
+                                            .and_then(|d| d.get("parameter_size"))
+                                            .and_then(Value::as_str)
+                                            .map(String::from),
+                                        quantization: details
+                                            .and_then(|d| d.get("quantization_level"))
+                                            .and_then(Value::as_str)
+                                            .map(String::from),
+                                    })
+                                })
                                 .collect::<Vec<_>>()
                         })
                         .unwrap_or_default();
-                    // Prefer larger/stronger local models first (e.g. qwen2.5:1.5b over 0.5b).
-                    models.sort_by_key(|m| {
+                    // Prefer recommended local models first (e.g. qwen3:1.7b).
+                    model_details.sort_by_key(|m| {
                         RECOMMENDED_MODELS
                             .iter()
-                            .position(|r| m.starts_with(r))
+                            .position(|r| m.name.starts_with(r))
                             .unwrap_or(usize::MAX)
                     });
+                    let models = model_details.iter().map(|m| m.name.clone()).collect();
                     return LocalLlmStatus {
                         connected: true,
                         endpoint: base,
                         models,
+                        model_details,
                         recommended: RECOMMENDED_MODELS.to_vec(),
                         error: None,
                     };
@@ -80,6 +111,7 @@ pub fn probe_status() -> LocalLlmStatus {
         connected: false,
         endpoint: primary,
         models: Vec::new(),
+        model_details: Vec::new(),
         recommended: RECOMMENDED_MODELS.to_vec(),
         error: last_err,
     }

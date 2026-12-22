@@ -44,7 +44,7 @@
       display: grid; place-items: center; font-weight: 700; font-size: 12px;
     }
     .pill-ok {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
       color: var(--ok-text); background: rgba(16,185,129,0.12);
     }
@@ -357,36 +357,37 @@
 
       <!-- 4. LOCAL AI ENGINE -->
       <section class="page" id="page-slm">
-        <h1>Local AI Engine</h1>
-        <p class="sub">Deterministic Rust linting runs always. Optionally enable a quantized local model via <code>wtw-slm</code> for rewrites.</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
-          <div class="card card-pad" id="mode-det" style="cursor:pointer;">
-            <strong>Deterministic Only</strong> <span class="tag brand">Recommended</span>
-            <div style="font-size:12px;color:var(--muted);margin-top:6px;">Rust linter · &lt;1ms latency · 0 MB GPU</div>
+        <div class="row" style="justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <h1>Local AI Engine</h1>
+            <p class="sub" style="margin:0;">Runs grammar and tone rewrites privately on this machine via local Ollama.</p>
           </div>
-          <div class="card card-pad" id="mode-hyb" style="cursor:pointer;">
-            <strong>Hybrid Local AI</strong>
-            <div style="font-size:12px;color:var(--muted);margin-top:6px;">Rust linter + On-device SLM rewrite runtime</div>
-          </div>
+          <button class="btn sm" id="slm-refresh" title="Re-check local Ollama connection and installed models">↻ Refresh Status</button>
         </div>
-        <div class="card card-pad row" style="justify-content:space-between;margin-bottom:16px;">
-          <span id="slm-hw" style="font-size:13px;">Detected hardware...</span>
-          <span class="mono" id="slm-ram" style="font-size:12px;color:var(--muted);">Model RAM: 0.0 GB</span>
-        </div>
-        <div id="slm-catalog" style="display:grid;gap:10px;margin-bottom:16px;"></div>
-        <div class="card card-pad">
-          <strong style="display:block;margin-bottom:8px;">Test Local Rewrite Prompt (wtw-slm)</strong>
-          <div class="row" style="margin-bottom:8px;">
-            <input class="input" id="slm-test-in" style="flex:1;" value="We   should   probably   simplify   this   sentence." />
-            <select id="slm-intent">
-              <option value="concise">Concise</option>
-              <option value="professional">Professional</option>
-              <option value="friendly">Friendly</option>
-              <option value="clarity">Clarity</option>
-            </select>
-            <button class="btn primary" id="slm-test-run">Run Rewrite</button>
+
+        <div class="card card-pad" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div class="row" style="gap:10px;">
+            <span class="dot off" id="slm-dot"></span>
+            <div>
+              <strong id="slm-conn-label" style="font-size:14px;">Checking local Ollama…</strong>
+              <div class="mono" id="slm-endpoint" style="font-size:11px;color:var(--muted);margin-top:2px;"></div>
+            </div>
           </div>
-          <pre id="slm-test-out" class="mono" style="margin:0;padding:10px;background:var(--soft);border:1px solid var(--border);border-radius:8px;font-size:11px;white-space:pre-wrap;display:none;"></pre>
+          <span class="pill-ok mono">0 bytes sent externally</span>
+        </div>
+
+        <div class="card card-pad" id="slm-setup" style="display:none;margin-bottom:16px;background:var(--soft);">
+          <strong style="font-size:13px;display:block;margin-bottom:4px;">Start local Ollama</strong>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Run this command to start the local container with <span class="mono">qwen3:1.7b</span>:</div>
+          <code class="mono" style="display:block;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:12px;">./scripts/run-docker-ollama.sh</code>
+        </div>
+
+        <div class="card">
+          <div class="card-pad row" style="justify-content:space-between;border-bottom:1px solid var(--border);">
+            <strong>Installed Local Models</strong>
+            <span class="mono" id="slm-model-count" style="font-size:11px;color:var(--muted);">0 models</span>
+          </div>
+          <div id="slm-catalog" style="display:grid;"></div>
         </div>
       </section>
 
@@ -648,26 +649,84 @@
       renderHighlights($("sp-preview"), $("sp-input").value, data.diagnostics, -1, () => {});
     }
 
+    function formatBytesGB(bytes) {
+      if (!bytes) return "";
+      return `${(bytes / 1e9).toFixed(1)} GB`;
+    }
+
     function renderSlm() {
-      const hyb = state.config.slm.mode === "hybrid_local_ai";
-      $("mode-det").style.borderColor = hyb ? "var(--border)" : "var(--accent)";
-      $("mode-hyb").style.borderColor = hyb ? "var(--accent)" : "var(--border)";
-      const hw = state.slm.hardware;
-      $("slm-hw").textContent = `Detected: ${hw.chip_family} (${hw.unified_memory_gb} GB Memory) · ${hw.metal_available ? "Metal Ready" : "CPU Runtime"}`;
-      $("slm-ram").textContent = `Model RAM: ${hw.model_ram_used_gb.toFixed(1)} GB`;
-      $("slm-catalog").style.opacity = hyb ? "1" : "0.5";
-      $("slm-catalog").innerHTML = state.slm.catalog.map((m) => {
-        const loaded = m.state === "loaded";
-        return `<div class="card card-pad row" style="justify-content:space-between;border-color:${loaded ? "var(--accent)" : "var(--border)"};">
-          <div><strong>${esc(m.display_name)}</strong> <span class="mono" style="font-size:11px;color:var(--muted);">(${m.quantization})</span> ${loaded ? '<span class="tag brand">Active</span>' : ""}<div style="font-size:12px;color:var(--muted);">${(m.disk_size_bytes / 1e9).toFixed(2)} GB · ${esc(m.use_case)}</div></div>
-          ${loaded ? `<button class="btn danger sm" data-slm-unload>Unload</button>` : `<button class="btn primary sm" data-slm-load="${m.id}">Load Model</button>`}
+      const status = llmStatus;
+      const dot = $("slm-dot");
+      const label = $("slm-conn-label");
+      const ep = $("slm-endpoint");
+      const setup = $("slm-setup");
+      const list = $("slm-catalog");
+      const count = $("slm-model-count");
+      if (!status) {
+        dot.classList.add("off");
+        label.textContent = "Checking local Ollama…";
+        ep.textContent = "";
+        setup.style.display = "none";
+        count.textContent = "—";
+        list.innerHTML = "";
+        return;
+      }
+
+      const details = Array.isArray(status.model_details) && status.model_details.length
+        ? status.model_details
+        : (status.models || []).map((name) => ({ name, size_bytes: 0 }));
+      const selectedModel = $("llm-model-select").value || (details[0] && details[0].name) || "";
+
+      if (status.connected && details.length) {
+        dot.classList.remove("off");
+        label.textContent = "Ollama Connected";
+        ep.textContent = status.endpoint || "";
+        setup.style.display = "none";
+      } else if (status.connected) {
+        dot.classList.add("off");
+        label.textContent = "Ollama Connected · No Models Installed";
+        ep.textContent = status.endpoint || "";
+        setup.style.display = "block";
+      } else {
+        dot.classList.add("off");
+        label.textContent = "Ollama Offline";
+        ep.textContent = status.endpoint ? `${status.endpoint} (not reachable)` : "Not reachable";
+        setup.style.display = "block";
+      }
+
+      count.textContent = `${details.length} ${details.length === 1 ? "model" : "models"}`;
+      if (!details.length) {
+        list.innerHTML = `<div class="card-pad" style="font-size:13px;color:var(--muted);">No local models detected.</div>`;
+        return;
+      }
+
+      list.innerHTML = details.map((m, i) => {
+        const active = m.name === selectedModel;
+        const meta = [
+          formatBytesGB(m.size_bytes),
+          m.parameter_size,
+          m.quantization,
+          m.family
+        ].filter(Boolean).join(" · ");
+        return `<div class="card-pad row" style="justify-content:space-between;${i < details.length - 1 ? "border-bottom:1px solid var(--border);" : ""}">
+          <div>
+            <div class="row" style="gap:8px;">
+              <strong class="mono" style="font-size:13px;">${esc(m.name)}</strong>
+              ${active ? '<span class="tag brand">Active</span>' : ""}
+            </div>
+            ${meta ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(meta)}</div>` : ""}
+          </div>
+          ${active
+            ? `<button class="btn sm" onclick="showPage('editor')">Use in Editor</button>`
+            : `<button class="btn primary sm" data-pick-model="${esc(m.name)}">Set Active</button>`}
         </div>`;
       }).join("");
-      $("slm-catalog").querySelectorAll("[data-slm-load]").forEach((b) => {
-        b.onclick = async () => { state = await api("/api/slm/load", "POST", { model_id: b.dataset.slmLoad }); renderAll(); toast("Loaded local model"); };
-      });
-      $("slm-catalog").querySelectorAll("[data-slm-unload]").forEach((b) => {
-        b.onclick = async () => { state = await api("/api/slm/unload", "POST", {}); renderAll(); toast("Unloaded model RAM"); };
+      list.querySelectorAll("[data-pick-model]").forEach((b) => {
+        b.onclick = () => {
+          $("llm-model-select").value = b.dataset.pickModel;
+          renderSlm();
+          toast(`Active model: ${b.dataset.pickModel}`);
+        };
       });
     }
 
@@ -727,16 +786,6 @@
       toast("Cleared persistent fix history");
     };
 
-    $("mode-det").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "deterministic_only" }); renderAll(); };
-    $("mode-hyb").onclick = async () => { state = await api("/api/slm/mode", "POST", { mode: "hybrid_local_ai" }); renderAll(); };
-    $("slm-test-run").onclick = async () => {
-      try {
-        if (!state.slm.active_model_id) { state = await api("/api/slm/load", "POST", { model_id: "qwen-2.5-1.5b-q4" }); renderAll(); }
-        const resp = await api("/api/slm/rewrite", "POST", { text: $("slm-test-in").value, intent: $("slm-intent").value });
-        const out = $("slm-test-out"); out.style.display = "block";
-        out.textContent = `Rewritten (${resp.elapsed_ms}ms, native_backend=${resp.used_native_backend}):\n${resp.rewritten_text}\n\nPrompt sent to SLM:\n${resp.prompt_used}`;
-      } catch (e) { toast(e.message); }
-    };
     $("dict-add-btn").onclick = async () => {
       const word = $("dict-word").value.trim();
       if (!word) return;
@@ -784,16 +833,18 @@
     let llmStatus = null;
 
     async function refreshLlmStatus(showToast = false) {
+      const prevModel = $("llm-model-select").value;
       try {
         llmStatus = await api("/api/llm/status");
       } catch (_) {
-        llmStatus = { connected: false, models: [], recommended: ["qwen3:1.7b"] };
+        llmStatus = { connected: false, models: [], model_details: [], recommended: ["qwen3:1.7b"] };
       }
       const dot = $("llm-dot"), sel = $("llm-model-select"), hint = $("llm-hint");
       if (llmStatus.connected && llmStatus.models && llmStatus.models.length) {
         dot.classList.remove("off");
         sel.style.display = "inline-block";
         sel.innerHTML = llmStatus.models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+        if (prevModel && llmStatus.models.includes(prevModel)) sel.value = prevModel;
         hint.textContent = `Connected locally (${llmStatus.endpoint})`;
         if (showToast) toast(`Connected: ${llmStatus.models.join(", ")}`);
       } else if (llmStatus.connected) {
@@ -807,6 +858,7 @@
         hint.textContent = "Offline — start local model: ./scripts/run-docker-ollama.sh (qwen3:1.7b)";
         if (showToast) toast("Local Ollama server not reachable");
       }
+      renderSlm();
     }
 
     async function runAiPolish(mode) {
@@ -860,6 +912,8 @@
     }
 
     $("llm-refresh").onclick = () => refreshLlmStatus(true);
+    $("slm-refresh").onclick = () => refreshLlmStatus(true);
+    $("llm-model-select").onchange = () => renderSlm();
     document.querySelectorAll("[data-ai-mode]").forEach((btn) => {
       btn.onclick = () => runAiPolish(btn.dataset.aiMode);
     });
