@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings Tab 3 — App Routing & Privacy (`app_routing_window.html`).
+/// Settings Tab 3 — App Routing & Privacy (`uxpilot/app_routing_window.html`, `T4.4`).
 public struct AppRoutingView: View {
     @ObservedObject public var coordinator: AppCoordinator
 
@@ -14,6 +14,7 @@ public struct AppRoutingView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("App Routing & Privacy")
                         .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
                     Text("Automatically switch rule packs or pause checking based on the app you're typing in.")
                         .font(.system(size: 14))
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
@@ -43,6 +44,19 @@ public struct AppRoutingView: View {
                 // Routing table
                 CardContainer {
                     VStack(spacing: 0) {
+                        HStack(spacing: 16) {
+                            Text("APPLICATION").frame(maxWidth: .infinity, alignment: .leading)
+                            Text("MODE").frame(width: 110, alignment: .leading)
+                            Text("ASSIGNED RULE PACK").frame(width: 180, alignment: .leading)
+                            Text("ACTION").frame(width: 80, alignment: .trailing)
+                        }
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 10)
+                        .background(DesignTokens.Colors.surfaceSubtle)
+                        Divider()
+
                         ForEach(coordinator.appRoutes) { route in
                             HStack(spacing: 16) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -55,38 +69,81 @@ public struct AppRoutingView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                                 Text(route.mode.displayTitle)
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.system(size: 11, weight: .medium))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
                                     .background(modeTint(route.mode).opacity(0.12), in: Capsule())
                                     .foregroundStyle(modeTint(route.mode))
+                                    .frame(width: 110, alignment: .leading)
 
-                                Text(route.mode == .hardBlocked ? "Never Inspect" : (route.assignedPackID ?? "Disabled"))
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(DesignTokens.Colors.textSecondary)
-                                    .frame(width: 160, alignment: .leading)
+                                Group {
+                                    if route.mode == .hardBlocked {
+                                        Text("Never Inspect")
+                                            .font(.system(size: 12))
+                                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                                    } else {
+                                        Picker("Pack", selection: Binding(
+                                            get: { route.assignedPackID ?? "general" },
+                                            set: { newPack in coordinator.assignPack(newPack, forBundleID: route.bundleID) }
+                                        )) {
+                                            ForEach(coordinator.packs) { pack in
+                                                Text(pack.name).tag(pack.id)
+                                            }
+                                        }
+                                        .pickerStyle(.menu)
+                                        .labelsHidden()
+                                    }
+                                }
+                                .frame(width: 180, alignment: .leading)
 
-                                Text(route.mode == .hardBlocked ? "Locked" : (route.mode == .active ? "Pause" : "Enable"))
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(route.mode == .hardBlocked ? DesignTokens.Colors.textMuted : DesignTokens.Colors.accent)
-                                    .frame(width: 64, alignment: .trailing)
+                                Group {
+                                    if route.mode == .hardBlocked {
+                                        Label("Locked", systemImage: "lock.fill")
+                                            .font(.system(size: 12, weight: .medium))
+                                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                                    } else {
+                                        Button(route.mode == .active ? "Pause" : "Enable") {
+                                            coordinator.toggleAppMode(bundleID: route.bundleID)
+                                        }
+                                        .buttonStyle(.bordered)
+                                        .controlSize(.small)
+                                    }
+                                }
+                                .frame(width: 80, alignment: .trailing)
                             }
                             .padding(.horizontal, 18)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, 12)
+                            .background(route.mode == .hardBlocked ? DesignTokens.Colors.error.opacity(0.03) : Color.clear)
                             Divider()
                         }
                     }
                 }
 
-                HStack {
-                    Button("Add Application Override") {}
+                // Add Application Override bar
+                CardContainer {
+                    HStack(spacing: 12) {
+                        TextField("Bundle ID (e.g. com.notion.id)", text: $coordinator.newOverrideBundleID)
+                            .textFieldStyle(.roundedBorder)
+                        TextField("Display Name", text: $coordinator.newOverrideDisplayName)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 180)
+                        Button("+ Add Application Override") {
+                            coordinator.addApplicationOverride(
+                                bundleID: coordinator.newOverrideBundleID,
+                                displayName: coordinator.newOverrideDisplayName,
+                                packID: coordinator.selectedPackID ?? "general"
+                            )
+                        }
                         .buttonStyle(.borderedProminent)
                         .tint(DesignTokens.Colors.accent)
-                    Spacer()
-                    Text("Unlisted apps use your default pack. Overrides are stored on this Mac only.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                        .disabled(coordinator.newOverrideBundleID.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                    .padding(14)
                 }
+
+                Text("Unlisted apps use your default pack. Overrides are stored on this Mac only.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(DesignTokens.Colors.textMuted)
             }
             .padding(24)
         }

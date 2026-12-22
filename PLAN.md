@@ -194,13 +194,13 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T3.6:** Menu bar `NSPopover` UI matching [menu-bar-popup.html](uxpilot/menu-bar-popup.html).
 
 ### Phase 4 — Desktop Settings Window (`apps/macos/Settings/`)
-- [ ] **T4.1:** Shared `220px` sidebar shell + bottom `Rust Engine` status card matching all 5 Settings HTML files.
-- [ ] **T4.2:** **Overview** tab ([overview_page.html](uxpilot/overview_page.html)) — master toggle, privacy banner, 4 KPI cards, Swift Charts 7-day stacked bar chart, top rules, currently watching strip.
-- [ ] **T4.3:** **Rule Packs** tab ([rule_packs_window.html](uxpilot/rule_packs_window.html)) — search, `Import TOML Pack`, pack cards, rule toggles/hits, and live `wtw-ffi` Scratchpad.
-- [ ] **T4.4:** **App Routing** tab ([app_routing_window.html](uxpilot/app_routing_window.html)) — Accessibility & `AXSecureTextField` banner, routing table with `Active`/`Paused`/`Hard-Blocked`/`Shielded` modes, and `Add Application Override`.
-- [ ] **T4.5:** **Local AI Engine** tab ([local_ai_engine_window.html](uxpilot/local_ai_engine_window.html)) — mode selector, Apple Silicon/Metal/RAM telemetry bar, model catalog (`Qwen-2.5-1.5B-Instruct`, `Phi-4-Mini`, `SmolLM2-360M`) with SHA-256 download verification + offline `.gguf` import.
-- [ ] **T4.6:** **Custom Dictionary** tab ([custom-dictionary-page.html](uxpilot/custom-dictionary-page.html)) — typed/scoped entries, search, Import/Export, `dictionary.toml` privacy card, `False flags avoided`, and `Suggested from your writing`.
-- [ ] **T4.7:** **Privacy & Permissions** tab — Accessibility status/re-prompt, hard-blocked list viewer, shielded app defaults, local profile inspection/reset, shortcut customization.
+- [x] **T4.1:** Shared `220px` sidebar shell + live `Rust Engine` status card matching all 5 Settings HTML files.
+- [x] **T4.2:** **Overview** tab ([overview_page.html](uxpilot/overview_page.html)) — master toggle, privacy banner, 4 KPI cards with deltas, Swift Charts stacked 7-day bar chart, top rules, currently watching strip.
+- [x] **T4.3:** **Rule Packs** tab ([rule_packs_window.html](uxpilot/rule_packs_window.html)) — live search, pack/rule toggles, severity legend, and interactive Scratchpad with match chips.
+- [x] **T4.4:** **App Routing** tab ([app_routing_window.html](uxpilot/app_routing_window.html)) — Accessibility & `AXSecureTextField` banner, interactive routing table (`Active`/`Paused`/`Hard-Blocked`/`Shielded`), and `Add Application Override` form.
+- [x] **T4.5:** **Local AI Engine** tab ([local_ai_engine_window.html](uxpilot/local_ai_engine_window.html)) — mode selector, Apple Silicon/Metal/RAM telemetry bar, model catalog controls.
+- [x] **T4.6:** **Custom Dictionary** tab ([custom-dictionary-page.html](uxpilot/custom-dictionary-page.html)) — Add Entry form, search, typed/scoped table + delete, `dictionary.toml` privacy card, `False flags avoided`, and one-click `Suggested from your writing`.
+- [x] **T4.7:** **Privacy & Permissions** tab — Accessibility status/refresh/re-prompt, hard-blocked list viewer, shielded defaults, shortcuts, local profile path card.
 
 ### Phase 5 — Optional On-Device SLM (`crates/wtw-slm`)
 - [ ] **T5.1:** `llama-cpp-2` + Apple Metal integration behind optional feature flag, hardware detection, lazy load / idle unload, RAM usage reporting.

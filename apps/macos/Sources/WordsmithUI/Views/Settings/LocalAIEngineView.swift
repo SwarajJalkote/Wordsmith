@@ -1,11 +1,15 @@
 import SwiftUI
 
-/// Settings Tab 4 — Local AI Engine (`local_ai_engine_window.html`).
+/// Settings Tab 4 — Local AI Engine (`uxpilot/local_ai_engine_window.html`, `T4.5`).
 public struct LocalAIEngineView: View {
     @ObservedObject public var coordinator: AppCoordinator
 
     public init(coordinator: AppCoordinator) {
         self.coordinator = coordinator
+    }
+
+    private var isHybridMode: Bool {
+        coordinator.config.slm.mode == .hybridLocalAI
     }
 
     public var body: some View {
@@ -14,6 +18,7 @@ public struct LocalAIEngineView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Local AI Engine")
                         .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(DesignTokens.Colors.ink)
                     Text("Fast deterministic Rust linting runs always. Optionally enable a quantized local model for tone and phrasing rewrites.")
                         .font(.system(size: 14))
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
@@ -23,13 +28,17 @@ public struct LocalAIEngineView: View {
                 HStack(spacing: 16) {
                     modeCard(
                         title: "Deterministic Only",
+                        badge: "Recommended",
                         subtitle: "Rust linter • <5ms latency • 0 MB GPU",
-                        mode: .deterministicOnly
+                        mode: .deterministicOnly,
+                        icon: "bolt.fill"
                     )
                     modeCard(
                         title: "Hybrid Local AI",
-                        subtitle: "Rust linter + On-device SLM for full-sentence rewrites",
-                        mode: .hybridLocalAI
+                        badge: nil,
+                        subtitle: "Rust linter + On-device SLM for full-sentence rewrites • Runs on Apple Silicon",
+                        mode: .hybridLocalAI,
+                        icon: "sparkles"
                     )
                 }
 
@@ -46,22 +55,47 @@ public struct LocalAIEngineView: View {
                             label: coordinator.hardware.metalAvailable ? "Metal Acceleration Ready" : "Metal Pending"
                         )
                         Spacer()
-                        Text(String(format: "Model RAM %.1f / %d GB", coordinator.hardware.modelRamUsedGB, coordinator.hardware.unifiedMemoryGB))
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        HStack(spacing: 8) {
+                            Text("Model RAM")
+                                .font(.system(size: 11))
+                                .foregroundStyle(DesignTokens.Colors.textMuted)
+                            ProgressView(
+                                value: coordinator.hardware.unifiedMemoryGB > 0
+                                    ? min(1, coordinator.hardware.modelRamUsedGB / Double(coordinator.hardware.unifiedMemoryGB))
+                                    : 0
+                            )
+                            .tint(DesignTokens.Colors.accent)
+                            .frame(width: 90)
+                            Text(String(format: "%.1f / %d GB", coordinator.hardware.modelRamUsedGB, coordinator.hardware.unifiedMemoryGB))
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        }
                     }
                     .padding(14)
                 }
 
                 // Model catalog
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("MODEL CATALOG")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                    HStack {
+                        Text("MODEL CATALOG")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(DesignTokens.Colors.textMuted)
+                        Spacer()
+                        Label("Models run fully on-device", systemImage: "lock.fill")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(DesignTokens.Colors.successText)
+                    }
 
                     ForEach(coordinator.models) { model in
+                        let isLoaded = model.state == .loaded || coordinator.config.slm.activeModelID == model.id
                         CardContainer {
                             HStack(spacing: 14) {
+                                Image(systemName: isLoaded ? "cube.fill" : "cube")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(isLoaded ? DesignTokens.Colors.accent : DesignTokens.Colors.textSecondary)
+                                    .frame(width: 36, height: 36)
+                                    .background(isLoaded ? DesignTokens.Colors.accentSoft : DesignTokens.Colors.sidebarBackground, in: RoundedRectangle(cornerRadius: 8))
+
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack(spacing: 6) {
                                         Text(model.displayName)
@@ -69,36 +103,111 @@ public struct LocalAIEngineView: View {
                                         Text("(\(model.quantization))")
                                             .font(.system(size: 12, design: .monospaced))
                                             .foregroundStyle(DesignTokens.Colors.textSecondary)
+                                        if isLoaded {
+                                            Text("Active")
+                                                .font(.system(size: 10, weight: .semibold))
+                                                .foregroundStyle(DesignTokens.Colors.successText)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(DesignTokens.Colors.success.opacity(0.12), in: Capsule())
+                                        }
                                     }
-                                    Text("\(model.diskSizeLabel) • \(model.useCase)")
+                                    let speed = model.estimatedSpeedLabel.map { " • \($0)" } ?? ""
+                                    Text("\(model.diskSizeLabel)\(speed) • \(model.useCase)")
                                         .font(.system(size: 12))
                                         .foregroundStyle(DesignTokens.Colors.textSecondary)
                                 }
                                 Spacer()
-                                Button("Download") {}
-                                    .buttonStyle(.bordered)
+                                modelActionControls(model: model, isLoaded: isLoaded)
                             }
                             .padding(16)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(isLoaded ? DesignTokens.Colors.accent.opacity(0.45) : .clear, lineWidth: 1.5)
+                            )
                         }
                     }
                 }
+                .opacity(isHybridMode ? 1.0 : 0.48)
+                .allowsHitTesting(isHybridMode)
             }
             .padding(24)
         }
     }
 
-    private func modeCard(title: String, subtitle: String, mode: EngineModeSchema) -> some View {
+    @ViewBuilder
+    private func modelActionControls(model: LocalModelDescriptor, isLoaded: Bool) -> some View {
+        switch model.state {
+        case .loaded:
+            HStack(spacing: 8) {
+                LocalOfflineBadgeView(label: "Loaded")
+                Button("Delete") {
+                    coordinator.removeLocalModel(id: model.id)
+                }
+                .buttonStyle(.bordered)
+                .tint(DesignTokens.Colors.error)
+            }
+        case .downloaded:
+            HStack(spacing: 8) {
+                Button("Activate") {
+                    coordinator.setActiveLocalModel(id: model.id)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(DesignTokens.Colors.accent)
+                Button("Delete") {
+                    coordinator.removeLocalModel(id: model.id)
+                }
+                .buttonStyle(.bordered)
+            }
+        case .downloading(let progress):
+            HStack(spacing: 8) {
+                ProgressView(value: progress).frame(width: 90)
+                Text("\(Int(progress * 100))%")
+                    .font(.system(size: 11, design: .monospaced))
+            }
+        case .notDownloaded:
+            Button(isLoaded ? "Loaded" : "Select") {
+                coordinator.setActiveLocalModel(id: model.id)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(DesignTokens.Colors.accent)
+        }
+    }
+
+    private func modeCard(title: String, badge: String?, subtitle: String, mode: EngineModeSchema, icon: String) -> some View {
         let isSelected = coordinator.config.slm.mode == mode
         return Button {
-            coordinator.config.slm.mode = mode
+            coordinator.setEngineMode(mode)
         } label: {
             CardContainer {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(.system(size: 15, weight: .semibold))
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Image(systemName: icon)
+                            .font(.system(size: 14))
+                            .foregroundStyle(isSelected ? .white : DesignTokens.Colors.textSecondary)
+                            .frame(width: 30, height: 30)
+                            .background(isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.sidebarBackground, in: RoundedRectangle(cornerRadius: 8))
+                        Spacer()
+                        Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                            .foregroundStyle(isSelected ? DesignTokens.Colors.accent : DesignTokens.Colors.textMuted)
+                    }
+                    HStack(spacing: 6) {
+                        Text(title)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(DesignTokens.Colors.ink)
+                        if let badge {
+                            Text(badge)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(DesignTokens.Colors.successText)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(DesignTokens.Colors.success.opacity(0.12), in: Capsule())
+                        }
+                    }
                     Text(subtitle)
                         .font(.system(size: 12))
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        .multilineTextAlignment(.leading)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)

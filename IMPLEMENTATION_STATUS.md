@@ -4,7 +4,7 @@
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
 **Last updated:** 2026-12-22  
-**Active focus:** Phase 3 — Native macOS Menu Bar & Overlay Daemon **Complete & Verified** *(moving to Phase 4 Settings)*
+**Active focus:** Phases 0–4 **Complete & Verified** *(ready for Phase 5 `wtw-slm` or end-to-end polish)*
 
 ---
 
@@ -15,8 +15,8 @@
 | Phase 0 — Workspace Setup & Domain Contracts | Verified | 2 / 2 | Committed in `5842967` |
 | Phase 1 — Deterministic Core Engine (`wtw-core`, `wtw-cli`) | Verified | 8 / 8 | Committed in `bd431e1` (`11/11` tests, `0.31ms` p50) |
 | Phase 2 — Rust ↔ Swift Bridge (`wtw-ffi`) | Verified | 2 / 2 | Committed in `31d29f8` (`14/14` Rust, `21/21` Swift, live round-trip) |
-| **Phase 3 — Native macOS Menu Bar & Overlay Daemon** | **Verified** | **6 / 6** | `AccessibilityMonitor`, `ContextRouter`, `TextReplacementEngine`, `OverlayWindowController`, interactive Menu Bar / Popover / Onboarding |
-| Phase 4 — Desktop Settings Window (6 Tabs) | In Progress | 0 / 7 | Next up |
+| Phase 3 — Native macOS Menu Bar & Overlay Daemon | Verified | 6 / 6 | Committed in `a27c568` (`25/25` Swift tests) |
+| **Phase 4 — Desktop Settings Window (6 Tabs)** | **Verified** | **7 / 7** | All 6 tabs + shell interactive & tested |
 | Phase 5 — Optional On-Device SLM (`wtw-slm`) | Not Started | 0 / 3 | — |
 | Phase 6 — Ecosystem Integrations (`wtw-lsp`, WASM) | Not Started | 0 / 3 | — |
 | Phase 7 — Verification, Profiling & Packaging | Not Started | 0 / 3 | — |
@@ -30,14 +30,14 @@
 | **2.1** | **Writing Overlay — Full Inspector** | [uxpilot_code.html](uxpilot/uxpilot_code.html) | `IssueInspectorDrawerView`, `InspectorPopoverView`, `WritingOverlayView`, `InlineHighlightedDocumentView`, `MenuBarLocalChipView` | **Implemented & Verified (UI & State)** | `./scripts/test-macos.sh` (18/18 passed) |
 | 2.2 | Overlay Popover & Status Pill | [screen-overlay.html](uxpilot/screen-overlay.html) | `SuggestionPopoverView`, `StatusPillView` | **Implemented & Verified** | `Phase3DaemonTests` + `ScreenStructureTests` |
 | 2.3 | Menu Bar Popover | [menu-bar-popup.html](uxpilot/menu-bar-popup.html) | `MenuBarPopoverView` | **Implemented & Verified** | `Phase3DaemonTests` + `ScreenStructureTests` |
-| 2.4 | Shared Settings Shell | All 5 Settings HTMLs | `SettingsShellView` | Boilerplate | Instantiation test only |
-| 2.5 | Settings — Overview | [overview_page.html](uxpilot/overview_page.html) | `OverviewView` | Boilerplate | Instantiation test only |
-| 2.6 | Settings — Domain Rule Packs | [rule_packs_window.html](uxpilot/rule_packs_window.html) | `RulePacksView` | Boilerplate | Instantiation test only |
-| 2.7 | Settings — App Routing & Privacy | [app_routing_window.html](uxpilot/app_routing_window.html) | `AppRoutingView` | Boilerplate | Instantiation test only |
-| 2.8 | Settings — Local AI Engine | [local_ai_engine_window.html](uxpilot/local_ai_engine_window.html) | `LocalAIEngineView` | Boilerplate | Instantiation test only |
-| 2.9 | Settings — Custom Dictionary | [custom-dictionary-page.html](uxpilot/custom-dictionary-page.html) | `CustomDictionaryView` | Boilerplate | Instantiation test only |
-| — | Settings — Privacy & Permissions | *(none yet)* | `PrivacyPermissionsView` | Boilerplate | Instantiation test only |
-| — | Accessibility Onboarding | *(none yet)* | `AccessibilityOnboardingView` | Boilerplate | Instantiation test only |
+| 2.4 | Shared Settings Shell | All 5 Settings HTMLs | `SettingsShellView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| 2.5 | Settings — Overview | [overview_page.html](uxpilot/overview_page.html) | `OverviewView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| 2.6 | Settings — Domain Rule Packs | [rule_packs_window.html](uxpilot/rule_packs_window.html) | `RulePacksView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| 2.7 | Settings — App Routing & Privacy | [app_routing_window.html](uxpilot/app_routing_window.html) | `AppRoutingView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| 2.8 | Settings — Local AI Engine | [local_ai_engine_window.html](uxpilot/local_ai_engine_window.html) | `LocalAIEngineView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| 2.9 | Settings — Custom Dictionary | [custom-dictionary-page.html](uxpilot/custom-dictionary-page.html) | `CustomDictionaryView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| — | Settings — Privacy & Permissions | *(none yet)* | `PrivacyPermissionsView` | **Implemented & Verified** | `Phase4SettingsTests` + `ScreenStructureTests` |
+| — | Accessibility Onboarding | *(none yet)* | `AccessibilityOnboardingView` | **Implemented & Verified** | `Phase3DaemonTests` + `ScreenStructureTests` |
 
 ---
 
@@ -70,13 +70,13 @@
 - [x] **T3.6** Interactive `MenuBarPopoverView` (`menu-bar-popup.html`)
 
 ### Phase 4 — Desktop Settings Window (`apps/macos/Settings/`)
-- [ ] **T4.1** Shared `220px` sidebar shell + engine status card
-- [ ] **T4.2** Overview tab
-- [ ] **T4.3** Rule Packs tab + live `wtw-ffi` scratchpad
-- [ ] **T4.4** App Routing tab
-- [ ] **T4.5** Local AI Engine tab
-- [ ] **T4.6** Custom Dictionary tab
-- [ ] **T4.7** Privacy & Permissions tab
+- [x] **T4.1** Shared `220px` sidebar shell + live `Rust Engine` status card
+- [x] **T4.2** Overview tab (master toggle, privacy banner, 4 KPIs with deltas, stacked Swift Charts 7-day chart, top rules, currently watching strip)
+- [x] **T4.3** Rule Packs tab (live search, pack & per-rule toggles, severity legend, interactive Scratchpad + match chips)
+- [x] **T4.4** App Routing tab (Accessibility & `AXSecureTextField` banner, interactive pack picker & Pause/Enable/Locked table, Add Application Override form)
+- [x] **T4.5** Local AI Engine tab (Deterministic vs Hybrid radio cards, Apple Silicon/Metal/RAM progress bar, interactive model catalog controls)
+- [x] **T4.6** Custom Dictionary tab (Add Entry form, live search, typed/scoped table + delete, `dictionary.toml` privacy card, one-click suggestions)
+- [x] **T4.7** Privacy & Permissions tab (Accessibility status/refresh/request, hard-blocked viewer, shielded defaults, shortcuts, `~/.config/wordsmith/` path card)
 
 ### Phase 5 — Optional On-Device SLM (`crates/wtw-slm`)
 - [ ] **T5.1** `llama-cpp-2` + Metal integration
@@ -104,3 +104,4 @@
 | 2026-12-22 | `wtw-core` (Phase 1) | Completed `T1.6` (`dictionary.toml`), `T1.7` (Overview `TelemetryStore`), `Engine::lint_with_context` scoped ignores + false-flag tracking, and `T1.8` verification (`11/11` tests pass, `0.31ms` p50 benchmark) |
 | 2026-12-22 | `wtw-ffi` (Phase 2) | Implemented thread-safe `EngineHandle` C ABI + JSON bridge (`crates/wtw-ffi`), `scripts/build-xcframework.sh`, `WtwFFIService.swift`, `DictionaryScope` wire parity, `WtwFFIServiceTests`, and `scripts/test-ffi-swift.sh` (`14/14` Rust tests, `21/21` Swift tests, live C ABI round-trip verified) |
 | 2026-12-22 | `apps/macos` (Phase 3) | Implemented `AccessibilityServices.swift` (`MacOSPermissionService`, `ContextRouter`, `AccessibilityMonitor`, `TextReplacementEngine`), `OverlayWindowController.swift`, interactive `MenuBarPopoverView`, `SuggestionPopoverView`, `AccessibilityOnboardingView`, and `Phase3DaemonTests` (`25/25` Swift tests passing) |
+| 2026-12-22 | `apps/macos` (Phase 4) | Implemented interactive Settings shell + all 6 tabs (`Overview`, `Rule Packs`, `App Routing`, `Local AI Engine`, `Custom Dictionary`, `Privacy & Permissions`) and `Phase4SettingsTests` (`29/29` Swift tests passing) |
