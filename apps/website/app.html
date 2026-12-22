@@ -253,7 +253,7 @@
               </div>
               <div class="row" style="gap:8px;">
                 <span class="mono" id="ed-status" style="font-size:11px;color:var(--muted);">0 words</span>
-                <button class="btn sm" id="llm-refresh">↻ Check</button>
+                <button class="btn sm" id="llm-refresh" title="Re-check local Ollama connection and installed models">↻ Refresh Model</button>
               </div>
             </div>
             <div class="card-pad" style="display:grid;gap:14px;padding:18px;">
@@ -760,7 +760,7 @@
 
     let llmStatus = null;
 
-    async function refreshLlmStatus() {
+    async function refreshLlmStatus(showToast = false) {
       try {
         llmStatus = await api("/api/llm/status");
       } catch (_) {
@@ -772,14 +772,17 @@
         sel.style.display = "inline-block";
         sel.innerHTML = llmStatus.models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
         hint.textContent = `Connected locally (${llmStatus.endpoint})`;
+        if (showToast) toast(`Connected: ${llmStatus.models.join(", ")}`);
       } else if (llmStatus.connected) {
         dot.classList.add("off");
         sel.style.display = "none";
         hint.textContent = "Ollama running, no models yet — run: ./scripts/run-docker-ollama.sh";
+        if (showToast) toast("Ollama running — no models installed yet");
       } else {
         dot.classList.add("off");
         sel.style.display = "none";
         hint.textContent = "Offline — start local model: ./scripts/run-docker-ollama.sh (qwen3:1.7b)";
+        if (showToast) toast("Local Ollama server not reachable");
       }
     }
 
@@ -824,7 +827,7 @@
       }
     }
 
-    $("llm-refresh").onclick = refreshLlmStatus;
+    $("llm-refresh").onclick = () => refreshLlmStatus(true);
     document.querySelectorAll("[data-ai-mode]").forEach((btn) => {
       btn.onclick = () => runAiPolish(btn.dataset.aiMode);
     });
