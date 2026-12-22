@@ -109,7 +109,7 @@
     .kpi-val { font-size: 26px; font-weight: 600; font-family: var(--mono); margin: 4px 0; }
     .kpi-sub { font-size: 11px; color: var(--subtle); }
     .split { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
-    .editor-grid { display: grid; grid-template-columns: 1fr 360px; gap: 20px; align-items: start; }
+    .editor-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     .packs-grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
     @media (max-width: 1050px) { .split, .editor-grid, .packs-grid { grid-template-columns: 1fr; } }
 
@@ -227,12 +227,12 @@
     </nav>
 
     <main class="content">
-      <!-- 1. CHECK & FIX TEXT (Core Web App Workflow) -->
+      <!-- 1. CHECK & FIX TEXT (Focused AI Editor) -->
       <section class="page active" id="page-editor">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <div>
             <h1>Check &amp; Fix Text</h1>
-            <p class="sub" style="margin:0;">Paste any text below. Wordsmith runs every enabled rule pack locally and lets you fix all supported issues in one click.</p>
+            <p class="sub" style="margin:0;">Paste or type your text below, then polish grammar or tone locally using your on-device model.</p>
           </div>
           <div class="row">
             <button class="btn sm" id="ed-sample">Load Sample</button>
@@ -243,58 +243,33 @@
 
         <div class="editor-grid">
           <div class="card">
-            <div class="card-pad" style="border-bottom:1px solid var(--border);background:var(--soft);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 14px;">
-              <div id="ed-pack-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-              <span class="mono" id="ed-status" style="font-size:11px;color:var(--muted);">ready</span>
+            <div class="card-pad" style="border-bottom:1px solid var(--border);background:var(--soft);display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:10px 16px;">
+              <div class="row" style="gap:8px;">
+                <span class="dot off" id="llm-dot"></span>
+                <strong style="font-size:12px;">Local AI Model</strong>
+                <select id="llm-model-select" style="padding:3px 8px;font-size:12px;display:none;"></select>
+                <span id="llm-hint" style="font-size:11px;color:var(--muted);">Checking local Ollama...</span>
+              </div>
+              <div class="row" style="gap:8px;">
+                <span class="mono" id="ed-status" style="font-size:11px;color:var(--muted);">0 words</span>
+                <button class="btn sm" id="llm-refresh">↻ Check</button>
+              </div>
             </div>
-            <div class="card-pad" style="display:grid;gap:14px;">
-              <textarea id="ed-input" rows="8" placeholder="Paste or type your text here..." spellcheck="false"></textarea>
-              <!-- AI Polish (Local Ollama Model) Grammar & Tone Bar -->
-              <div id="ai-bar" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;display:grid;gap:8px;">
-                <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
-                  <div class="row" style="gap:8px;">
-                    <span class="dot off" id="llm-dot"></span>
-                    <strong style="font-size:12px;">AI Polish (Local Model)</strong>
-                    <select id="llm-model-select" style="padding:3px 7px;font-size:11px;display:none;"></select>
-                    <span id="llm-hint" style="font-size:11px;color:var(--muted);">Checking local Ollama...</span>
-                  </div>
-                  <button class="btn sm" id="llm-refresh">↻ Check</button>
+            <div class="card-pad" style="display:grid;gap:14px;padding:18px;">
+              <textarea id="ed-input" rows="14" style="min-height:360px;font-size:16px;line-height:1.75;padding:16px;" placeholder="Paste or type your text here..." spellcheck="false"></textarea>
+              <!-- AI Polish Grammar & Tone Action Bar -->
+              <div id="ai-bar" style="display:grid;gap:12px;">
+                <div class="row" style="flex-wrap:wrap;gap:8px;">
+                  <button class="btn primary" data-ai-mode="grammar">✦ Fix Grammar &amp; Spelling</button>
+                  <button class="btn" data-ai-mode="concise">Concise</button>
+                  <button class="btn" data-ai-mode="professional">Professional</button>
+                  <button class="btn" data-ai-mode="friendly">Friendly</button>
+                  <button class="btn" data-ai-mode="clarity">Clear &amp; Direct</button>
                 </div>
-                <div class="row" style="flex-wrap:wrap;gap:6px;">
-                  <button class="btn primary sm" data-ai-mode="grammar">✦ Fix Grammar &amp; Spelling</button>
-                  <button class="btn sm" data-ai-mode="concise">Concise</button>
-                  <button class="btn sm" data-ai-mode="professional">Professional</button>
-                  <button class="btn sm" data-ai-mode="friendly">Friendly</button>
-                  <button class="btn sm" data-ai-mode="clarity">Clear &amp; Direct</button>
-                </div>
-                <div id="ai-result" style="display:none;padding:10px 12px;border-radius:8px;background:var(--accent-soft);border:1px solid rgba(79,70,229,0.25);"></div>
+                <div id="ai-result" style="display:none;padding:16px;border-radius:10px;background:var(--accent-soft);border:1px solid rgba(79,70,229,0.28);"></div>
               </div>
-              <div class="row" style="justify-content:space-between;">
-                <span style="font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:0.03em;">Highlighted Issues (click any underline)</span>
-                <button class="btn primary sm" id="ed-run">Run All Rules</button>
-              </div>
-              <div class="preview-box" id="ed-preview"></div>
-              <div id="ed-popover" class="card card-pad" style="background:var(--accent-soft);border-color:rgba(79,70,229,0.28);display:none;"></div>
-              <div id="ed-rewrite" class="card card-pad" style="display:none;border-color:rgba(79,70,229,0.35);"></div>
             </div>
           </div>
-
-          <aside class="card">
-            <div class="card-pad" style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
-              <div class="row" style="gap:8px;"><div class="mark" style="width:20px;height:20px;font-size:10px;">W</div><strong style="font-size:13px;">Inspector</strong></div>
-              <span class="pill-ok" style="font-size:10px;">Offline · wtw-core</span>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);text-align:center;">
-              <div style="padding:10px;border-right:1px solid var(--border);"><div class="mono" style="font-size:20px;font-weight:600;color:var(--err);" id="ed-cnt-grm">0</div><div style="font-size:11px;color:var(--muted);">Grammar</div></div>
-              <div style="padding:10px;border-right:1px solid var(--border);"><div class="mono" style="font-size:20px;font-weight:600;color:var(--clr);" id="ed-cnt-clr">0</div><div style="font-size:11px;color:var(--muted);">Clarity</div></div>
-              <div style="padding:10px;"><div class="mono" style="font-size:20px;font-weight:600;" id="ed-cnt-lat">0ms</div><div style="font-size:11px;color:var(--muted);">Latency</div></div>
-            </div>
-            <div class="issue-list" id="ed-issues"></div>
-            <div class="card-pad" style="padding:10px 12px;border-top:1px solid var(--border);background:var(--soft);display:flex;justify-content:space-between;">
-              <button class="btn primary sm" id="ed-fix-all">Fix All Issues <span class="kbd">⌥⌘A</span></button>
-              <button class="btn sm" id="ed-rewrite-btn">Rewrite <span class="kbd">⌘⇧K</span></button>
-            </div>
-          </aside>
         </div>
       </section>
 
@@ -549,19 +524,6 @@
     function renderAll() {
       if (!state) return;
       $("side-ver").textContent = "v" + state.version;
-      $("ed-pack-chips").innerHTML = state.packs.map((p) => `
-        <button class="btn sm chip${p.enabled ? " active" : ""}" data-ed-pack="${p.id}">${esc(p.name)}</button>
-      `).join("");
-      $("ed-pack-chips").querySelectorAll("[data-ed-pack]").forEach((btn) => {
-        btn.onclick = async () => {
-          const pid = btn.dataset.edPack;
-          const pack = state.packs.find((x) => x.id === pid);
-          state = await api("/api/packs/toggle", "POST", { pack_id: pid, enabled: !pack.enabled });
-          renderAll();
-          runEditorLint();
-        };
-      });
-
       renderOverview();
       renderPacks();
       renderSlm();
@@ -718,143 +680,20 @@
 
     async function runEditorLint() {
       const text = $("ed-input").value;
-      const enabledIds = state.packs.filter((p) => p.enabled).map((p) => p.id);
-      const data = await api("/api/lint", "POST", { text, packs: enabledIds });
-      edDiags = data.diagnostics || [];
-      if (edSelected >= edDiags.length) edSelected = Math.max(0, edDiags.length - 1);
-
-      $("ed-cnt-grm").textContent = edDiags.filter((d) => d.category === "grammar").length;
-      $("ed-cnt-clr").textContent = edDiags.filter((d) => d.category === "clarity").length;
-      const ms = (data.latency_us / 1000).toFixed(2);
-      $("ed-cnt-lat").textContent = `${ms}ms`;
-      $("ed-status").textContent = `${data.word_count} words · ${edDiags.length} issues · ${ms}ms`;
-
-      renderEditorListAndPop();
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      $("ed-status").textContent = `${words} ${words === 1 ? "word" : "words"}`;
       state = await api("/api/state");
       renderOverview();
     }
 
-    function renderEditorListAndPop() {
-      renderHighlights($("ed-preview"), $("ed-input").value, edDiags, edSelected, (idx) => { edSelected = idx; renderEditorListAndPop(); });
-      if (!edDiags.length) {
-        $("ed-issues").innerHTML = `<div style="text-align:center;padding:30px;color:var(--ok-text);font-weight:600;">All clear — no issues found.</div>`;
-        $("ed-popover").style.display = "none";
-        return;
-      }
-      $("ed-issues").innerHTML = edDiags.map((d, i) => `
-        <div class="issue${i === edSelected ? " active" : ""}" data-oi="${i}">
-          <div class="row" style="justify-content:space-between;font-size:12px;font-weight:600;">
-            <span style="color:${d.category === "grammar" ? "var(--err)" : d.category === "clarity" ? "var(--clr)" : "var(--accent)"};">● ${d.category}</span>
-            <span class="mono" style="font-size:11px;color:var(--subtle);font-weight:400;">${esc(d.rule_id)}</span>
-          </div>
-          <div style="font-size:13px;margin-top:3px;"><span class="diff-from">${esc(d.matched_text)}</span>${d.replacement ? ` → <span class="diff-to">${esc(d.replacement)}</span>` : ""}</div>
-        </div>
-      `).join("");
-      $("ed-issues").querySelectorAll("[data-oi]").forEach((el) => {
-        el.onclick = () => { edSelected = Number(el.dataset.oi); renderEditorListAndPop(); };
-      });
-
-      const d = edDiags[edSelected];
-      if (!d) return;
-      const altChips = (d.suggestions || [])
-        .filter((s) => s !== d.replacement && !s.startsWith("Replace with") && !s.startsWith("Keep "))
-        .slice(0, 3)
-        .map((s) => `<button class="btn sm" data-alt-fix="${esc(s)}">${esc(s)}</button>`)
-        .join("");
-      $("ed-popover").style.display = "block";
-      $("ed-popover").innerHTML = `
-        <div class="row" style="justify-content:space-between;margin-bottom:6px;">
-          <strong style="font-size:12px;">${esc(d.category)} · ${esc(d.pack_id)}</strong>
-          <span class="mono" style="font-size:11px;color:var(--muted);">${esc(d.rule_id)} · ${esc(d.rule_name)}</span>
-        </div>
-        <div style="font-size:13px;color:#374151;margin-bottom:8px;">${esc(d.message)}</div>
-        <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
-          <div style="font-size:14px;"><span class="diff-from">${esc(d.matched_text)}</span>${d.replacement ? ` → <span class="diff-to">${esc(d.replacement)}</span>` : ""}</div>
-          <div class="row">
-            ${d.replacement ? `<button class="btn primary sm" id="pop-accept">Accept <span class="kbd">⌘↩</span></button>` : ""}
-            ${altChips}
-            <button class="btn sm" id="pop-ignore">Ignore</button>
-            <button class="btn sm" id="pop-dict">+ Dict</button>
-          </div>
-        </div>
-      `;
-      if ($("pop-accept")) $("pop-accept").onclick = () => applyEditorFix(edSelected);
-      $("ed-popover").querySelectorAll("[data-alt-fix]").forEach((btn) => {
-        btn.onclick = () => applyEditorFix(edSelected, btn.dataset.altFix);
-      });
-      $("pop-ignore").onclick = async () => {
-        state = await api("/api/telemetry/action", "POST", { action: "dismiss", term: d.matched_text });
-        edDiags.splice(edSelected, 1);
-        renderEditorListAndPop(); renderDictionary(); toast(`Ignored "${d.matched_text}"`);
-      };
-      $("pop-dict").onclick = async () => {
-        state = await api("/api/dictionary/add", "POST", { word: d.matched_text, entry_type: "jargon", scope: "all_apps" });
-        renderAll(); runEditorLint(); toast(`Added "${d.matched_text}" to dictionary.toml`);
-      };
-    }
-
-    async function applyEditorFix(idx, overrideReplacement = null) {
-      const d = edDiags[idx];
-      const replacement = overrideReplacement || (d && d.replacement);
-      if (!d || !replacement) return;
-      const enc = new TextEncoder(), dec = new TextDecoder();
-      const bytes = enc.encode($("ed-input").value);
-      const rep = enc.encode(replacement);
-      const merged = new Uint8Array(d.span.byte_start + rep.length + (bytes.length - d.span.byte_end));
-      merged.set(bytes.slice(0, d.span.byte_start), 0);
-      merged.set(rep, d.span.byte_start);
-      merged.set(bytes.slice(d.span.byte_end), d.span.byte_start + rep.length);
-      $("ed-input").value = dec.decode(merged);
-      recordFix({ ...d, replacement });
-      await api("/api/telemetry/action", "POST", { action: "accepted", count: 1 });
-      await runEditorLint();
-      toast(`Fixed "${d.matched_text}" → "${replacement}"`);
-    }
-
-    async function fixAllIssues() {
-      const fixable = edDiags.filter((d) => d.replacement).sort((a, b) => b.span.byte_start - a.span.byte_start);
-      if (!fixable.length) { toast("No auto-fixable issues remaining"); return; }
-      const enc = new TextEncoder(), dec = new TextDecoder();
-      let bytes = enc.encode($("ed-input").value);
-      for (const d of fixable) {
-        const rep = enc.encode(d.replacement);
-        const merged = new Uint8Array(d.span.byte_start + rep.length + (bytes.length - d.span.byte_end));
-        merged.set(bytes.slice(0, d.span.byte_start), 0);
-        merged.set(rep, d.span.byte_start);
-        merged.set(bytes.slice(d.span.byte_end), d.span.byte_start + rep.length);
-        bytes = merged;
-        recordFix(d);
-      }
-      $("ed-input").value = dec.decode(bytes);
-      await api("/api/telemetry/action", "POST", { action: "accepted", count: fixable.length });
-      await runEditorLint();
-      toast(`Applied ${fixable.length} fixes — logged in Overview`);
-    }
+    function renderEditorListAndPop() {}
 
     // Bindings
-    $("ed-run").onclick = runEditorLint;
-    $("ed-fix-all").onclick = fixAllIssues;
     $("ed-sample").onclick = () => { $("ed-input").value = SAMPLE_TEXT; runEditorLint(); };
-    $("ed-clear").onclick = () => { $("ed-input").value = ""; runEditorLint(); };
+    $("ed-clear").onclick = () => { $("ed-input").value = ""; $("ai-result").style.display = "none"; runEditorLint(); };
     $("ed-copy").onclick = async () => {
-      try { await navigator.clipboard.writeText($("ed-input").value); toast("Copied fixed text"); }
+      try { await navigator.clipboard.writeText($("ed-input").value); toast("Copied text"); }
       catch (_) { toast("Copy failed — select text manually"); }
-    };
-    $("ed-rewrite-btn").onclick = async () => {
-      try {
-        if (!state.slm.active_model_id) { state = await api("/api/slm/load", "POST", { model_id: "qwen-2.5-1.5b-q4" }); renderAll(); }
-        const resp = await api("/api/slm/rewrite", "POST", { text: $("ed-input").value, intent: "concise" });
-        const box = $("ed-rewrite");
-        box.style.display = "block";
-        box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:6px;"><strong>✦ Local Rewrite (${esc(resp.model_id)})</strong><span class="mono" style="font-size:11px;color:var(--muted);">${resp.elapsed_ms}ms</span></div><div style="font-size:13px;background:var(--accent-soft);padding:10px;border-radius:8px;margin-bottom:8px;">${esc(resp.rewritten_text)}</div><div class="row"><button class="btn primary sm" id="rw-apply">Apply</button><button class="btn sm" id="rw-close">Cancel</button></div>`;
-        $("rw-apply").onclick = () => {
-          recordFix({ category: "style", rule_id: "SLM-REWRITE", matched_text: "(full buffer)", replacement: "(rewritten)" });
-          $("ed-input").value = resp.rewritten_text;
-          box.style.display = "none";
-          runEditorLint();
-        };
-        $("rw-close").onclick = () => { box.style.display = "none"; };
-      } catch (e) { toast(e.message); }
     };
 
     let edTimer = null;
