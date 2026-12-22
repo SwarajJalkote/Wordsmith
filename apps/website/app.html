@@ -433,11 +433,7 @@
               </div>
             </div>
             <div class="banner" style="margin:0;">
-              <div><strong>Stored locally as dictionary.toml</strong><span>Never synced to any server.</span></div>
-            </div>
-            <div class="card card-pad">
-              <strong style="font-size:13px;display:block;margin-bottom:8px;">Suggested from your writing</strong>
-              <div id="dict-suggested" style="display:grid;gap:6px;"></div>
+              <div><strong>Stored locally as dictionary.toml</strong><span>Applies to Check &amp; Fix Text and Rule Packs. Never synced to any server.</span></div>
             </div>
           </div>
         </div>
@@ -747,12 +743,6 @@
       $("dict-rows").querySelectorAll("[data-rm-dict]").forEach((b) => {
         b.onclick = async () => { state = await api("/api/dictionary/remove", "POST", { id: b.dataset.rmDict }); renderAll(); runEditorLint(); };
       });
-      $("dict-suggested").innerHTML = (state.dictionary.suggested_words || []).length
-        ? state.dictionary.suggested_words.map((w) => `<div class="row" style="justify-content:space-between;"><span class="mono" style="font-size:12px;">${esc(w)}</span><button class="btn sm primary" data-sug-add="${esc(w)}">Add</button></div>`).join("")
-        : `<div style="font-size:12px;color:var(--muted);">Ignore the same word twice in the Editor to see suggestions here.</div>`;
-      $("dict-suggested").querySelectorAll("[data-sug-add]").forEach((b) => {
-        b.onclick = async () => { state = await api("/api/dictionary/add", "POST", { word: b.dataset.sugAdd, entry_type: "jargon", scope: "all_apps" }); renderAll(); runEditorLint(); };
-      });
     }
 
     async function runEditorLint() {
@@ -870,13 +860,14 @@
       box.innerHTML = `<div style="font-size:12px;color:var(--muted);">Running <strong>${esc(mode)}</strong> locally on <span class="mono">${esc(model)}</span>...</div>`;
       try {
         const res = await api("/api/llm/polish", "POST", { text, model, mode });
-        const detNote = res.deterministic_fixes_applied > 0
-          ? `${res.deterministic_fixes_applied} Rust fixes + `
-          : "";
+        const parts = [];
+        if (res.deterministic_fixes_applied > 0) parts.push(`${res.deterministic_fixes_applied} Rust fixes`);
+        if (res.false_flags_avoided > 0) parts.push(`${res.false_flags_avoided} skipped via dictionary`);
+        parts.push(`${res.elapsed_ms}ms · local`);
         box.innerHTML = `
           <div class="row" style="justify-content:space-between;margin-bottom:6px;">
             <strong style="font-size:13px;color:var(--accent);">✦ ${esc(mode)} · ${esc(res.model)}</strong>
-            <span class="mono" style="font-size:11px;color:var(--muted);">${detNote}${res.elapsed_ms}ms · local</span>
+            <span class="mono" style="font-size:11px;color:var(--muted);">${parts.join(" + ")}</span>
           </div>
           <div style="font-size:14px;line-height:1.65;white-space:pre-wrap;margin-bottom:10px;">${esc(res.rewritten_text)}</div>
           <div class="row" style="gap:10px;">

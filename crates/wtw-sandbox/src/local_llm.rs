@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use wtw_core::Engine;
+use wtw_core::{Dictionary, DictionaryEntryType, Engine};
 
 pub const RECOMMENDED_MODELS: &[&str] = &["qwen3:1.7b"];
 
@@ -34,6 +34,7 @@ pub struct LocalPolishResult {
     pub mode: String,
     pub elapsed_ms: u64,
     pub deterministic_fixes_applied: usize,
+    pub false_flags_avoided: u64,
     pub local_only: bool,
 }
 
@@ -122,12 +123,28 @@ pub fn probe_status() -> LocalLlmStatus {
 /// small embedded list (like `logs`, `roll`, `asking`, `Priya`) are never corrupted before
 /// reaching the local LLM, which handles context far better.
 pub fn apply_deterministic_pass(text: &str) -> (String, usize) {
+    let (out, count, _) = apply_deterministic_pass_with_dictionary(text, &Dictionary::new());
+    (out, count)
+}
+
+/// Same as `apply_deterministic_pass`, applying the user's Custom Dictionary allowlist
+/// and `ignore_rule` entries and returning how many false flags were avoided.
+pub fn apply_deterministic_pass_with_dictionary(
+    text: &str,
+    dictionary: &Dictionary,
+) -> (String, usize, u64) {
     let Ok(mut engine) = Engine::new() else {
-        return (text.to_string(), 0);
+        return (text.to_string(), 0, 0);
     };
+    let before_avoided = dictionary.false_flags_avoided();
+    engine.set_dictionary(dictionary.clone());
     engine.set_rule_enabled("GRM-0102", false);
     let packs = ["general", "tech-docs", "professional-email", "chat-and-prompts"];
     let res = engine.lint(text, &packs);
+    let avoided_delta = engine
+        .dictionary()
+        .false_flags_avoided()
+        .saturating_sub(before_avoided);
     let mut fixable: Vec<_> = res
         .diagnostics
         .into_iter()
@@ -148,19 +165,10 @@ pub fn apply_deterministic_pass(text: &str) -> (String, usize) {
             }
         }
     }
-    (out, count)
+    (out, count, avoided_delta)
 }
 
-/// Hybrid Tier 1 -> Tier 2 rewrite: deterministic Rust fixes followed by strictly local Ollama polish.
-pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishResult, String> {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        return Err("Text is empty.".to_string());
-    }
-
-    let start = Instant::now();
-    let (cleaned_text, deterministic_fixes_applied) = apply_deterministic_pass(trimmed);
-
+fn build_polish_prompt(cleaned_text: &str, mode: &str, protected_terms: &[String]) -> String {
     let instruction = match mode {
         "grammar" => "Proofread this message. Fix any remaining spelling, grammar, punctuation, or wrong-word-in-context errors (for example 'waited to flag' -> 'wanted to flag', 'move the lunch' -> 'move the launch'). Keep the exact original tone, structure, and meaning.",
         "concise" => "Rewrite this message to be noticeably shorter, sharper, and direct. Remove filler words and fix any remaining spelling/grammar/context errors.",
@@ -170,17 +178,53 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
         _ => "Fix all spelling, grammar, and wrong-word-in-context errors while preserving meaning.",
     };
 
-    let prompt = format!(
+    let protected_rule = if protected_terms.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "- NEVER alter, respell, lowercase, or replace these exact custom dictionary terms: {}.\n",
+            protected_terms.join(", ")
+        )
+    };
+
+    format!(
         "You are a careful local writing editor.\n\
          Task: {instruction}\n\
          Strict rules:\n\
          - NEVER change people's names, days of the week, dates, times, numbers, or API/code identifiers.\n\
+         {protected_rule}\
          - Keep the exact greeting (e.g. 'Hi ...') and sign-off (e.g. 'Best, ...') if present.\n\
          - Do NOT add commentary, explanations, notes, or surrounding quotes.\n\
          - Return ONLY the revised message.\n\n\
          Message:\n{cleaned_text}\n\n\
          Revised message:"
-    );
+    )
+}
+
+/// Hybrid Tier 1 -> Tier 2 rewrite: deterministic Rust fixes followed by strictly local Ollama polish.
+/// Applies the user's Custom Dictionary in both the Rust pass and the LLM prompt guardrails.
+pub fn polish_text_with_dictionary(
+    text: &str,
+    model: &str,
+    mode: &str,
+    dictionary: &Dictionary,
+) -> Result<LocalPolishResult, String> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return Err("Text is empty.".to_string());
+    }
+
+    let start = Instant::now();
+    let (cleaned_text, deterministic_fixes_applied, false_flags_avoided) =
+        apply_deterministic_pass_with_dictionary(trimmed, dictionary);
+
+    let protected_terms: Vec<String> = dictionary
+        .entries()
+        .iter()
+        .filter(|e| e.entry_type != DictionaryEntryType::IgnoreRule)
+        .map(|e| e.word.clone())
+        .collect();
+    let prompt = build_polish_prompt(&cleaned_text, mode, &protected_terms);
 
     let payload = json!({
         "model": model,
@@ -227,6 +271,7 @@ pub fn polish_text(text: &str, model: &str, mode: &str) -> Result<LocalPolishRes
         mode: mode.to_string(),
         elapsed_ms,
         deterministic_fixes_applied,
+        false_flags_avoided,
         local_only: true,
     })
 }
@@ -372,5 +417,44 @@ mod tests {
         assert!(fixed.contains("don't"), "must fix 'dont' -> 'don't': {fixed}");
         assert!(fixed.contains("Priya"), "must not corrupt 'Priya': {fixed}");
         assert!(fixed.contains("discuss options"));
+    }
+
+    #[test]
+    fn custom_dictionary_suppresses_tier1_fixes_and_protects_terms_in_prompt() {
+        use wtw_core::{DictionaryEntry, DictionaryScope};
+        let mut dict = Dictionary::new();
+        dict.add_entry(DictionaryEntry::new(
+            "basically",
+            DictionaryEntryType::Jargon,
+            DictionaryScope::AllApps,
+        ));
+        dict.add_entry(DictionaryEntry::new(
+            "Apple",
+            DictionaryEntryType::Brand,
+            DictionaryScope::AllApps,
+        ));
+        dict.add_entry(DictionaryEntry::new(
+            "CLR-0219",
+            DictionaryEntryType::IgnoreRule,
+            DictionaryScope::AllApps,
+        ));
+
+        let (fixed, count, avoided) = apply_deterministic_pass_with_dictionary(
+            "We basically need to discuss about options with Apple and we has a plan.",
+            &dict,
+        );
+        assert!(fixed.contains("basically"), "dictionary word must stay: {fixed}");
+        assert!(fixed.contains("discuss about"), "ignored rule CLR-0219 must stay: {fixed}");
+        assert!(fixed.contains("we have"), "non-ignored fix must still apply: {fixed}");
+        assert!(count >= 1);
+        assert!(avoided >= 2, "expected >= 2 false flags avoided, got {avoided}");
+
+        let prompt = build_polish_prompt(
+            &fixed,
+            "grammar",
+            &["basically".into(), "Apple".into()],
+        );
+        assert!(prompt.contains("Apple"));
+        assert!(prompt.contains("basically"));
     }
 }

@@ -744,9 +744,19 @@ fn handle_connection(
                 Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
             };
             let word_count = req.text.split_whitespace().count();
-            match local_llm::polish_text(&req.text, &req.model, &req.mode) {
+            let dictionary = {
+                let guard = state.lock().unwrap();
+                guard.engine.dictionary().clone()
+            };
+            match local_llm::polish_text_with_dictionary(&req.text, &req.model, &req.mode, &dictionary) {
                 Ok(res) => {
                     let mut guard = state.lock().unwrap();
+                    if res.false_flags_avoided > 0 {
+                        guard
+                            .engine
+                            .dictionary_mut()
+                            .record_false_flag_avoided(res.false_flags_avoided);
+                    }
                     let mut t = guard.engine.telemetry().clone();
                     let rule_tag = format!("AI-{}", res.mode.to_ascii_uppercase());
                     let cat = if res.mode == "grammar" {
