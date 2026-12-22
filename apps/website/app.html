@@ -249,6 +249,26 @@
             </div>
             <div class="card-pad" style="display:grid;gap:14px;">
               <textarea id="ed-input" rows="8" placeholder="Paste or type your text here..." spellcheck="false"></textarea>
+              <!-- AI Polish (Local Ollama Model) Grammar & Tone Bar -->
+              <div id="ai-bar" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;display:grid;gap:8px;">
+                <div class="row" style="justify-content:space-between;flex-wrap:wrap;">
+                  <div class="row" style="gap:8px;">
+                    <span class="dot off" id="llm-dot"></span>
+                    <strong style="font-size:12px;">AI Polish (Local Model)</strong>
+                    <select id="llm-model-select" style="padding:3px 7px;font-size:11px;display:none;"></select>
+                    <span id="llm-hint" style="font-size:11px;color:var(--muted);">Checking local Ollama...</span>
+                  </div>
+                  <button class="btn sm" id="llm-refresh">↻ Check</button>
+                </div>
+                <div class="row" style="flex-wrap:wrap;gap:6px;">
+                  <button class="btn primary sm" data-ai-mode="grammar">✦ Fix Grammar &amp; Spelling</button>
+                  <button class="btn sm" data-ai-mode="concise">Concise</button>
+                  <button class="btn sm" data-ai-mode="professional">Professional</button>
+                  <button class="btn sm" data-ai-mode="friendly">Friendly</button>
+                  <button class="btn sm" data-ai-mode="clarity">Clear &amp; Direct</button>
+                </div>
+                <div id="ai-result" style="display:none;padding:10px 12px;border-radius:8px;background:var(--accent-soft);border:1px solid rgba(79,70,229,0.25);"></div>
+              </div>
               <div class="row" style="justify-content:space-between;">
                 <span style="font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:0.03em;">Highlighted Issues (click any underline)</span>
                 <button class="btn primary sm" id="ed-run">Run All Rules</button>
@@ -898,6 +918,74 @@
       }
     );
 
+    let llmStatus = null;
+
+    async function refreshLlmStatus() {
+      try {
+        llmStatus = await api("/api/llm/status");
+      } catch (_) {
+        llmStatus = { connected: false, models: [], recommended: ["qwen2.5:0.5b"] };
+      }
+      const dot = $("llm-dot"), sel = $("llm-model-select"), hint = $("llm-hint");
+      if (llmStatus.connected && llmStatus.models && llmStatus.models.length) {
+        dot.classList.remove("off");
+        sel.style.display = "inline-block";
+        sel.innerHTML = llmStatus.models.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+        hint.textContent = `Connected locally (${llmStatus.endpoint})`;
+      } else if (llmStatus.connected) {
+        dot.classList.add("off");
+        sel.style.display = "none";
+        hint.textContent = "Ollama running, no models yet — run: ollama pull qwen2.5:0.5b";
+      } else {
+        dot.classList.add("off");
+        sel.style.display = "none";
+        hint.textContent = "Offline — start lightweight model: ollama run qwen2.5:0.5b (~390 MB)";
+      }
+    }
+
+    async function runAiPolish(mode) {
+      const box = $("ai-result");
+      const text = $("ed-input").value.trim();
+      if (!text) { toast("Paste some text first"); return; }
+      const model = $("llm-model-select").value || "qwen2.5:0.5b";
+      box.style.display = "block";
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);">Running <strong>${esc(mode)}</strong> locally on <span class="mono">${esc(model)}</span>...</div>`;
+      try {
+        const res = await api("/api/llm/polish", "POST", { text, model, mode });
+        box.innerHTML = `
+          <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+            <strong style="font-size:12px;color:var(--accent);">✦ ${esc(mode)} · ${esc(res.model)}</strong>
+            <span class="mono" style="font-size:11px;color:var(--muted);">${res.elapsed_ms}ms · local</span>
+          </div>
+          <div style="font-size:14px;line-height:1.65;white-space:pre-wrap;margin-bottom:10px;">${esc(res.rewritten_text)}</div>
+          <div class="row">
+            <button class="btn primary sm" id="ai-apply">Apply</button>
+            <button class="btn sm" id="ai-copy">Copy</button>
+            <button class="btn sm" id="ai-dismiss">Dismiss</button>
+          </div>
+        `;
+        $("ai-apply").onclick = async () => {
+          recordFix({ category: "style", rule_id: `AI-${mode.toUpperCase()}`, matched_text: "(full text)", replacement: res.model });
+          $("ed-input").value = res.rewritten_text;
+          box.style.display = "none";
+          await api("/api/telemetry/action", "POST", { action: "accepted", count: 1 });
+          await runEditorLint();
+          toast(`Applied ${mode} via ${res.model}`);
+        };
+        $("ai-copy").onclick = async () => {
+          try { await navigator.clipboard.writeText(res.rewritten_text); toast("Copied AI suggestion"); } catch (_) {}
+        };
+        $("ai-dismiss").onclick = () => { box.style.display = "none"; };
+      } catch (e) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--err);">${esc(e.message)}</div>`;
+      }
+    }
+
+    $("llm-refresh").onclick = refreshLlmStatus;
+    document.querySelectorAll("[data-ai-mode]").forEach((btn) => {
+      btn.onclick = () => runAiPolish(btn.dataset.aiMode);
+    });
+
     (async () => {
       state = await api("/api/state");
       // Enable all packs on load so users immediately see every supported rule catch issues.
@@ -909,6 +997,7 @@
       renderAll();
       $("ed-input").value = SAMPLE_TEXT;
       await runEditorLint();
+      refreshLlmStatus();
     })();
   </script>
 </body>

@@ -12,6 +12,8 @@ use wtw_core::{
 };
 use wtw_slm::{CancellationToken, RewriteIntent, RewriteRequest, SlmRuntime};
 
+mod local_llm;
+
 const DEFAULT_ADDR: &str = "0.0.0.0:8080";
 const SHOWCASE_HTML_EMBEDDED: &str = include_str!("../../../apps/website/showcase.html");
 const APP_HTML_EMBEDDED: &str = include_str!("../../../apps/website/app.html");
@@ -243,6 +245,18 @@ struct SlmRewriteReq {
     intent: RewriteIntent,
     #[serde(default)]
     custom_instruction: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct LocalPolishReq {
+    text: String,
+    model: String,
+    #[serde(default = "default_grammar")]
+    mode: String,
+}
+
+fn default_grammar() -> String {
+    "grammar".to_string()
 }
 
 fn default_intent() -> RewriteIntent {
@@ -633,6 +647,17 @@ fn handle_connection(
             }
         }
         ("GET", "/api/selftest") => send_json(&mut stream, &run_selftest()),
+        ("GET", "/api/llm/status") => send_json(&mut stream, &local_llm::probe_status()),
+        ("POST", "/api/llm/polish") => {
+            let req: LocalPolishReq = match serde_json::from_slice(&body) {
+                Ok(r) => r,
+                Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
+            };
+            match local_llm::polish_text(&req.text, &req.model, &req.mode) {
+                Ok(res) => send_json(&mut stream, &res),
+                Err(e) => send_error(&mut stream, &e),
+            }
+        }
         _ => send_response(&mut stream, "404 Not Found", "text/plain", b"Not Found"),
     }
 }

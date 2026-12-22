@@ -13,6 +13,7 @@ echo "  Full Web App  : http://127.0.0.1:${PORT}/app"
 echo "Press Ctrl+C to stop."
 
 docker run --rm --init -it \
+  --add-host=host.docker.internal:host-gateway \
   -p "127.0.0.1:${PORT}:8080" \
   -v "${ROOT}:/work" \
   -v wtw-cargo:/usr/local/cargo/registry \
