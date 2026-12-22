@@ -85,12 +85,15 @@ pub fn probe_status() -> LocalLlmStatus {
     }
 }
 
-/// Runs Tier 1 deterministic `wtw-core` fixes first (zero hallucination, <1ms)
-/// to clear obvious typos, grammar bugs, and wordiness before calling the local model.
+/// Runs Tier 1 deterministic `wtw-core` fixes first (zero hallucination, <1ms).
+/// Intentionally skips fuzzy dictionary spellcheck (`GRM-0102`) so valid words not in the
+/// small embedded list (like `logs`, `roll`, `asking`, `Priya`) are never corrupted before
+/// reaching the local LLM, which handles context far better.
 pub fn apply_deterministic_pass(text: &str) -> (String, usize) {
     let Ok(mut engine) = Engine::new() else {
         return (text.to_string(), 0);
     };
+    engine.set_rule_enabled("GRM-0102", false);
     let packs = ["general", "tech-docs", "professional-email", "chat-and-prompts"];
     let res = engine.lint(text, &packs);
     let mut fixable: Vec<_> = res
@@ -328,13 +331,14 @@ mod tests {
     #[test]
     fn deterministic_pass_cleans_typos_and_wordiness() {
         let (fixed, count) = apply_deterministic_pass(
-            "Thans for sening over the roamap. We has to discuss about options.",
+            "We has to recieve the logs and dont forget to discuss about options with Priya.",
         );
         assert!(count >= 4, "expected >= 4 fixes, got {count} ({fixed})");
-        assert!(fixed.contains("Thanks"));
-        assert!(fixed.contains("sending"));
-        assert!(fixed.contains("roadmap"));
         assert!(fixed.contains("We have"));
+        assert!(fixed.contains("receive"));
+        assert!(fixed.contains("logs"), "must not corrupt 'logs': {fixed}");
+        assert!(fixed.contains("don't"), "must fix 'dont' -> 'don't': {fixed}");
+        assert!(fixed.contains("Priya"), "must not corrupt 'Priya': {fixed}");
         assert!(fixed.contains("discuss options"));
     }
 }
