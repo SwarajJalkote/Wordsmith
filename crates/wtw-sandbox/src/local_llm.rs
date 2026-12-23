@@ -200,7 +200,8 @@ fn build_polish_prompt(cleaned_text: &str, mode: &str, protected_terms: &[String
         "You are a careful local writing editor.\n\
          Task: {instruction}\n\
          Strict rules:\n\
-         - NEVER change people's names, days of the week, dates, times, numbers, or API/code identifiers.\n\
+         - Fix obviously mistyped, garbled, or keyboard-mashed everyday words (e.g. stray home-row runs like 'docuasdfment' -> 'document', 'schqweredule' -> 'schedule') when context makes the intended word clear.\n\
+         - NEVER change people's names, days of the week, dates, times, numbers, or API/code identifiers (like snake_case or camelCase).\n\
          {protected_rule}\
          - Keep the exact greeting (e.g. 'Hi ...') and sign-off (e.g. 'Best, ...') if present.\n\
          - Do NOT add commentary, explanations, notes, or surrounding quotes.\n\
