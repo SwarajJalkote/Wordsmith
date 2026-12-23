@@ -6,9 +6,13 @@ use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use wtw_byok::{
+    ByokBudgetConfig, ByokPrivacyConfig, ByokProvider, InMemorySecretStore, SecretStore,
+    SplitTelemetry,
+};
 use wtw_core::{
     AppPrivacyMode, Dictionary, DictionaryEntry, DictionaryEntryType, DictionaryScope, Engine,
-    EngineMode, MacosConfig, TelemetryStore,
+    EngineMode, Language, MacosConfig, TelemetryStore,
 };
 use wtw_slm::{CancellationToken, RewriteIntent, RewriteRequest, SlmRuntime};
 
@@ -27,12 +31,41 @@ struct FixHistoryEntry {
     to: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct ByokPersistedState {
+    #[serde(default = "default_byok_provider")]
+    provider: ByokProvider,
+    #[serde(default)]
+    privacy: ByokPrivacyConfig,
+    #[serde(default)]
+    budget: ByokBudgetConfig,
+    #[serde(default)]
+    telemetry: SplitTelemetry,
+}
+
+fn default_byok_provider() -> ByokProvider {
+    ByokProvider::GeminiFlashLite
+}
+
+impl Default for ByokPersistedState {
+    fn default() -> Self {
+        Self {
+            provider: default_byok_provider(),
+            privacy: ByokPrivacyConfig::default(),
+            budget: ByokBudgetConfig::default(),
+            telemetry: SplitTelemetry::default(),
+        }
+    }
+}
+
 struct SandboxState {
     engine: Engine,
     config: MacosConfig,
     slm: SlmRuntime,
     temp_paused: HashSet<String>,
     fix_history: Vec<FixHistoryEntry>,
+    byok: ByokPersistedState,
+    byok_secrets: InMemorySecretStore,
     data_dir: Option<PathBuf>,
 }
 
@@ -41,6 +74,7 @@ impl SandboxState {
         let mut engine = Engine::new()?;
         let mut config = MacosConfig::default();
         let mut fix_history = Vec::new();
+        let mut byok = ByokPersistedState::default();
         let mut seeded_dict = false;
 
         if let Some(dir) = data_dir.as_deref() {
@@ -49,6 +83,7 @@ impl SandboxState {
             let dict_path = dir.join("dictionary.toml");
             let stats_path = dir.join("stats.json");
             let hist_path = dir.join("history.json");
+            let byok_path = dir.join("byok.json");
 
             if let Ok(loaded_cfg) = MacosConfig::load_or_default(&cfg_path) {
                 config = loaded_cfg;
@@ -66,6 +101,13 @@ impl SandboxState {
                 if let Ok(raw) = std::fs::read_to_string(&hist_path) {
                     if let Ok(loaded_hist) = serde_json::from_str::<Vec<FixHistoryEntry>>(&raw) {
                         fix_history = loaded_hist;
+                    }
+                }
+            }
+            if byok_path.exists() {
+                if let Ok(raw) = std::fs::read_to_string(&byok_path) {
+                    if let Ok(loaded_byok) = serde_json::from_str::<ByokPersistedState>(&raw) {
+                        byok = loaded_byok;
                     }
                 }
             }
@@ -96,6 +138,8 @@ impl SandboxState {
             slm: SlmRuntime::new(Duration::from_secs(600)),
             temp_paused: HashSet::new(),
             fix_history,
+            byok,
+            byok_secrets: InMemorySecretStore::new(),
             data_dir,
         };
         st.persist_all();
@@ -113,6 +157,23 @@ impl SandboxState {
         if let Ok(json) = serde_json::to_string_pretty(&self.fix_history) {
             let _ = std::fs::write(dir.join("history.json"), json);
         }
+        // Non-secret BYOK settings & split telemetry only — API keys stay in memory only.
+        if let Ok(json) = serde_json::to_string_pretty(&self.byok) {
+            let _ = std::fs::write(dir.join("byok.json"), json);
+        }
+    }
+
+    fn byok_status(&self) -> Value {
+        json!({
+            "provider": self.byok.provider,
+            "default_model": self.byok.provider.default_model(),
+            "privacy": self.byok.privacy,
+            "budget": self.byok.budget,
+            "telemetry": self.byok.telemetry.snapshot(),
+            "api_key_configured": self.byok_secrets.get_key(self.byok.provider).is_some(),
+            "transport_enabled": false,
+            "note": "Adapter ready. Outbound HTTPS calls are disabled in the local Docker sandbox.",
+        })
     }
 
     fn resolve_mode(&self, bundle_id: &str) -> (AppPrivacyMode, Vec<String>) {
@@ -157,6 +218,12 @@ impl SandboxState {
             "telemetry": snap,
             "fix_history": self.fix_history,
             "persisted": self.data_dir.is_some(),
+            "supported_languages": Language::ALL.iter().map(|l| json!({
+                "code": l.code(),
+                "name": l.display_name(),
+                "pack_id": l.default_pack_id(),
+            })).collect::<Vec<_>>(),
+            "byok": self.byok_status(),
             "slm": {
                 "hardware": hw,
                 "active_model_id": self.slm.active_model_id(),
@@ -219,6 +286,36 @@ struct LintRequest {
     bundle_id: Option<String>,
     #[serde(default)]
     packs: Vec<String>,
+    #[serde(default)]
+    auto_language: bool,
+}
+
+#[derive(Deserialize)]
+struct LanguageConfigReq {
+    #[serde(default)]
+    language: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ByokConfigReq {
+    #[serde(default)]
+    enabled: Option<bool>,
+    #[serde(default)]
+    provider: Option<ByokProvider>,
+    #[serde(default)]
+    allowed_apps: Option<Vec<String>>,
+    #[serde(default)]
+    daily_spend_cap_usd: Option<f64>,
+    #[serde(default)]
+    max_input_chars: Option<usize>,
+    #[serde(default)]
+    max_output_tokens: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct ByokKeyReq {
+    provider: ByokProvider,
+    api_key: String,
 }
 
 #[derive(Deserialize)]
@@ -495,6 +592,14 @@ fn handle_connection(
                     val["privacy_mode"] = json!(mode);
                     val
                 }
+            } else if req.auto_language {
+                let cfg = guard.config.clone();
+                let (lang, res) = guard.engine.lint_auto_language(&req.text, None, &cfg);
+                guard.byok.telemetry.record_local_check();
+                let mut val = serde_json::to_value(res).unwrap();
+                val["detected_language"] = json!(lang.code());
+                val["detected_language_name"] = json!(lang.display_name());
+                val
             } else {
                 let chosen = if req.packs.is_empty() {
                     vec!["general".to_string()]
@@ -503,10 +608,77 @@ fn handle_connection(
                 };
                 let refs: Vec<&str> = chosen.iter().map(String::as_str).collect();
                 let res = guard.engine.lint(&req.text, &refs);
+                guard.byok.telemetry.record_local_check();
                 serde_json::to_value(res).unwrap()
             };
             guard.persist_all();
             send_json(&mut stream, &result)
+        }
+        ("POST", "/api/config/language") => {
+            let req: LanguageConfigReq = match serde_json::from_slice(&body) {
+                Ok(r) => r,
+                Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
+            };
+            let normalized = match req.language.as_deref().map(str::trim) {
+                None | Some("") | Some("auto") => None,
+                Some(code) => match Language::from_code(code) {
+                    Some(lang) => Some(lang.code().to_string()),
+                    None => return send_error(&mut stream, &format!("unsupported language '{code}'")),
+                },
+            };
+            let mut guard = state.lock().unwrap();
+            guard.config.language = normalized;
+            guard.persist_all();
+            send_json(&mut stream, &guard.full_state())
+        }
+        ("GET", "/api/byok/status") => {
+            let guard = state.lock().unwrap();
+            send_json(&mut stream, &guard.byok_status())
+        }
+        ("POST", "/api/byok/config") => {
+            let req: ByokConfigReq = match serde_json::from_slice(&body) {
+                Ok(r) => r,
+                Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
+            };
+            let mut guard = state.lock().unwrap();
+            if let Some(enabled) = req.enabled {
+                guard.byok.privacy.enabled = enabled;
+            }
+            if let Some(provider) = req.provider {
+                guard.byok.provider = provider;
+            }
+            if let Some(apps) = req.allowed_apps {
+                guard.byok.privacy.allowed_apps = apps
+                    .into_iter()
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+            }
+            if let Some(cap) = req.daily_spend_cap_usd {
+                guard.byok.budget.daily_spend_cap_usd = cap.max(0.0);
+            }
+            if let Some(chars) = req.max_input_chars {
+                guard.byok.budget.max_input_chars = chars.max(64);
+            }
+            if let Some(tokens) = req.max_output_tokens {
+                guard.byok.budget.max_output_tokens = tokens.max(16);
+            }
+            guard.persist_all();
+            send_json(&mut stream, &guard.full_state())
+        }
+        ("POST", "/api/byok/key") => {
+            let req: ByokKeyReq = match serde_json::from_slice(&body) {
+                Ok(r) => r,
+                Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
+            };
+            let guard = state.lock().unwrap();
+            let trimmed = req.api_key.trim();
+            if trimmed.is_empty() {
+                guard.byok_secrets.delete_key(req.provider);
+            } else {
+                guard.byok_secrets.set_key(req.provider, trimmed.to_string());
+            }
+            send_json(&mut stream, &guard.full_state())
         }
         ("POST", "/api/config/master") => {
             let req: MasterToggleReq = match serde_json::from_slice(&body) {
@@ -765,13 +937,20 @@ fn handle_connection(
                 Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
             };
             let word_count = req.text.split_whitespace().count();
-            let dictionary = {
+            let (dictionary, lang_override) = {
                 let guard = state.lock().unwrap();
-                guard.engine.dictionary().clone()
+                (guard.engine.dictionary().clone(), guard.config.language.clone())
             };
-            match local_llm::polish_text_with_dictionary(&req.text, &req.model, &req.mode, &dictionary) {
+            match local_llm::polish_text_with_dictionary(
+                &req.text,
+                &req.model,
+                &req.mode,
+                &dictionary,
+                lang_override.as_deref(),
+            ) {
                 Ok(res) => {
                     let mut guard = state.lock().unwrap();
+                    guard.byok.telemetry.record_local_check();
                     if res.false_flags_avoided > 0 {
                         guard
                             .engine
@@ -1002,5 +1181,20 @@ mod tests {
             .any(|e| e.word == "AcmeCorp"));
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn byok_secrets_stay_in_memory_and_state_exposes_languages() {
+        let mut st = SandboxState::new(None).unwrap();
+        st.byok_secrets
+            .set_key(ByokProvider::GeminiFlashLite, "secret-xyz".into());
+        st.config.language = Some("es".into());
+        let full = st.full_state();
+        assert_eq!(full["supported_languages"].as_array().unwrap().len(), 5);
+        assert_eq!(full["byok"]["api_key_configured"], true);
+        assert_eq!(full["byok"]["privacy"]["enabled"], false);
+        assert_eq!(full["byok"]["telemetry"]["local_bytes_sent"], 0);
+        let serialized = serde_json::to_string(&full).unwrap();
+        assert!(!serialized.contains("secret-xyz"));
     }
 }

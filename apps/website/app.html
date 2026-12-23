@@ -252,6 +252,14 @@
                 <span id="llm-hint" style="font-size:11px;color:var(--muted);">Checking local Ollama...</span>
               </div>
               <div class="row" style="gap:8px;">
+                <select id="ed-lang-select" title="Language routing (auto-detect or manual override)" style="padding:4px 8px;font-size:12px;">
+                  <option value="auto">Auto-detect</option>
+                  <option value="en">English (en)</option>
+                  <option value="es">Spanish (es)</option>
+                  <option value="zh">Mandarin (zh)</option>
+                  <option value="hi">Hindi (hi)</option>
+                  <option value="fr">French (fr)</option>
+                </select>
                 <span class="mono" id="ed-status" style="font-size:11px;color:var(--muted);">0 words</span>
                 <button class="btn sm" id="llm-refresh" title="Re-check local Ollama connection and installed models">↻ Refresh Model</button>
               </div>
@@ -388,6 +396,50 @@
             <span class="mono" id="slm-model-count" style="font-size:11px;color:var(--muted);">0 models</span>
           </div>
           <div id="slm-catalog" style="display:grid;"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-pad row" style="justify-content:space-between;border-bottom:1px solid var(--border);">
+            <div>
+              <strong>Optional Cloud AI (BYOK)</strong>
+              <span class="tag" style="margin-left:6px;background:var(--soft);color:var(--muted);">Off by default</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">Bring your own fast/low-cost API key. Password fields, terminals, and blocked apps are always excluded.</div>
+            </div>
+            <button class="switch" id="byok-toggle" title="Enable/disable optional BYOK cloud suggestions"></button>
+          </div>
+          <div class="card-pad" style="display:grid;gap:12px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <label style="display:grid;gap:4px;font-size:12px;color:var(--muted);">
+                Provider
+                <select id="byok-provider" style="padding:7px 10px;">
+                  <option value="gemini_flash_lite">Gemini Flash-Lite (gemini-2.5-flash-lite)</option>
+                  <option value="openai_mini">OpenAI Nano/Mini (gpt-4.1-nano)</option>
+                  <option value="claude_haiku">Claude Haiku (claude-3-5-haiku-latest)</option>
+                  <option value="groq">Groq (llama-3.1-8b-instant)</option>
+                  <option value="openai_compatible">OpenAI-compatible (custom HTTPS)</option>
+                </select>
+              </label>
+              <label style="display:grid;gap:4px;font-size:12px;color:var(--muted);">
+                Daily Spend Cap (USD)
+                <input class="input mono" id="byok-cap" type="number" min="0" step="0.05" value="0.25" />
+              </label>
+            </div>
+            <label style="display:grid;gap:4px;font-size:12px;color:var(--muted);">
+              Per-app Allowlist (comma-separated bundle IDs or exe names; empty = none allowed)
+              <input class="input mono" id="byok-allowlist" placeholder="e.g. md.obsidian, com.apple.mail" />
+            </label>
+            <div class="row" style="gap:8px;flex-wrap:wrap;">
+              <input class="input mono" id="byok-key-input" type="password" placeholder="API key (stored in memory only — never written to disk)" style="flex:1;min-width:220px;" />
+              <button class="btn sm primary" id="byok-save-key">Save Key (Session)</button>
+              <button class="btn sm" id="byok-save-cfg">Save Policy</button>
+              <span class="mono" id="byok-key-status" style="font-size:11px;color:var(--muted);">Key: not set</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;background:var(--soft);border:1px solid var(--border);border-radius:8px;font-size:12px;">
+              <span class="mono" style="color:var(--ok-text);" id="byok-tel-local">Local: 0 bytes sent · 0 checks</span>
+              <span class="mono" style="color:var(--muted);" id="byok-tel-cloud">BYOK: 0 req · 0 cache hits · 0 tokens · $0.0000</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);" id="byok-note">Adapter ready. Outbound HTTPS calls are disabled in the local Docker sandbox.</div>
+          </div>
         </div>
       </section>
 
@@ -600,9 +652,11 @@
         saveFixHistory();
       }
       $("side-ver").textContent = "v" + state.version;
+      $("ed-lang-select").value = (state.config && state.config.language) || "auto";
       renderOverview();
       renderPacks();
       renderSlm();
+      renderByok();
       renderDictionary();
     }
 
@@ -701,9 +755,26 @@
 
     async function runScratchpad() {
       const enabledIds = state.packs.filter((p) => p.enabled).map((p) => p.id);
-      const data = await api("/api/lint", "POST", { text: $("sp-input").value, packs: enabledIds });
-      $("sp-badge").textContent = `${data.diagnostics.length} matches · ${(data.latency_us / 1000).toFixed(2)}ms`;
+      const data = await api("/api/lint", "POST", { text: $("sp-input").value, auto_language: true, packs: enabledIds });
+      const langTag = data.detected_language ? `${data.detected_language} · ` : "";
+      $("sp-badge").textContent = `${langTag}${data.diagnostics.length} matches · ${(data.latency_us / 1000).toFixed(2)}ms`;
       renderHighlights($("sp-preview"), $("sp-input").value, data.diagnostics, -1, () => {});
+    }
+
+    function renderByok() {
+      const b = state && state.byok;
+      if (!b) return;
+      $("byok-toggle").classList.toggle("on", Boolean(b.privacy && b.privacy.enabled));
+      $("byok-provider").value = b.provider || "gemini_flash_lite";
+      $("byok-cap").value = (b.budget && b.budget.daily_spend_cap_usd != null) ? b.budget.daily_spend_cap_usd : 0.25;
+      $("byok-allowlist").value = (b.privacy && Array.isArray(b.privacy.allowed_apps)) ? b.privacy.allowed_apps.join(", ") : "";
+      $("byok-key-status").textContent = b.api_key_configured ? "Key: set in memory" : "Key: not set";
+      $("byok-key-status").style.color = b.api_key_configured ? "var(--ok-text)" : "var(--muted)";
+      const t = b.telemetry || {};
+      const tokens = (t.byok_input_tokens || 0) + (t.byok_output_tokens || 0);
+      $("byok-tel-local").textContent = `Local: ${t.local_bytes_sent || 0} bytes sent · ${t.local_checks || 0} checks`;
+      $("byok-tel-cloud").textContent = `BYOK: ${t.byok_requests || 0} req · ${t.byok_cache_hits || 0} cache hits · ${tokens} tokens · $${Number(t.byok_estimated_spend_usd || 0).toFixed(4)}`;
+      if (b.note) $("byok-note").textContent = b.note;
     }
 
     function formatBytesGB(bytes) {
@@ -978,6 +1049,39 @@
     $("llm-refresh").onclick = () => refreshLlmStatus(true);
     $("slm-refresh").onclick = () => refreshLlmStatus(true);
     $("llm-model-select").onchange = () => renderSlm();
+    $("ed-lang-select").onchange = async () => {
+      const val = $("ed-lang-select").value;
+      state = await api("/api/config/language", "POST", { language: val === "auto" ? null : val });
+      markContextChanged();
+      toast(val === "auto" ? "Language: Auto-detect" : `Language set to ${val}`);
+    };
+    $("byok-toggle").onclick = async () => {
+      const next = !(state.byok && state.byok.privacy && state.byok.privacy.enabled);
+      state = await api("/api/byok/config", "POST", { enabled: next });
+      renderByok();
+      toast(next ? "BYOK policy enabled (transport still locked in sandbox)" : "BYOK disabled (100% local)");
+    };
+    $("byok-save-cfg").onclick = async () => {
+      const apps = $("byok-allowlist").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const cap = parseFloat($("byok-cap").value);
+      state = await api("/api/byok/config", "POST", {
+        provider: $("byok-provider").value,
+        allowed_apps: apps,
+        daily_spend_cap_usd: Number.isFinite(cap) ? cap : 0.25
+      });
+      renderByok();
+      toast("Saved BYOK policy (keys never written to disk)");
+    };
+    $("byok-save-key").onclick = async () => {
+      const key = $("byok-key-input").value;
+      state = await api("/api/byok/key", "POST", {
+        provider: $("byok-provider").value,
+        api_key: key
+      });
+      $("byok-key-input").value = "";
+      renderByok();
+      toast(key.trim() ? "Stored key in session memory only" : "Cleared session API key");
+    };
     document.querySelectorAll("[data-ai-mode]").forEach((btn) => {
       btn.onclick = () => runAiPolish(btn.dataset.aiMode);
     });

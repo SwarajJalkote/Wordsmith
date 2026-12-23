@@ -14,3 +14,4 @@ serde.workspace = true
 serde_json.workspace = true
 wtw-core.workspace = true
 wtw-slm.workspace = true
+wtw-byok.workspace = true

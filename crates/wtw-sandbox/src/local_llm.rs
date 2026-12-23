@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use wtw_core::{Dictionary, DictionaryEntryType, Engine};
+use wtw_core::{detect_language, Dictionary, DictionaryEntryType, Engine, Language};
 
 pub const RECOMMENDED_MODELS: &[&str] = &["qwen3:1.7b"];
 
@@ -124,15 +124,16 @@ pub fn probe_status() -> LocalLlmStatus {
 /// reaching the local LLM, which handles context far better.
 #[cfg(test)]
 pub fn apply_deterministic_pass(text: &str) -> (String, usize) {
-    let (out, count, _) = apply_deterministic_pass_with_dictionary(text, &Dictionary::new());
+    let (out, count, _) = apply_deterministic_pass_with_dictionary(text, &Dictionary::new(), None);
     (out, count)
 }
 
-/// Same as `apply_deterministic_pass`, applying the user's Custom Dictionary allowlist
-/// and `ignore_rule` entries and returning how many false flags were avoided.
+/// Same as `apply_deterministic_pass`, applying the user's Custom Dictionary allowlist,
+/// `ignore_rule` entries, and optional language override (`en`/`es`/`zh`/`hi`/`fr`).
 pub fn apply_deterministic_pass_with_dictionary(
     text: &str,
     dictionary: &Dictionary,
+    language_override: Option<&str>,
 ) -> (String, usize, u64) {
     let Ok(mut engine) = Engine::new() else {
         return (text.to_string(), 0, 0);
@@ -140,8 +141,15 @@ pub fn apply_deterministic_pass_with_dictionary(
     let before_avoided = dictionary.false_flags_avoided();
     engine.set_dictionary(dictionary.clone());
     engine.set_rule_enabled("GRM-0102", false);
-    let packs = ["general", "tech-docs", "professional-email", "chat-and-prompts"];
-    let res = engine.lint(text, &packs);
+    let detected = language_override
+        .and_then(Language::from_code)
+        .unwrap_or_else(|| detect_language(text));
+    let res = if detected == Language::En {
+        let packs = ["general", "tech-docs", "professional-email", "chat-and-prompts"];
+        engine.lint(text, &packs)
+    } else {
+        engine.lint(text, &[detected.default_pack_id()])
+    };
     let avoided_delta = engine
         .dictionary()
         .false_flags_avoided()
@@ -209,6 +217,7 @@ pub fn polish_text_with_dictionary(
     model: &str,
     mode: &str,
     dictionary: &Dictionary,
+    language_override: Option<&str>,
 ) -> Result<LocalPolishResult, String> {
     let trimmed = text.trim();
     if trimmed.is_empty() {
@@ -217,7 +226,7 @@ pub fn polish_text_with_dictionary(
 
     let start = Instant::now();
     let (cleaned_text, deterministic_fixes_applied, false_flags_avoided) =
-        apply_deterministic_pass_with_dictionary(trimmed, dictionary);
+        apply_deterministic_pass_with_dictionary(trimmed, dictionary, language_override);
 
     let protected_terms: Vec<String> = dictionary
         .entries()
@@ -443,6 +452,7 @@ mod tests {
         let (fixed, count, avoided) = apply_deterministic_pass_with_dictionary(
             "We basically need to discuss about options with Apple and we has a plan.",
             &dict,
+            None,
         );
         assert!(fixed.contains("basically"), "dictionary word must stay: {fixed}");
         assert!(fixed.contains("discuss about"), "ignored rule CLR-0219 must stay: {fixed}");

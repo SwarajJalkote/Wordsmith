@@ -25,3 +25,4 @@ thiserror = "2.0"
 toml = "0.8"
 wtw-core = { path = "crates/wtw-core" }
 wtw-slm = { path = "crates/wtw-slm" }
+wtw-byok = { path = "crates/wtw-byok" }

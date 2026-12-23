@@ -315,6 +315,7 @@ public struct SlmConfigSchema: Codable, Sendable, Equatable {
 
 public struct MacosConfigSchema: Codable, Sendable, Equatable {
     public var masterEnabled: Bool?
+    public var language: String?
     public var overlay: OverlayConfigSchema
     public var privacy: PrivacyConfigSchema
     public var routing: RoutingConfigSchema
@@ -324,6 +325,7 @@ public struct MacosConfigSchema: Codable, Sendable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case masterEnabled = "master_enabled"
+        case language
         case overlay, privacy, routing, slm
         case disabledPacks = "disabled_packs"
         case disabledRules = "disabled_rules"
@@ -331,6 +333,7 @@ public struct MacosConfigSchema: Codable, Sendable, Equatable {
 
     public init(
         masterEnabled: Bool? = true,
+        language: String? = nil,
         overlay: OverlayConfigSchema = OverlayConfigSchema(),
         privacy: PrivacyConfigSchema = PrivacyConfigSchema(),
         routing: RoutingConfigSchema = RoutingConfigSchema(),
@@ -339,6 +342,7 @@ public struct MacosConfigSchema: Codable, Sendable, Equatable {
         disabledRules: [String] = []
     ) {
         self.masterEnabled = masterEnabled
+        self.language = language
         self.overlay = overlay
         self.privacy = privacy
         self.routing = routing
