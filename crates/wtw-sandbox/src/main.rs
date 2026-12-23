@@ -823,8 +823,8 @@ fn run_selftest() -> SelfTestReport {
 
     let packs = engine.list_packs();
     cases.push(SelfTestCase {
-        name: "All 7 embedded rule packs compile cleanly".into(),
-        passed: packs.len() == 7,
+        name: "All 11 embedded rule packs compile cleanly".into(),
+        passed: packs.len() == 11,
         detail: format!("loaded {} packs", packs.len()),
     });
 
@@ -951,7 +951,7 @@ mod tests {
         st.temp_paused.insert("com.apple.notes".into());
         assert_eq!(st.resolve_mode("com.apple.Notes").0, AppPrivacyMode::Paused);
         let full = st.full_state();
-        assert_eq!(full["packs"].as_array().unwrap().len(), 7);
+        assert_eq!(full["packs"].as_array().unwrap().len(), 11);
         assert_eq!(full["telemetry"]["bytes_sent"], 0);
     }
 

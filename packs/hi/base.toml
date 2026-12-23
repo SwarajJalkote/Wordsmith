@@ -1,0 +1,52 @@
+[pack]
+id = "hi-general"
+name = "Hindi (हिन्दी)"
+domain = "language-hi"
+version = "0.1.0"
+description = "Hindi (Devanagari) repetition, pleonasms, and punctuation checks"
+always_on = false
+
+[[rules]]
+id = "HI-001"
+name = "repeated-bahut"
+category = "clarity"
+severity = "warning"
+pattern = 'बहुत\s+बहुत'
+message = "दोहराव कम करें: '{match}' के स्थान पर 'बहुत' उपयोग करें।"
+replacement = "बहुत"
+
+[[rules]]
+id = "HI-002"
+name = "redundant-kripya-karke"
+category = "grammar"
+severity = "warning"
+pattern = 'कृपया\s+करके'
+message = "'{match}' में पुनरुक्ति है; केवल 'कृपया' लिखें।"
+replacement = "कृपया"
+
+[[rules]]
+id = "HI-003"
+name = "pleonasm-wapas-laut"
+category = "clarity"
+severity = "warning"
+pattern = 'वापस\s+लौट'
+message = "'{match}' में पुनरुक्ति है; केवल 'लौट' का उपयोग करें।"
+replacement = "लौट"
+
+[[rules]]
+id = "HI-004"
+name = "pleonasm-phir-se-dohra"
+category = "clarity"
+severity = "warning"
+pattern = 'फिर\s+से\s+दोहरा'
+message = "'{match}' में पुनरुक्ति है; केवल 'दोहरा' लिखें।"
+replacement = "दोहरा"
+
+[[rules]]
+id = "HI-005"
+name = "double-danda"
+category = "style"
+severity = "warning"
+pattern = '।{2,}'
+message = "अतिरिक्त पूर्ण विराम हटाएँ; एक '।' पर्याप्त है।"
+replacement = "।"

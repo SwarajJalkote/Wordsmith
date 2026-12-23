@@ -1,0 +1,52 @@
+[pack]
+id = "zh-general"
+name = "Mandarin Chinese (中文)"
+domain = "language-zh"
+version = "0.1.0"
+description = "Mandarin Chinese repetition, filler phrasing, and punctuation checks"
+always_on = false
+
+[[rules]]
+id = "ZH-001"
+name = "repeated-feichang"
+category = "clarity"
+severity = "warning"
+pattern = '非常非常'
+message = "避免重复使用“非常非常”，建议简化为“非常”或更具体的词。"
+replacement = "非常"
+
+[[rules]]
+id = "ZH-002"
+name = "repeated-de-particle"
+category = "grammar"
+severity = "error"
+pattern = '的的'
+message = "检测到重复助词“的的”，建议保留一个“的”。"
+replacement = "的"
+
+[[rules]]
+id = "ZH-003"
+name = "redundant-hedging"
+category = "clarity"
+severity = "warning"
+pattern = '基本上来说'
+message = "表达过于冗余，建议简化为“基本上”。"
+replacement = "基本上"
+
+[[rules]]
+id = "ZH-004"
+name = "ascii-comma-in-cjk"
+category = "style"
+severity = "warning"
+pattern = '([\u4E00-\u9FFF]),([\u4E00-\u9FFF])'
+message = "中文语境中建议使用全角逗号“，”。"
+replacement = "$1，$2"
+
+[[rules]]
+id = "ZH-005"
+name = "wordy-double-hedge"
+category = "clarity"
+severity = "warning"
+pattern = '大概可能'
+message = "“大概可能”语义重复，建议保留“可能”。"
+replacement = "可能"

@@ -7,7 +7,7 @@ use wtw_core::{
 fn embedded_packs_compile_cleanly() {
     let engine = Engine::new().expect("embedded packs should compile");
     let packs = engine.list_packs();
-    assert_eq!(packs.len(), 7);
+    assert_eq!(packs.len(), 11);
     assert!(packs.iter().any(|p| p.id == "general" && p.always_on));
     assert!(packs.iter().any(|p| p.id == "tech-docs"));
     assert!(packs.iter().any(|p| p.id == "chat-and-prompts"));

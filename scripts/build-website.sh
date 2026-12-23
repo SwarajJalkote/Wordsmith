@@ -87,7 +87,7 @@ release = {
 (out_dir / "release.json").write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
 
 # 3. Smoke-check bundle integrity.
-assert len(packs) == 7, f"expected 7 packs, got {len(packs)}"
+assert len(packs) == 11, f"expected 11 packs, got {len(packs)}"
 for rel in ("index.html", "app/index.html", "packs.json", "release.json", ".nojekyll"):
     p = out_dir / rel
     assert p.exists(), f"missing {rel}"

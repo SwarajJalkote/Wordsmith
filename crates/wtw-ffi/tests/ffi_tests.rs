@@ -41,7 +41,7 @@ fn ffi_lint_packs_rules_and_privacy_guardrails() {
 
     let packs = unsafe { take_json(wtw_list_packs(handle)) };
     assert_eq!(packs["ok"], true);
-    assert_eq!(packs["data"].as_array().unwrap().len(), 7);
+    assert_eq!(packs["data"].as_array().unwrap().len(), 11);
 
     let general = CString::new("general").unwrap();
     let rules = unsafe { take_json(wtw_list_rules(handle, general.as_ptr())) };

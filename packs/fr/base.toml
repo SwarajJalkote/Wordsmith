@@ -1,0 +1,67 @@
+[pack]
+id = "fr-general"
+name = "French (Français)"
+domain = "language-fr"
+version = "0.1.0"
+description = "French grammar, pleonasms, repetition, and clarity rules"
+always_on = false
+
+[[rules]]
+id = "FR-001"
+name = "repeated-tres"
+category = "clarity"
+severity = "warning"
+pattern = '\btrès\s+très\b'
+case_insensitive = true
+message = "Évitez la répétition '{match}'; utilisez 'très' ou un terme plus précis."
+replacement = "très"
+
+[[rules]]
+id = "FR-002"
+name = "pleonasm-au-jour-d-aujourd-hui"
+category = "clarity"
+severity = "warning"
+pattern = "\\bau\\s+jour\\s+d['’]aujourd['’]hui\\b"
+case_insensitive = true
+message = "Pléonasme : remplacez '{match}' par 'aujourd'hui'."
+replacement = "aujourd'hui"
+
+[[rules]]
+id = "FR-003"
+name = "pleonasm-monter-en-haut"
+category = "clarity"
+severity = "warning"
+pattern = '\bmonter\s+en\s+haut\b'
+case_insensitive = true
+message = "Pléonasme : '{match}' est redondant; utilisez 'monter'."
+replacement = "monter"
+
+[[rules]]
+id = "FR-004"
+name = "pleonasm-descendre-en-bas"
+category = "clarity"
+severity = "warning"
+pattern = '\bdescendre\s+en\s+bas\b'
+case_insensitive = true
+message = "Pléonasme : '{match}' est redondant; utilisez 'descendre'."
+replacement = "descendre"
+
+[[rules]]
+id = "FR-005"
+name = "anglicism-faire-une-decision"
+category = "style"
+severity = "warning"
+pattern = '\bfaire\s+une\s+décision\b'
+case_insensitive = true
+message = "Préférez la tournure idiomatique 'prendre une décision'."
+replacement = "prendre une décision"
+
+[[rules]]
+id = "FR-006"
+name = "grammar-malgre-que"
+category = "grammar"
+severity = "error"
+pattern = '\bmalgré\s+que\b'
+case_insensitive = true
+message = "En français standard, remplacez '{match}' par 'bien que'."
+replacement = "bien que"

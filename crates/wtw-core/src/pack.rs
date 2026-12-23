@@ -163,6 +163,10 @@ pub fn embedded_packs() -> Result<Vec<CompiledPack>> {
             "professional-email/formal.toml",
             include_str!("../../../packs/professional-email/formal.toml"),
         ),
+        ("es/base.toml", include_str!("../../../packs/es/base.toml")),
+        ("zh/base.toml", include_str!("../../../packs/zh/base.toml")),
+        ("hi/base.toml", include_str!("../../../packs/hi/base.toml")),
+        ("fr/base.toml", include_str!("../../../packs/fr/base.toml")),
     ];
 
     let mut packs = Vec::with_capacity(BUILTINS.len());

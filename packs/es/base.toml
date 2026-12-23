@@ -1,0 +1,67 @@
+[pack]
+id = "es-general"
+name = "Spanish (Español)"
+domain = "language-es"
+version = "0.1.0"
+description = "Spanish grammar, pleonasms, typos, and clarity rules"
+always_on = false
+
+[[rules]]
+id = "ES-001"
+name = "repeated-muy"
+category = "clarity"
+severity = "warning"
+pattern = '\bmuy\s+muy\b'
+case_insensitive = true
+message = "Evita repetir 'muy muy'; usa 'muy' o un adjetivo más preciso."
+replacement = "muy"
+
+[[rules]]
+id = "ES-002"
+name = "pleonasm-subir-arriba"
+category = "clarity"
+severity = "warning"
+pattern = '\bsubir\s+arriba\b'
+case_insensitive = true
+message = "Pleonasmos como '{match}' son redundantes; usa 'subir'."
+replacement = "subir"
+
+[[rules]]
+id = "ES-003"
+name = "pleonasm-bajar-abajo"
+category = "clarity"
+severity = "warning"
+pattern = '\bbajar\s+abajo\b'
+case_insensitive = true
+message = "Pleonasmos como '{match}' son redundantes; usa 'bajar'."
+replacement = "bajar"
+
+[[rules]]
+id = "ES-004"
+name = "pleonasm-volver-a-repetir"
+category = "clarity"
+severity = "warning"
+pattern = '\bvolver\s+a\s+repetir\b'
+case_insensitive = true
+message = "Usa simplemente 'repetir' en lugar de '{match}'."
+replacement = "repetir"
+
+[[rules]]
+id = "ES-005"
+name = "redundant-mas-sin-embargo"
+category = "grammar"
+severity = "error"
+pattern = '\bmas\s+sin\s+embargo\b'
+case_insensitive = true
+message = "Evita la redundancia '{match}'; usa 'sin embargo'."
+replacement = "sin embargo"
+
+[[rules]]
+id = "ES-006"
+name = "typo-qeu"
+category = "grammar"
+severity = "error"
+pattern = '\bqeu\b'
+case_insensitive = true
+message = "Error tipográfico: '{match}' → 'que'."
+replacement = "que"
