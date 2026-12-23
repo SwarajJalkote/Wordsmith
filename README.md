@@ -169,8 +169,13 @@ docs/api-auth.md:14:8
 
 ### 4. Quick Start & Verification
 
+See **[docs/QUICK_START.md](docs/QUICK_START.md)** for full step-by-step setup on **Localhost (Docker Compose)**, **macOS**, **Windows 11**, **Android**, and **iOS / iPadOS**.
+
 ```bash
-# Run full automated suite (19 Rust tests, wtw-ffi build, 29 Swift tests, live C ABI round-trip)
+# Start full local Web App + Ollama (qwen3:1.7b) + HTTPS in one command
+docker compose up
+
+# Run full automated suite (30 Rust tests, wtw-ffi build, 29 Swift tests, live C ABI round-trip)
 ./scripts/verify-all.sh
 
 # Run release latency benchmarks (0.33ms p50 @ 1,000 words | 1.65ms p50 @ 5,000 words)
@@ -178,6 +183,9 @@ docs/api-auth.md:14:8
 
 # Launch the sandboxed macOS Writing Overlay preview (no AX permissions or disk writes)
 ./scripts/run-macos.sh
+
+# Build static website bundle into dist/website/
+./scripts/build-website.sh
 ```
 
 ---
@@ -197,7 +205,7 @@ See [PLAN.md](PLAN.md) and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) 
 - [ ] **Phase 8 — Windows 11 Support (`apps/windows`):** `windows.toml` defaults + `wtw_ffi.dll`, UI Automation (`IUIAutomation` + `IsPassword` auto-pause), safe text replacement, system tray + non-activating overlays, WinUI 3 Settings window, `windows-latest` CI, MSIX/`winget`.
 - [ ] **Phase 9 — Multi-Language Support (Top 5 Languages):** Offline language detection + rule packs for **English (`en`)**, **Spanish (`es`)**, **Mandarin Chinese (`zh`)**, **Hindi (`hi`)**, and **French (`fr`)** with Unicode/script-aware tokenization.
 - [ ] **Phase 10 — Optional BYOK Cloud AI APIs:** Strictly off-by-default fast/cheap API integration (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) with Keychain/Credential Manager keys, caching, token budgets, and per-app allowlists.
-- [ ] **Phase 11 — Website & Live Test Sandbox (`apps/website`):** In-repo site + local `wtw-wasm` live-check & regression test page *(system-wide checking remains desktop-app only)*.
+- [x] **Phase 11 — Website & Live Test Sandbox (`apps/website`):** Showcase site (`/`), Docker Compose local web app (`/app` + Ollama `qwen3:1.7b` + persistent `wtw-data` volume), static bundler (`scripts/build-website.sh`), and Pages CI (`.github/workflows/website.yml`) *(system-wide checking remains desktop-app only)*.
 
 ---
 
