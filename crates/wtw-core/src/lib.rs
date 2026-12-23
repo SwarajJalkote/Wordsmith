@@ -3,6 +3,7 @@ pub mod config;
 pub mod dictionary;
 pub mod engine;
 pub mod error;
+pub mod lang;
 pub mod mask;
 pub mod pack;
 pub mod spellcheck;
@@ -18,6 +19,7 @@ pub use dictionary::{
 };
 pub use engine::Engine;
 pub use error::{CoreError, Result};
+pub use lang::{count_words_multilingual, detect_language, Language};
 pub use pack::{embedded_packs, CompiledPack, CompiledRule, PackFile, PackMeta, RuleDef};
 pub use spellcheck::SpellChecker;
 pub use telemetry::{

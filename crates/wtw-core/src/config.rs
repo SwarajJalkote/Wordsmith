@@ -102,6 +102,10 @@ pub struct SlmConfig {
 pub struct MacosConfig {
     #[serde(default)]
     pub master_enabled: Option<bool>,
+    /// Optional manual language override (`"en"`, `"es"`, `"zh"`, `"hi"`, `"fr"`).
+    /// When `None`, `Engine::lint_auto_language` auto-detects the buffer language offline.
+    #[serde(default)]
+    pub language: Option<String>,
     #[serde(default)]
     pub overlay: OverlayConfig,
     #[serde(default)]
@@ -131,6 +135,7 @@ impl MacosConfig {
     pub fn windows_default() -> Self {
         Self {
             master_enabled: Some(true),
+            language: None,
             overlay: OverlayConfig {
                 debounce_ms: default_debounce_ms(),
                 show_floating_pill: true,

@@ -2,6 +2,7 @@ use crate::builtin::run_builtin_checks;
 use crate::config::{AppPrivacyMode, MacosConfig};
 use crate::dictionary::Dictionary;
 use crate::error::{CoreError, Result};
+use crate::lang::{count_words_multilingual, detect_language, Language};
 use crate::mask::ExclusionMask;
 use crate::pack::{embedded_packs, expand_replacement, format_template, CompiledPack};
 use crate::telemetry::TelemetryStore;
@@ -168,7 +169,7 @@ impl Engine {
         bundle_id: Option<&str>,
     ) -> LintResult {
         let start = Instant::now();
-        let word_count = text.split_whitespace().count();
+        let word_count = count_words_multilingual(text);
 
         let mut active_packs = Vec::new();
         let mut seen = HashSet::new();
@@ -326,6 +327,26 @@ impl Engine {
 
         let pack_refs: Vec<&str> = decision.packs.iter().map(String::as_str).collect();
         self.lint_with_context(text, &pack_refs, Some(bundle_id))
+    }
+
+    /// Detects the language of `text` (unless overridden by `config.language`) and routes
+    /// to the matching base language pack (`general`, `es-general`, `zh-general`, `hi-general`,
+    /// or `fr-general`). Returns `(Language, LintResult)`.
+    pub fn lint_auto_language(
+        &mut self,
+        text: &str,
+        bundle_id: Option<&str>,
+        config: &MacosConfig,
+    ) -> (Language, LintResult) {
+        let lang = config
+            .language
+            .as_deref()
+            .and_then(Language::from_code)
+            .unwrap_or_else(|| detect_language(text));
+
+        let pack_id = lang.default_pack_id();
+        let result = self.lint_with_context(text, &[pack_id], bundle_id);
+        (lang, result)
     }
 }
 
