@@ -65,36 +65,49 @@ Wordsmith separates its cross-platform Rust linting core from a lightweight, nat
 
 ```text
 Wordsmith/
-├── Cargo.toml                 # Rust workspace (6 crates)
-├── PLAN.md                    # Master development plan (Phases 0–8)
+├── Cargo.toml                 # Rust workspace (8 crates)
+├── docker-compose.yml         # All-in-one local Web App + Ollama (qwen3:1.7b) + HTTPS
+├── PLAN.md                    # Master development plan (Phases 0–11)
 ├── IMPLEMENTATION_STATUS.md   # Living status tracker
 ├── README.md
 ├── docs/
+│   ├── QUICK_START.md         # Cross-device guide (localhost, macOS, Windows, Android, iOS)
 │   ├── LLD.md                 # Low-level design & local DB schemas
-│   └── QA_MATRIX.md           # Cross-app QA & privacy matrix
+│   ├── QA_MATRIX.md           # macOS cross-app QA & privacy matrix
+│   └── QA_MATRIX_WINDOWS.md   # Windows 11 cross-app QA & privacy matrix
 ├── crates/
-│   ├── wtw-core/              # Deterministic engine, dictionary.toml, Overview telemetry
+│   ├── wtw-core/              # Deterministic engine, lang detection, dictionary.toml, telemetry
 │   ├── wtw-ffi/               # Thread-safe C ABI / JSON bridge (libwtw_ffi.a / .dll)
 │   ├── wtw-lsp/               # Zero-dependency LSP stdio server
 │   ├── wtw-cli/               # CLI for terminal, CI/CD linting, and benchmarking
 │   ├── wtw-wasm/              # Browser/WASM JSON wrapper
-│   └── wtw-slm/               # Optional local SLM runtime (llama-cpp feature gated)
+│   ├── wtw-slm/               # Optional local SLM runtime (llama-cpp feature gated)
+│   ├── wtw-byok/              # Optional, off-by-default BYOK cloud AI adapter & spend caps
+│   └── wtw-sandbox/           # Local HTTP server for showcase site & full web app
 ├── apps/
-│   └── macos/                 # SwiftPM macOS app (WordsmithUI, WordsmithApp, Tests)
-├── packs/                     # 7 embedded TOML rule packs
+│   ├── macos/                 # SwiftPM macOS app (WordsmithUI, WordsmithApp, Tests)
+│   ├── windows/               # Windows 11 WinUI 3 + UIA scaffold (pending windows-latest CI)
+│   └── website/               # Showcase (/) & interactive local web app (/app)
+├── packs/                     # 11 embedded TOML packs (7 EN domain + ES, ZH, HI, FR)
 │   ├── general/               # Typos, grammar, repetition (always-on base)
 │   ├── chat-and-prompts/      # Casual & concise phrasing for Slack/iMessage
 │   ├── tech-docs/             # Developer documentation style guide
 │   ├── prompt-optimizer/      # AI prompt clarity & constraint sharpening
 │   ├── academic/              # Weasel words, hedging, scholarly style
 │   ├── legal/                 # Ambiguous obligations, defined-term checks
-│   └── professional-email/    # Executive / formal business communication
+│   ├── professional-email/    # Executive / formal business communication
+│   ├── es/                    # Spanish (Español)
+│   ├── zh/                    # Mandarin Chinese (中文)
+│   ├── hi/                    # Hindi (हिन्दी)
+│   └── fr/                    # French (Français)
 ├── extensions/
 │   ├── vscode/                # Thin VS Code client wrapping wtw-lsp
 │   └── browser/               # MV3 content script helper (ignores password/card fields)
-├── scripts/                   # verify-all, build-xcframework, test-macos, test-ffi-swift, profile-bench, package-macos, run-macos
-├── packaging/homebrew/        # Homebrew formula template
-└── .github/workflows/ci.yml   # CI pipeline
+├── scripts/                   # verify-all, build-website, build-xcframework, build-windows-ffi, package-macos, package-windows, profile-bench, run-macos
+├── packaging/
+│   ├── homebrew/              # Homebrew formula template
+│   └── winget/                # WinGet manifest template
+└── .github/workflows/         # ci.yml (Rust, macOS, Windows) & website.yml (Pages deploy)
 ```
 
 ---
@@ -175,7 +188,7 @@ See **[docs/QUICK_START.md](docs/QUICK_START.md)** for full step-by-step setup o
 # Start full local Web App + Ollama (qwen3:1.7b) + HTTPS in one command
 docker compose up
 
-# Run full automated suite (30 Rust tests, wtw-ffi build, 29 Swift tests, live C ABI round-trip)
+# Run full automated suite (41 Rust tests, wtw-ffi build, 29 Swift tests, live C ABI round-trip)
 ./scripts/verify-all.sh
 
 # Run release latency benchmarks (0.33ms p50 @ 1,000 words | 1.65ms p50 @ 5,000 words)
@@ -202,9 +215,9 @@ See [PLAN.md](PLAN.md) and [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) 
 - [x] **Phase 5 — Optional On-Device SLM (`wtw-slm`):** Hardware detection, `.gguf` validation, lazy load / idle unload, rewrite prompt builder, `⌘⇧K` card (`llama-cpp` feature gated).
 - [x] **Phase 6 — Ecosystem Integrations:** `wtw-lsp`, VS Code extension, `wtw-wasm`, MV3 browser content script.
 - [x] **Phase 7 — Verification, Profiling & Packaging:** QA matrix (`docs/QA_MATRIX.md`), `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI workflow, Homebrew formula.
-- [ ] **Phase 8 — Windows 11 Support (`apps/windows`):** `windows.toml` defaults + `wtw_ffi.dll`, UI Automation (`IUIAutomation` + `IsPassword` auto-pause), safe text replacement, system tray + non-activating overlays, WinUI 3 Settings window, `windows-latest` CI, MSIX/`winget`.
-- [ ] **Phase 9 — Multi-Language Support (Top 5 Languages):** Offline language detection + rule packs for **English (`en`)**, **Spanish (`es`)**, **Mandarin Chinese (`zh`)**, **Hindi (`hi`)**, and **French (`fr`)** with Unicode/script-aware tokenization.
-- [ ] **Phase 10 — Optional BYOK Cloud AI APIs:** Strictly off-by-default fast/cheap API integration (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) with Keychain/Credential Manager keys, caching, token budgets, and per-app allowlists.
+- [ ] **Phase 8 — Windows 11 Support (`apps/windows`):** Implemented (`windows.toml`, `wtw_ffi.dll` script, P/Invoke bridge, UIA monitor + `IsPassword` guard, safe replacement, Win32 overlay/tray shell, 6-tab WinUI 3 Settings, `windows-latest` CI, MSIX/WinGet templates) — *awaiting Windows 11 / CI verification*.
+- [x] **Phase 9 — Multi-Language Support (Top 5 Languages):** Offline language detection + rule packs for **English (`en`)**, **Spanish (`es`)**, **Mandarin Chinese (`zh`)**, **Hindi (`hi`)**, and **French (`fr`)** (`11` packs / `59` rules) with Unicode/script-aware tokenization & UTF-16 regression tests.
+- [x] **Phase 10 — Optional BYOK Cloud AI APIs:** Zero-network-by-default `wtw-byok` crate (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) with `SecretStore` trait, caching, token budgets, cancellation, spend caps, per-app allowlists, and split telemetry.
 - [x] **Phase 11 — Website & Live Test Sandbox (`apps/website`):** Showcase site (`/`), Docker Compose local web app (`/app` + Ollama `qwen3:1.7b` + persistent `wtw-data` volume), static bundler (`scripts/build-website.sh`), and Pages CI (`.github/workflows/website.yml`) *(system-wide checking remains desktop-app only)*.
 
 ---
