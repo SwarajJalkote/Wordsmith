@@ -1,0 +1,44 @@
+master_enabled = true
+disabled_packs = []
+disabled_rules = []
+
+[overlay]
+debounce_ms = 250
+show_floating_pill = true
+accept_fix_shortcut = "Ctrl+Space"
+rewrite_with_slm_shortcut = "Ctrl+Shift+K"
+
+[privacy]
+hard_blocked_bundle_ids = [
+    "1Password.exe",
+    "Bitwarden.exe",
+    "KeePassXC.exe",
+    "KeePass.exe",
+    "CredentialUIBroker.exe",
+]
+shielded_bundle_ids = [
+    "WindowsTerminal.exe",
+    "wt.exe",
+    "powershell.exe",
+    "pwsh.exe",
+    "cmd.exe",
+    "conhost.exe",
+]
+ignored_bundle_ids = []
+enabled_shielded_bundle_ids = []
+
+[routing]
+default_packs = ["general"]
+
+[routing.apps]
+"ChatGPT.exe" = ["general", "prompt-optimizer"]
+"Claude.exe" = ["general", "prompt-optimizer"]
+"Obsidian.exe" = ["general", "tech-docs"]
+"WINWORD.EXE" = ["general", "legal"]
+"ms-teams.exe" = ["general", "chat-and-prompts"]
+"olk.exe" = ["general", "professional-email"]
+"outlook.exe" = ["general", "professional-email"]
+"slack.exe" = ["general", "chat-and-prompts"]
+
+[slm]
+mode = "deterministic_only"

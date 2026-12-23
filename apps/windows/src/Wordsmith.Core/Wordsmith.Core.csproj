@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>Wordsmith.Core</RootNamespace>
+    <Description>Cross-platform testable core contracts, P/Invoke bridge, privacy tiers, and replacement logic for Wordsmith Windows 11.</Description>
+  </PropertyGroup>
+</Project>

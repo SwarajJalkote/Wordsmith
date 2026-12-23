@@ -121,6 +121,38 @@ impl MacosConfig {
         std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config/wordsmith"))
     }
 
+    /// Returns the default Windows configuration directory (`%APPDATA%\Wordsmith`).
+    pub fn default_windows_config_dir() -> Option<PathBuf> {
+        std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("Wordsmith"))
+    }
+
+    /// Returns default privacy tiers, shortcuts, and process routing tailored for Windows 11.
+    /// Shares the same serialized TOML schema (`windows.toml`) as `macos.toml`.
+    pub fn windows_default() -> Self {
+        Self {
+            master_enabled: Some(true),
+            overlay: OverlayConfig {
+                debounce_ms: default_debounce_ms(),
+                show_floating_pill: true,
+                accept_fix_shortcut: "Ctrl+Space".to_string(),
+                rewrite_with_slm_shortcut: "Ctrl+Shift+K".to_string(),
+            },
+            privacy: PrivacyConfig {
+                hard_blocked_bundle_ids: default_windows_hard_blocked(),
+                shielded_bundle_ids: default_windows_shielded(),
+                ignored_bundle_ids: Vec::new(),
+                enabled_shielded_bundle_ids: Vec::new(),
+            },
+            routing: RoutingConfig {
+                default_packs: default_packs(),
+                apps: default_windows_app_routes(),
+            },
+            slm: SlmConfig::default(),
+            disabled_packs: Vec::new(),
+            disabled_rules: Vec::new(),
+        }
+    }
+
     pub fn load_or_default(path: &Path) -> Result<Self> {
         if !path.exists() {
             return Ok(Self::default());
@@ -271,6 +303,64 @@ fn default_app_routes() -> BTreeMap<String, Vec<String>> {
         ),
         (
             "com.microsoft.Word".into(),
+            vec!["general".into(), "legal".into()],
+        ),
+    ])
+}
+
+fn default_windows_hard_blocked() -> Vec<String> {
+    vec![
+        "1Password.exe".into(),
+        "Bitwarden.exe".into(),
+        "KeePassXC.exe".into(),
+        "KeePass.exe".into(),
+        "CredentialUIBroker.exe".into(),
+    ]
+}
+
+fn default_windows_shielded() -> Vec<String> {
+    vec![
+        "WindowsTerminal.exe".into(),
+        "wt.exe".into(),
+        "powershell.exe".into(),
+        "pwsh.exe".into(),
+        "cmd.exe".into(),
+        "conhost.exe".into(),
+    ]
+}
+
+fn default_windows_app_routes() -> BTreeMap<String, Vec<String>> {
+    BTreeMap::from([
+        (
+            "slack.exe".into(),
+            vec!["general".into(), "chat-and-prompts".into()],
+        ),
+        (
+            "ms-teams.exe".into(),
+            vec!["general".into(), "chat-and-prompts".into()],
+        ),
+        (
+            "outlook.exe".into(),
+            vec!["general".into(), "professional-email".into()],
+        ),
+        (
+            "olk.exe".into(),
+            vec!["general".into(), "professional-email".into()],
+        ),
+        (
+            "Obsidian.exe".into(),
+            vec!["general".into(), "tech-docs".into()],
+        ),
+        (
+            "ChatGPT.exe".into(),
+            vec!["general".into(), "prompt-optimizer".into()],
+        ),
+        (
+            "Claude.exe".into(),
+            vec!["general".into(), "prompt-optimizer".into()],
+        ),
+        (
+            "WINWORD.EXE".into(),
             vec!["general".into(), "legal".into()],
         ),
     ])
