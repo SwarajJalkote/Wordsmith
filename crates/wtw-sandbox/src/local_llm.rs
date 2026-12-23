@@ -4,7 +4,8 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::{json, Value};
-use wtw_core::{detect_language, Dictionary, DictionaryEntryType, Engine, Language};
+use wtw_core::mask::ExclusionMask;
+use wtw_core::{detect_language, Dictionary, DictionaryEntryType, Engine, Language, SpellChecker};
 
 pub const RECOMMENDED_MODELS: &[&str] = &["qwen3:1.7b"];
 
@@ -161,7 +162,7 @@ pub fn apply_deterministic_pass_with_dictionary(
         .collect();
     fixable.sort_by(|a, b| b.span.byte_start.cmp(&a.span.byte_start));
 
-    let count = fixable.len();
+    let mut count = fixable.len();
     let mut out = text.to_string();
     for d in fixable {
         if let Some(rep) = d.replacement {
@@ -174,6 +175,42 @@ pub fn apply_deterministic_pass_with_dictionary(
             }
         }
     }
+
+    // Deterministic keyboard-mash recovery (e.g. `roaasdasdasddmap` -> `roadmap`,
+    // `projezxczxcct` -> `project`), skipping code/URLs and Custom Dictionary entries.
+    if detected == Language::En {
+        let mask = ExclusionMask::build(&out);
+        let checker = SpellChecker::global();
+        let mut mash_edits: Vec<(usize, usize, String)> = Vec::new();
+        let mut idx = 0usize;
+        let bytes = out.as_bytes();
+        while idx < bytes.len() {
+            if bytes[idx].is_ascii_alphabetic() {
+                let start = idx;
+                while idx < bytes.len() && bytes[idx].is_ascii_alphabetic() {
+                    idx += 1;
+                }
+                let prev_ok = start == 0 || bytes[start - 1] != b'_';
+                let next_ok = idx == bytes.len() || bytes[idx] != b'_';
+                if prev_ok && next_ok && !mask.overlaps(start, idx) {
+                    let word = &out[start..idx];
+                    if !dictionary.contains_for_app(word, None) {
+                        if let Some(fixed) = checker.recover_keyboard_mash(word) {
+                            mash_edits.push((start, idx, fixed));
+                        }
+                    }
+                }
+            } else {
+                idx += 1;
+            }
+        }
+        mash_edits.sort_by(|a, b| b.0.cmp(&a.0));
+        count += mash_edits.len();
+        for (s, e, rep) in mash_edits {
+            out.replace_range(s..e, &rep);
+        }
+    }
+
     (out, count, avoided_delta)
 }
 

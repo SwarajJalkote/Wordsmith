@@ -74,6 +74,70 @@ impl SpellChecker {
         self.core_ranks.contains_key(&lower) || self.extra_valid.contains(&lower)
     }
 
+    /// Recovers a common English core word corrupted by a contiguous keyboard-mash insertion
+    /// (e.g. `roaasdasdasddmap` -> `roadmap`, `projezxczxcct` -> `project`, `docuasdfment` -> `document`).
+    /// Returns `None` for valid words, camelCase/ALLCAPS identifiers, non-ASCII text, or ambiguous hits.
+    pub fn recover_keyboard_mash(&self, word: &str) -> Option<String> {
+        if word.len() < 7 || !word.is_ascii() {
+            return None;
+        }
+        let bytes = word.as_bytes();
+        if !bytes.iter().all(|b| b.is_ascii_alphabetic()) {
+            return None;
+        }
+        // Skip camelCase / ALLCAPS identifiers; allow lowercase or simple Titlecase only.
+        if bytes[1..].iter().any(|b| b.is_ascii_uppercase()) {
+            return None;
+        }
+
+        let lower = word.to_ascii_lowercase();
+        if self.is_valid(&lower) {
+            return None;
+        }
+
+        let n = lower.len();
+        let mut best: Option<(usize, usize, String)> = None; // (removed_len, rank, candidate)
+
+        for i in 0..n {
+            for j in (i + 3)..=n {
+                let mid = &lower[i..j];
+                if !is_keyboard_mash_slice(mid) {
+                    continue;
+                }
+                let removed = j - i;
+                if n - removed < 4 {
+                    continue;
+                }
+                let mut cand = String::with_capacity(n - removed);
+                cand.push_str(&lower[..i]);
+                cand.push_str(&lower[j..]);
+
+                if let Some(&rank) = self.core_ranks.get(&cand) {
+                    let replace = match &best {
+                        None => true,
+                        Some((best_removed, best_rank, _)) => {
+                            removed > *best_removed || (removed == *best_removed && rank < *best_rank)
+                        }
+                    };
+                    if replace {
+                        best = Some((removed, rank, cand));
+                    }
+                }
+            }
+        }
+
+        best.map(|(_, _, cand)| {
+            if bytes[0].is_ascii_uppercase() {
+                let mut out = String::with_capacity(cand.len());
+                out.push(cand.as_bytes()[0].to_ascii_uppercase() as char);
+                out.push_str(&cand[1..]);
+                out
+            } else {
+                cand
+            }
+        })
+    }
+
     /// Suggests up to `MAX_SUGGESTIONS` corrections for a misspelled word using
     /// SymSpell candidate lookup ranked by `(damerau_levenshtein_distance, frequency_rank)`.
     pub fn suggest(&self, word: &str) -> Vec<String> {
@@ -176,6 +240,47 @@ pub fn damerau_levenshtein(a: &str, b: &str) -> usize {
     d[n][m]
 }
 
+fn is_keyboard_mash_slice(mid: &str) -> bool {
+    let b = mid.as_bytes();
+    if b.len() < 3 {
+        return false;
+    }
+
+    // 1. 3+ identical consecutive chars (e.g. "aaa", "zzz", "sss").
+    if b.windows(3).any(|w| w[0] == w[1] && w[1] == w[2]) {
+        return true;
+    }
+
+    // 2. Repeated 2..=4 char pattern back-to-back (e.g. "asdasd", "zxczxc", "qweqwe").
+    for pat_len in 2..=4 {
+        if b.len() >= pat_len * 2 {
+            for start in 0..=(b.len() - pat_len * 2) {
+                if b[start..start + pat_len] == b[start + pat_len..start + pat_len * 2] {
+                    return true;
+                }
+            }
+        }
+    }
+
+    // 3. Contiguous run of >= 4 letters confined to one QWERTY row with >= 3 distinct keys.
+    if b.len() >= 4 {
+        const ROWS: &[&[u8]] = &[b"qwertyuiop", b"asdfghjkl", b"zxcvbnm"];
+        for row in ROWS {
+            if b.iter().all(|c| row.contains(c)) {
+                let mut distinct = 0u32;
+                for &c in b {
+                    distinct |= 1u32 << (c - b'a');
+                }
+                if distinct.count_ones() >= 3 {
+                    return true;
+                }
+            }
+        }
+    }
+
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -206,5 +311,20 @@ mod tests {
         assert_eq!(damerau_levenshtein("thakns", "thanks"), 1);
         assert_eq!(damerau_levenshtein("teh", "the"), 1);
         assert_eq!(damerau_levenshtein("thans", "thanks"), 1);
+    }
+
+    #[test]
+    fn recovers_keyboard_mashed_core_words_without_touching_valid_or_code() {
+        let checker = SpellChecker::build(false);
+        assert_eq!(checker.recover_keyboard_mash("roaasdasdasddmap").as_deref(), Some("roadmap"));
+        assert_eq!(checker.recover_keyboard_mash("projezxczxcct").as_deref(), Some("project"));
+        assert_eq!(checker.recover_keyboard_mash("docuasdfment").as_deref(), Some("document"));
+        assert_eq!(checker.recover_keyboard_mash("schqweredule").as_deref(), Some("schedule"));
+        assert_eq!(checker.recover_keyboard_mash("Projezxczxcct").as_deref(), Some("Project"));
+
+        // Must never alter valid words or identifiers.
+        for safe in ["roadmap", "logs", "Priya", "get_user_profile", "getUserProfile", "SQLCipher", "Apple"] {
+            assert_eq!(checker.recover_keyboard_mash(safe), None, "must not alter {safe}");
+        }
     }
 }
