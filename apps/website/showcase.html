@@ -248,8 +248,8 @@
     <h2>Roadmap</h2>
     <p class="lead">Phases 0–7 are implemented and verified with automated tests. Phases 8–11 expand platforms, languages, and optional BYOK AI.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">20/20 Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
-      <div class="roadmap-item"><span class="badge-done">Active</span><div><strong>Phase 11 — Showcase Website &amp; Full Local Web App</strong><div style="color:var(--muted);font-size:13px;">Dockerized zero-network sandbox running real <code>wtw-core</code> &amp; <code>wtw-slm</code></div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">30/30 Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Showcase Website, Local Web App &amp; Static Build CI</strong><div style="color:var(--muted);font-size:13px;">Docker Compose stack (<code>wtw-core</code> + <code>qwen3:1.7b</code>) + static deploy workflow (<code>scripts/build-website.sh</code>)</div></div></div>
       <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;"><code>wtw_ffi.dll</code>, UI Automation (<code>IsPassword</code> auto-pause), WinUI 3 Settings, MSIX/<code>winget</code></div></div></div>
       <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 9 — Multi-Language Support (Top 5)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with Unicode/UTF-16 tokenization</div></div></div>
       <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;">Off-by-default fast/cheap API adapter (Flash-Lite, mini/nano, Haiku, Groq) with Keychain keys</div></div></div>
@@ -259,35 +259,66 @@
   <footer>
     <div class="container">
       <strong>Wordsmith</strong> · Zero-telemetry local writing assistant · <a href="/app" style="color:var(--accent);font-weight:600;">Open Full Web App</a>
-      <div style="margin-top:6px;font-size:12px;">System-wide checking runs in the desktop app. This web app runs locally inside Docker for zero-alert testing.</div>
+      <span id="release-meta" style="margin-left:8px;font-size:12px;color:var(--subtle);"></span>
+      <div style="margin-top:6px;font-size:12px;">System-wide checking runs in the desktop app. Run <code>docker compose up</code> locally for the full interactive web app and Ollama model.</div>
     </div>
   </footer>
 
   <script>
     (async () => {
       try {
-        const res = await fetch("/api/packs");
-        const packs = await res.json();
-        document.getElementById("showcase-packs").innerHTML = packs.map((p) => `
-          <div class="feature">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:15px;">${p.name}</strong>
-              <span class="mono" style="font-size:11px;color:var(--muted);">${p.rule_count} rules</span>
+        let packs = [];
+        try {
+          const res = await fetch("/api/packs");
+          if (res.ok) packs = await res.json();
+        } catch (_) {}
+        if (!packs.length) {
+          const fallback = await fetch("./packs.json");
+          if (fallback.ok) packs = await fallback.json();
+        }
+        if (packs.length) {
+          document.getElementById("showcase-packs").innerHTML = packs.map((p) => `
+            <div class="feature">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:15px;">${p.name}</strong>
+                <span class="mono" style="font-size:11px;color:var(--muted);">${p.rule_count} rules</span>
+              </div>
+              <p style="margin-top:6px;">${p.description}</p>
             </div>
-            <p style="margin-top:6px;">${p.description}</p>
-          </div>
-        `).join("");
-        const lint = await fetch("/api/lint", {
+          `).join("");
+        }
+      } catch (_) {}
+
+      try {
+        const rel = await fetch("./release.json");
+        if (rel.ok) {
+          const meta = await rel.json();
+          const el = document.getElementById("release-meta");
+          if (el && meta.tag) {
+            if (meta.release_url) {
+              el.innerHTML = `· <a href="${meta.release_url}" style="color:var(--accent);">${meta.tag}</a> <span class="mono">(${meta.commit})</span>`;
+            } else {
+              el.textContent = `· ${meta.tag} (${meta.commit})`;
+            }
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch("/api/lint", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text: "I think we has a solid plan, but the beta window is very very tight and we should make a decision on whether or not to move. Let's discuss about options for you're calendar.",
             packs: ["general"]
           })
-        }).then((r) => r.json());
-        document.getElementById("demo-lat").textContent = `${(lint.latency_us / 1000).toFixed(2)}ms`;
-        document.getElementById("live-demo-stats").textContent =
-          `Live check: ${lint.diagnostics.length} issues detected in ${(lint.latency_us / 1000).toFixed(2)}ms by Rust wtw-core (0 external bytes).`;
+        });
+        if (res.ok) {
+          const lint = await res.json();
+          document.getElementById("demo-lat").textContent = `${(lint.latency_us / 1000).toFixed(2)}ms`;
+          document.getElementById("live-demo-stats").textContent =
+            `Live check: ${lint.diagnostics.length} issues detected in ${(lint.latency_us / 1000).toFixed(2)}ms by Rust wtw-core (0 external bytes).`;
+        }
       } catch (_) {}
     })();
   </script>

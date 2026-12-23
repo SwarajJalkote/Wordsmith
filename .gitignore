@@ -6,3 +6,4 @@ target/
 apps/macos/Frameworks/
 *.DS_Store
 *.gguf
+dist/

@@ -985,12 +985,6 @@
     (async () => {
       await checkUiVersion();
       state = await api("/api/state");
-      // Enable all packs on load so users immediately see every supported rule catch issues.
-      for (const p of state.packs) {
-        if (!p.enabled) {
-          state = await api("/api/packs/toggle", "POST", { pack_id: p.id, enabled: true });
-        }
-      }
       renderAll();
       let restoredText = null, restoredPage = null;
       try {
