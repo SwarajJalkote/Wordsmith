@@ -1,0 +1,93 @@
+<Window
+    x:Class="Wordsmith.App.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Wordsmith Settings — Windows 11">
+    <NavigationView x:Name="NavView"
+                    PaneDisplayMode="Left"
+                    OpenPaneLength="220"
+                    IsBackButtonVisible="Collapsed"
+                    IsSettingsVisible="False"
+                    SelectionChanged="OnNavSelectionChanged">
+        <NavigationView.PaneHeader>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,14">
+                <Border Width="28" Height="28" CornerRadius="7" Background="#4F46E5">
+                    <TextBlock Text="W" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="Wordsmith" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+        </NavigationView.PaneHeader>
+
+        <NavigationView.MenuItems>
+            <NavigationViewItem Content="Overview" Tag="overview" />
+            <NavigationViewItem Content="Rule Packs" Tag="packs" />
+            <NavigationViewItem Content="App Routing" Tag="routing" />
+            <NavigationViewItem Content="Local AI Engine" Tag="ai" />
+            <NavigationViewItem Content="Custom Dictionary" Tag="dictionary" />
+            <NavigationViewItem Content="Privacy &amp; Permissions" Tag="privacy" />
+        </NavigationView.MenuItems>
+
+        <NavigationView.PaneFooter>
+            <Border Margin="12" Padding="10" CornerRadius="10" Background="#F3F4F6">
+                <StackPanel Spacing="2">
+                    <TextBlock x:Name="EngineVersionLabel" Text="Rust Engine" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="● Local Mode Active" FontSize="11" Foreground="#047857" />
+                </StackPanel>
+            </Border>
+        </NavigationView.PaneFooter>
+
+        <ScrollViewer Padding="24">
+            <Grid>
+                <!-- 1. Overview -->
+                <StackPanel x:Name="TabOverview" Spacing="14">
+                    <TextBlock Text="Overview" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="100% Local Processing · 0 bytes sent externally." Foreground="#047857" />
+                    <ToggleSwitch x:Name="MasterToggle" Header="System-wide checking" IsOn="True" />
+                    <TextBlock x:Name="OverviewSummary" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- 2. Rule Packs + Scratchpad -->
+                <StackPanel x:Name="TabPacks" Spacing="14" Visibility="Collapsed">
+                    <TextBlock Text="Domain Rule Packs" FontSize="24" FontWeight="SemiBold" />
+                    <TextBox x:Name="ScratchpadInput" Header="Live Scratchpad" AcceptsReturn="True" Height="110"
+                             Text="I think we has a solid plan, and you should basically utilize get_user_profile." />
+                    <Button Content="Check Scratchpad" Click="OnCheckScratchpad" />
+                    <TextBlock x:Name="ScratchpadOutput" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- 3. App Routing -->
+                <StackPanel x:Name="TabRouting" Spacing="14" Visibility="Collapsed">
+                    <TextBlock Text="App Routing &amp; Privacy" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="Hard-blocked: 1Password.exe, Bitwarden.exe, KeePassXC.exe, KeePass.exe, CredentialUIBroker.exe" TextWrapping="Wrap" />
+                    <TextBlock Text="Shielded (opt-in): WindowsTerminal.exe, wt.exe, powershell.exe, pwsh.exe, cmd.exe" TextWrapping="Wrap" />
+                    <TextBlock x:Name="RoutingDump" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- 4. Local AI Engine -->
+                <StackPanel x:Name="TabAi" Spacing="14" Visibility="Collapsed">
+                    <TextBlock Text="Local AI Engine" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock x:Name="HardwareSummary" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" />
+                    <TextBlock Text="Supports local Ollama (qwen3:1.7b) or CPU / Vulkan / CUDA llama.cpp backends. Zero cloud calls." Foreground="#6B7280" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- 5. Custom Dictionary -->
+                <StackPanel x:Name="TabDictionary" Spacing="14" Visibility="Collapsed">
+                    <TextBlock Text="Custom Dictionary" FontSize="24" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="DictWordInput" PlaceholderText="Word, brand, or rule ID..." Width="280" />
+                        <Button Content="+ Add" Click="OnAddDictionaryWord" />
+                    </StackPanel>
+                    <TextBlock x:Name="DictSummary" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- 6. Privacy & Permissions -->
+                <StackPanel x:Name="TabPrivacy" Spacing="14" Visibility="Collapsed">
+                    <TextBlock Text="Privacy &amp; Permissions" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="UIA IsPassword Protection: Always On (never reads password controls)." Foreground="#047857" />
+                    <TextBlock Text="Shortcuts: Accept (Ctrl+Space) · Rewrite (Ctrl+Shift+K)" />
+                    <TextBlock x:Name="ConfigPathLabel" FontFamily="Consolas" FontSize="12" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </NavigationView>
+</Window>
