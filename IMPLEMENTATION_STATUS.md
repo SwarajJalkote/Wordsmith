@@ -4,7 +4,7 @@
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
 **Last updated:** 2026-12-23  
-**Active focus:** Phases 0–7, 9 & 11 **Verified**; Phase 8 (Windows 11) **Implemented** *(Rust tests `37/37` passing on macOS; native WinUI 3/`wtw_ffi.dll` pending `windows-latest` CI)*
+**Active focus:** Phases 0–7 & 9–11 **Verified**; Phase 8 (Windows 11) **Implemented** *(Rust tests `40/40` passing on macOS; native WinUI 3/`wtw_ffi.dll` pending `windows-latest` CI)*
 
 ---
 
@@ -22,7 +22,7 @@
 | Phase 7 — Verification, Profiling & Packaging | Verified | 3 / 3 | `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI & Homebrew formula |
 | Phase 8 — Windows 11 Support (`apps/windows`) | Implemented *(pending Windows CI)* | 6 / 6 | `windows.toml` + `wtw_ffi.dll` script, P/Invoke bridge, UIA monitor, replacement engine, tray/overlay, WinUI 3 6-tab Settings, CI & packaging scaffold (`32/32` Rust tests; runtime check pending `windows-latest`) |
 | Phase 9 — Multi-Language Support (Top 5 Languages) | Verified | 3 / 3 | `en`, `es`, `zh`, `hi`, `fr` offline detection, 4 new TOML packs (`11` total / `59` rules), UTF-16 regression tests (`37/37` Rust tests) |
-| Phase 10 — Optional BYOK Cloud AI APIs | Planned | 0 / 3 | Off-by-default; fast/cheap models (Flash-Lite, mini/nano, Haiku, Groq) + Keychain storage |
+| Phase 10 — Optional BYOK Cloud AI APIs | Verified | 3 / 3 | `crates/wtw-byok`: 5 fast/cheap providers, `SecretStore`, caching/budgets/cancel/spend caps, off-by-default allowlist & split telemetry (`40/40` Rust tests) |
 | Phase 11 — Website & Live Test Sandbox (`apps/website`) | Verified | 3 / 3 | Showcase (`/`), persistent Docker Compose web app (`/app` + Ollama `qwen3:1.7b`), static bundler & Pages CI |
 
 ---
@@ -113,9 +113,9 @@
 - [x] **T9.3** Unicode & script-aware tokenization + UTF-16 span regression tests across all 5 languages (`crates/wtw-core/tests/multilang_tests.rs`)
 
 ### Phase 10 — Optional BYOK Cloud AI APIs (Fast & Low-Cost Suggestions)
-- [ ] **T10.1** BYOK multi-provider adapter (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) with Keychain/Credential Manager storage
-- [ ] **T10.2** Cost-efficient hybrid routing (caching, token budgets, cancellation, spend caps)
-- [ ] **T10.3** Off-by-default privacy toggle, per-app allowlist, split local vs. API telemetry display
+- [x] **T10.1** `crates/wtw-byok` multi-provider adapter (Gemini Flash-Lite, OpenAI mini/nano, Claude Haiku, Groq, OpenAI-compatible) + `SecretStore` trait (`InMemorySecretStore`, `EnvSecretStore`, Keychain/Credential Manager service naming) (`cc5c7d8`)
+- [x] **T10.2** Cost-efficient hybrid routing (`ByokRouter`: response cache, input/output budgets, `CancelFlag`, daily spend cap, injectable `ByokTransport` keeping core zero-network by default)
+- [x] **T10.3** Off-by-default `ByokPrivacyConfig`, per-app allowlist, hard refusal for `HardBlocked`/`Shielded`/password fields, and `SplitTelemetry` (`crates/wtw-byok/tests/byok_tests.rs`)
 
 ### Phase 11 — Website & Live Test Sandbox (`apps/website`)
 - [x] **T11.1** Single-page showcase website (`apps/website/showcase.html`) served at `/` (with static `./packs.json` & `./release.json` fallback)
@@ -143,3 +143,4 @@
 | 2026-12-23 | Docker Compose & Phase 11 CI (`T11.3`) | Added unified `docker-compose.yml`, `scripts/build-website.sh`, `.github/workflows/website.yml`, static `./packs.json` & `./release.json` fallback in `showcase.html`, and fixed pack-toggle persistence in `app.html` (`30/30` Rust tests passing) |
 | 2026-12-23 | Windows 11 Support (`Phase 8`, `T8.1`–`T8.6`) | Implemented `windows.toml` defaults + `windows_config_tests` (`96f17d9`), `wtw_ffi.dll` script & C# P/Invoke bridge, UIA monitor & `IsPassword` guard (`516b42c`), safe `ValuePattern`/`SendInput` replacement (`31f57bd`), Win32 `WS_EX_NOACTIVATE` overlay & tray shell (`9673b83`), 6-tab WinUI 3 Settings & CPU/Vulkan/CUDA detector (`e5fa85f`), `windows-latest` CI, QA matrix, packaging script & WinGet manifest. Pending Windows 11 / CI runtime verification. |
 | 2026-12-23 | Multi-Language Support (`Phase 9`, `T9.1`–`T9.3`) | Added offline language detection & CJK/Devanagari word counting (`4a5230d`), embedded `es`/`zh`/`hi`/`fr` rule packs (`e98c1d3`, `11` packs / `59` rules), UTF-16 regression tests (`multilang_tests.rs`), and updated `showcase.html` (`37/37` Rust tests passing). |
+| 2026-12-23 | Optional BYOK Cloud AI (`Phase 10`, `T10.1`–`T10.3`) | Added zero-network-by-default `crates/wtw-byok` (`cc5c7d8` + router/privacy/split telemetry): 5 fast/cheap providers, `SecretStore` trait, response cache, token budgets, cancellation, daily spend cap, off-by-default allowlist, and `byok_tests.rs` (`40/40` Rust tests passing). |

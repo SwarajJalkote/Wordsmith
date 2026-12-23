@@ -235,9 +235,9 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 ### Phase 10 — Optional BYOK Cloud AI APIs (Fast & Low-Cost Suggestions)
 > Strictly **opt-in / off by default**. The deterministic engine and local checks remain 100% offline (`0 bytes sent`). Never sends text from `Hard-Blocked`, `Shielded`, or password fields.
 
-- [ ] **T10.1 — Multi-Provider Fast/Cheap API Adapter:** Support **BYOK** (bring your own key, stored in macOS Keychain / Windows Credential Manager) for low-latency, low-cost models (e.g. **Gemini Flash-Lite**, **OpenAI mini/nano**, **Claude Haiku**, **Groq**, and any OpenAI-compatible endpoint such as Ollama/OpenRouter).
-- [ ] **T10.2 — Cost-Efficient Hybrid Routing:** Keep deterministic Rust linting for instant free checks; invoke the cloud API only on explicit user triggers or opt-in quick-suggestion requests, with prompt caching, response cancellation, token budgets, and spend-cap tracking.
-- [ ] **T10.3 — Transparent Privacy Controls:** Add per-app cloud allowlist, off-by-default master toggle, and split telemetry display (`Local: 0 bytes sent` vs `BYOK API tokens/requests`).
+- [x] **T10.1 — Multi-Provider Fast/Cheap API Adapter:** Implemented (`cc5c7d8`) — `crates/wtw-byok` supporting **Gemini Flash-Lite**, **OpenAI mini/nano**, **Claude Haiku**, **Groq**, and HTTPS/loopback OpenAI-compatible endpoints, plus `SecretStore` trait (`InMemorySecretStore`, `EnvSecretStore`, Keychain/Credential Manager naming constants; keys never written to config files).
+- [x] **T10.2 — Cost-Efficient Hybrid Routing:** Implemented — `ByokRouter` with bounded response cache, input/output token budgets, cooperative `CancelFlag`, daily spend-cap tracking, and injectable `ByokTransport` (keeps core zero-network by default).
+- [x] **T10.3 — Transparent Privacy Controls:** Verified — `ByokPrivacyConfig` (off by default, empty allowlist, hard refusal for `HardBlocked` / `ShieldedPaused` / password fields) and `SplitTelemetry` (`local_bytes_sent: 0` vs BYOK requests/cache hits/tokens/spend/blocks) covered by `crates/wtw-byok/tests/byok_tests.rs`.
 
 ### Phase 11 — Website & Live App Check / Test Sandbox (`apps/website`)
 > **App-only core:** System-wide checking remains desktop-app only. The website includes an in-browser `wtw-wasm` playground solely to live-check that the engine & rule packs work as expected.
