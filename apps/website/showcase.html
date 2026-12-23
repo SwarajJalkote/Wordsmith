@@ -239,19 +239,19 @@
   </section>
 
   <section id="packs" class="container">
-    <h2>7 Embedded Domain Rule Packs</h2>
-    <p class="lead">Loaded live from <code>GET /api/packs</code> via Rust <code>wtw-core</code>.</p>
+    <h2>11 Embedded Domain &amp; Language Packs</h2>
+    <p class="lead">7 English domain packs + Spanish, Mandarin Chinese, Hindi, and French — loaded live from <code>GET /api/packs</code> or static <code>packs.json</code>.</p>
     <div class="grid-3" id="showcase-packs"></div>
   </section>
 
   <section id="roadmap" class="container">
     <h2>Roadmap</h2>
-    <p class="lead">Phases 0–7 are implemented and verified with automated tests. Phases 8–11 expand platforms, languages, and optional BYOK AI.</p>
+    <p class="lead">Phases 0–7, 9, and 11 are implemented and verified with automated tests. Phase 8 awaits Windows CI; Phase 10 adds optional BYOK AI.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">30/30 Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">37/37 Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 9 — Multi-Language Support (Top 5 Languages)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with offline detection &amp; UTF-16 regression tests</div></div></div>
       <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Showcase Website, Local Web App &amp; Static Build CI</strong><div style="color:var(--muted);font-size:13px;">Docker Compose stack (<code>wtw-core</code> + <code>qwen3:1.7b</code>) + static deploy workflow (<code>scripts/build-website.sh</code>)</div></div></div>
-      <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;"><code>wtw_ffi.dll</code>, UI Automation (<code>IsPassword</code> auto-pause), WinUI 3 Settings, MSIX/<code>winget</code></div></div></div>
-      <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 9 — Multi-Language Support (Top 5)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with Unicode/UTF-16 tokenization</div></div></div>
+      <div class="roadmap-item"><span class="badge-plan">CI Pending</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;">Scaffolded: <code>wtw_ffi.dll</code>, UIA guard, replacement, WinUI 3 shell, MSIX/<code>winget</code> (pending <code>windows-latest</code> CI)</div></div></div>
       <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;">Off-by-default fast/cheap API adapter (Flash-Lite, mini/nano, Haiku, Groq) with Keychain keys</div></div></div>
     </div>
   </section>

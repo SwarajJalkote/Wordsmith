@@ -228,9 +228,9 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T8.6 — Windows QA, CI & Packaging:** Implemented — `windows-latest` CI job in `.github/workflows/ci.yml`, `docs/QA_MATRIX_WINDOWS.md`, `scripts/package-windows.ps1`, `packaging/winget/wordsmith.yaml`, and `apps/windows/README.md` *(manual QA & signing pending Windows 11 host)*.
 
 ### Phase 9 — Multi-Language Support (Top 5 Languages)
-- [ ] **T9.1 — Language Detection & Routing:** Add fast offline script/language detection in `wtw-core` with per-app/per-field manual override in `macos.toml` / `windows.toml`.
-- [ ] **T9.2 — Top 5 Language Rule Packs:** Expand beyond **English (`en`)** with structured TOML packs for **Spanish (`es`)**, **Mandarin Chinese (`zh`)**, **Hindi (`hi`)**, and **French (`fr`)** — covering common typos, grammar, clarity, and locale-specific punctuation.
-- [ ] **T9.3 — Unicode & Script-Aware Tokenization:** Handle accented Latin, Devanagari, and CJK spacing/segmentation cleanly in `wtw-core` with UTF-16 span regression tests across all 5 languages.
+- [x] **T9.1 — Language Detection & Routing:** Implemented (`4a5230d`) — offline script/stopword detector (`crates/wtw-core/src/lang.rs`), `count_words_multilingual`, optional `config.language` override, and `Engine::lint_auto_language`.
+- [x] **T9.2 — Top 5 Language Rule Packs:** Implemented (`e98c1d3`) — embedded packs for **English (`en`)**, **Spanish (`es-general`)**, **Mandarin Chinese (`zh-general`)**, **Hindi (`hi-general`)**, and **French (`fr-general`)** (`11` total packs, `59` rules).
+- [x] **T9.3 — Unicode & Script-Aware Tokenization:** Verified — `crates/wtw-core/tests/multilang_tests.rs` checks accented Latin, Devanagari combining marks, CJK ideograph tokenization, emoji prefixes, manual override, and exact UTF-16 span slicing across all 5 languages.
 
 ### Phase 10 — Optional BYOK Cloud AI APIs (Fast & Low-Cost Suggestions)
 > Strictly **opt-in / off by default**. The deterministic engine and local checks remain 100% offline (`0 bytes sent`). Never sends text from `Hard-Blocked`, `Shielded`, or password fields.
