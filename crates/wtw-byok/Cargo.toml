@@ -1,0 +1,12 @@
+[package]
+name = "wtw-byok"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Optional, off-by-default BYOK cloud AI adapter with strict privacy allowlists, caching, and spend caps"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+wtw-core.workspace = true

@@ -373,6 +373,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "wtw-byok"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "wtw-core",
+]
+
+[[package]]
 name = "wtw-cli"
 version = "0.1.0"
 dependencies = [
