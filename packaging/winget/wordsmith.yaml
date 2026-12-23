@@ -1,0 +1,29 @@
+# WinGet manifest template (fill InstallerUrl & InstallerSha256 from a signed GitHub Release)
+PackageIdentifier: Wordsmith.Wordsmith
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: Wordsmith Contributors
+PackageName: Wordsmith
+PackageUrl: https://github.com/OWNER/Wordsmith
+License: MIT OR Apache-2.0
+ShortDescription: Zero-telemetry, sub-10ms local writing linter with optional on-device AI.
+Tags:
+  - grammar
+  - linter
+  - local-first
+  - offline
+  - privacy
+  - writing
+Installers:
+  - Architecture: x64
+    InstallerType: msix
+    InstallerUrl: https://github.com/OWNER/Wordsmith/releases/download/v0.1.0/Wordsmith-0.1.0-x64.msix
+    InstallerSha256: REPLACE_WITH_SHA256
+    SignatureSha256: REPLACE_WITH_SIGNATURE_SHA256
+  - Architecture: arm64
+    InstallerType: msix
+    InstallerUrl: https://github.com/OWNER/Wordsmith/releases/download/v0.1.0/Wordsmith-0.1.0-arm64.msix
+    InstallerSha256: REPLACE_WITH_SHA256
+    SignatureSha256: REPLACE_WITH_SIGNATURE_SHA256
+ManifestType: singleton
+ManifestVersion: 1.6.0

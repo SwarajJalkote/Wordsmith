@@ -4,7 +4,7 @@
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
 **Last updated:** 2026-12-23  
-**Active focus:** Phases 0–7 & 11 **Implemented & Verified** *(30/30 Rust tests, 29/29 Swift tests passing; static website build & deploy workflow added)*
+**Active focus:** Phases 0–7 & 11 **Verified**; Phase 8 (Windows 11) **Implemented** *(Rust `wtw-core` tests `32/32` passing on macOS; native WinUI 3/`wtw_ffi.dll` verification pending `windows-latest` CI)*
 
 ---
 
@@ -20,7 +20,7 @@
 | Phase 5 — Optional On-Device SLM (`wtw-slm`) | Verified | 3 / 3 | Committed in `4174e28` (`3/3` tests; `llama-cpp` feature gated) |
 | Phase 6 — Ecosystem Integrations (`wtw-lsp`, VS Code, WASM, Browser) | Verified | 3 / 3 | Committed in `b146adb` (`wtw-lsp` + `wtw-wasm` tests passing) |
 | Phase 7 — Verification, Profiling & Packaging | Verified | 3 / 3 | `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI & Homebrew formula |
-| Phase 8 — Windows 11 Support (`apps/windows`) | Planned | 0 / 6 | Reuses `wtw-core`, `wtw-ffi` (`.dll`), `wtw-slm`, UIA monitoring & WinUI 3 shell |
+| Phase 8 — Windows 11 Support (`apps/windows`) | Implemented *(pending Windows CI)* | 6 / 6 | `windows.toml` + `wtw_ffi.dll` script, P/Invoke bridge, UIA monitor, replacement engine, tray/overlay, WinUI 3 6-tab Settings, CI & packaging scaffold (`32/32` Rust tests; runtime check pending `windows-latest`) |
 | Phase 9 — Multi-Language Support (Top 5 Languages) | Planned | 0 / 3 | `en`, `es`, `zh`, `hi`, `fr` packs + Unicode/script-aware tokenization |
 | Phase 10 — Optional BYOK Cloud AI APIs | Planned | 0 / 3 | Off-by-default; fast/cheap models (Flash-Lite, mini/nano, Haiku, Groq) + Keychain storage |
 | Phase 11 — Website & Live Test Sandbox (`apps/website`) | Verified | 3 / 3 | Showcase (`/`), persistent Docker Compose web app (`/app` + Ollama `qwen3:1.7b`), static bundler & Pages CI |
@@ -98,12 +98,14 @@
 - [x] **T7.3** GitHub Actions CI (`.github/workflows/ci.yml`), `scripts/package-macos.sh` (`Wordsmith.app` bundle + optional codesign), and `packaging/homebrew/wordsmith.rb`
 
 ### Phase 8 — Windows 11 Support (`apps/windows`)
-- [ ] **T8.1** `windows.toml` defaults + `scripts/build-windows-ffi.ps1` (`wtw_ffi.dll` / `.lib`)
-- [ ] **T8.2** Windows UI Automation (`IUIAutomation`) monitor + `IsPassword` auto-pause & hard-blocked processes
-- [ ] **T8.3** Safe text replacement (`ValuePattern::SetValue` + clipboard-preserving `SendInput` fallback + stale-text guard)
-- [ ] **T8.4** System tray icon + non-activating overlays (`WS_EX_NOACTIVATE` / `WS_EX_TRANSPARENT`)
-- [ ] **T8.5** WinUI 3 Settings window (all 6 tabs + CPU/Vulkan/CUDA hardware detection)
-- [ ] **T8.6** `windows-latest` CI job, Windows 11 QA matrix, Authenticode signing, MSIX & `winget` manifest
+> Implemented from macOS; **honest verification boundary:** `wtw-core` tests (`windows_config_tests.rs`) are verified locally (`32/32` workspace tests), while native `wtw_ffi.dll`, xUnit (`Wordsmith.Core.Tests`), WinUI 3 compilation, Authenticode signing, and manual QA require a Windows 11 host or the `windows-latest` CI job.
+
+- [x] **T8.1** `windows.toml` defaults (`MacosConfig::windows_default()`), `scripts/build-windows-ffi.ps1` (`wtw_ffi.dll` / `.lib`), and `WtwFFIBridge.cs` P/Invoke wrapper (`96f17d9`)
+- [x] **T8.2** `ProcessPrivacyGuard.cs`, `UIAutomationMonitor.cs`, `NativeUIAutomationAdapter.cs` (`IUIAutomation` + `IsPassword` auto-pause), and xUnit tests (`516b42c`)
+- [x] **T8.3** `TextReplacementEngine.cs`, `NativeTextReplacementBackend.cs` (`ValuePattern.SetValue` + clipboard-preserving `SendInput` fallback + stale-text guard), and xUnit tests (`31f57bd`)
+- [x] **T8.4** `Win32OverlayStyles.cs` (`WS_EX_NOACTIVATE` / `WS_EX_TRANSPARENT`), `TrayHost.cs`, `OverlayWindow.xaml`, and `App.xaml` WinUI 3 shell (`9673b83`)
+- [x] **T8.5** `SettingsWindow.xaml` (6-tab WinUI 3 Settings shell) + `WindowsHardwareDetector.cs` (`CUDA` / `Vulkan` / `CPU`) and xUnit tests (`e5fa85f`)
+- [x] **T8.6** `windows-latest` CI job in `.github/workflows/ci.yml`, `docs/QA_MATRIX_WINDOWS.md`, `scripts/package-windows.ps1` (Authenticode signing + MSIX hooks), `packaging/winget/wordsmith.yaml`, and `apps/windows/README.md`
 
 ### Phase 9 — Multi-Language Support (Top 5 Languages)
 - [ ] **T9.1** Offline language detection & per-app/field pack routing
@@ -139,3 +141,4 @@
 | 2026-12-22 | Full Web App & Showcase (`apps/website`) | Expanded `wtw-sandbox` with stateful REST API + `wtw-slm`; added full web app (`app.html` at `/app`) and single-page showcase site (`showcase.html` at `/`) (`21/21` Rust tests passing) |
 | 2026-12-22 | Local LLM & Persistence (`wtw-sandbox`) | Integrated local Ollama (`qwen3:1.7b`), `wtw-data` volume persistence (`macos.toml`, `dictionary.toml`, `stats.json`, `history.json`), self-signed HTTPS proxy, simplified Local AI Engine, dictionary-aware Check & Fix Text, and internal auto-refresh |
 | 2026-12-23 | Docker Compose & Phase 11 CI (`T11.3`) | Added unified `docker-compose.yml`, `scripts/build-website.sh`, `.github/workflows/website.yml`, static `./packs.json` & `./release.json` fallback in `showcase.html`, and fixed pack-toggle persistence in `app.html` (`30/30` Rust tests passing) |
+| 2026-12-23 | Windows 11 Support (`Phase 8`, `T8.1`–`T8.6`) | Implemented `windows.toml` defaults + `windows_config_tests` (`96f17d9`), `wtw_ffi.dll` script & C# P/Invoke bridge, UIA monitor & `IsPassword` guard (`516b42c`), safe `ValuePattern`/`SendInput` replacement (`31f57bd`), Win32 `WS_EX_NOACTIVATE` overlay & tray shell (`9673b83`), 6-tab WinUI 3 Settings & CPU/Vulkan/CUDA detector (`e5fa85f`), `windows-latest` CI, QA matrix, packaging script & WinGet manifest. Pending Windows 11 / CI runtime verification. |

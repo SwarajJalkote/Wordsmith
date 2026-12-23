@@ -22,3 +22,21 @@ jobs:
       - run: ./scripts/build-xcframework.sh
       - run: ./scripts/test-macos.sh
       - run: ./scripts/test-ffi-swift.sh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Run Rust workspace tests
+        run: cargo test --workspace
+      - name: Build wtw_ffi.dll
+        shell: pwsh
+        run: ./scripts/build-windows-ffi.ps1 -Target x86_64-pc-windows-msvc -Profile release
+      - name: Run Wordsmith.Core.Tests (privacy guard, replacement, hardware detection)
+        run: dotnet test apps/windows/tests/Wordsmith.Core.Tests/Wordsmith.Core.Tests.csproj -c Release
