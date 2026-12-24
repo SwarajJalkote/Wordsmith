@@ -48,6 +48,35 @@ public static class WindowsHardwareDetector
         return new WindowsHardwareProfile(arch, cores, Math.Round(memGb, 1), backend, label);
     }
 
+    /// <summary>
+    /// Probes Windows runtime libraries (`nvcuda.dll`, `vulkan-1.dll`) safely offline
+    /// without making any network calls or launching subprocesses.
+    /// </summary>
+    public static WindowsHardwareProfile DetectNative()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            var hasCuda = CanLoadLibrary("nvcuda.dll");
+            var hasVulkan = CanLoadLibrary("vulkan-1.dll");
+            return Detect(hasNvidiaCuda: hasCuda, hasVulkan: hasVulkan);
+        }
+        return Detect();
+    }
+
+    private static bool CanLoadLibrary(string dllName)
+    {
+        try
+        {
+            if (NativeLibrary.TryLoad(dllName, out var handle))
+            {
+                NativeLibrary.Free(handle);
+                return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
     private static double EstimateMemoryGb()
     {
         var info = GC.GetGCMemoryInfo();

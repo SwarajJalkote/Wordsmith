@@ -1,27 +1,37 @@
 using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI;
 using Wordsmith.Core;
 
 namespace Wordsmith.App;
 
 /// <summary>
-/// Shared 6-tab WinUI 3 Settings window mirroring macOS `SettingsShellView`.
-/// NOTE: Must be compiled &amp; verified on Windows 11 (`windows-latest` CI).
+/// Interactive 6-tab WinUI 3 Settings window mirroring macOS `SettingsShellView`.
 /// </summary>
 public sealed partial class SettingsWindow : Window
 {
     private readonly WtwFFIBridge _ffi;
+    private readonly WindowsPrivacySettings _privacy;
+    private bool _loading;
 
-    public SettingsWindow(WtwFFIBridge ffi)
+    public SettingsWindow(WtwFFIBridge ffi, WindowsPrivacySettings? privacy = null)
     {
         _ffi = ffi;
+        _privacy = privacy ?? new WindowsPrivacySettings();
         InitializeComponent();
-        EngineVersionLabel.Text = $"Rust Engine v{WtwFFIBridge.EngineVersion()}";
-        ConfigPathLabel.Text = $"Config dir: {Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Wordsmith")}";
 
-        var hw = WindowsHardwareDetector.Detect();
-        HardwareSummary.Text = $"Detected: {hw.Architecture} · {hw.LogicalCores} cores · {hw.TotalMemoryGb:0.0} GB RAM · {hw.GpuName} ({hw.Backend})";
+        EngineVersionLabel.Text = $"Wordsmith v{WtwFFIBridge.EngineVersion()}";
+        ConfigPathLabel.Text = $"Local storage: {Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Wordsmith")}";
+
+        var hw = WindowsHardwareDetector.DetectNative();
+        HardwareSummary.Text = $"{hw.Architecture} · {hw.LogicalCores} cores · {hw.TotalMemoryGb:0.0} GB RAM · {hw.GpuName} ({hw.Backend})";
+
+        _loading = true;
+        LanguagePicker.SelectedIndex = 0;
+        MasterToggle.IsOn = _privacy.MasterEnabled;
+        _loading = false;
 
         NavView.SelectedItem = NavView.MenuItems[0];
         RefreshData();
@@ -39,31 +49,170 @@ public sealed partial class SettingsWindow : Window
         RefreshData();
     }
 
+    private void OnMasterToggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        _privacy.MasterEnabled = MasterToggle.IsOn;
+    }
+
+    private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        var tag = (LanguagePicker.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "auto";
+        using var cfgDoc = _ffi.GetConfig();
+        if (!cfgDoc.RootElement.TryGetProperty("data", out var data)) return;
+        var map = JsonSerializer.Deserialize<Dictionary<string, object?>>(data.GetRawText()) ?? new();
+        map["language"] = tag == "auto" ? null : tag;
+        using var _ = _ffi.SetConfig(JsonSerializer.Serialize(map));
+    }
+
     private void RefreshData()
     {
-        using var snap = _ffi.TelemetrySnapshot(6);
-        OverviewSummary.Text = snap.RootElement.ToString();
+        // Overview KPIs
+        using (var snap = _ffi.TelemetrySnapshot(6))
+        {
+            if (snap.RootElement.TryGetProperty("data", out var t))
+            {
+                KpiWords.Text = t.TryGetProperty("words_checked_today", out var w) ? w.GetUInt64().ToString() : "0";
+                KpiAccepted.Text = t.TryGetProperty("suggestions_accepted", out var a) ? a.GetUInt64().ToString() : "0";
+                KpiLatency.Text = t.TryGetProperty("avg_latency_ms", out var l) ? $"{l.GetUInt64()}ms" : "0ms";
+            }
+        }
 
-        using var cfg = _ffi.GetConfig();
-        RoutingDump.Text = cfg.RootElement.ToString();
+        // Rule Packs toggles
+        PacksListPanel.Children.Clear();
+        var activePackCount = 0;
+        using (var packsDoc = _ffi.ListPacks())
+        {
+            if (packsDoc.RootElement.TryGetProperty("data", out var packs) && packs.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var p in packs.EnumerateArray())
+                {
+                    var id = p.GetProperty("id").GetString() ?? "";
+                    var name = p.GetProperty("name").GetString() ?? id;
+                    var desc = p.GetProperty("description").GetString() ?? "";
+                    var enabled = p.GetProperty("enabled").GetBoolean();
+                    var ruleCount = p.GetProperty("rule_count").GetInt32();
+                    if (enabled) activePackCount++;
 
-        using var dict = _ffi.DictionaryList();
-        DictSummary.Text = dict.RootElement.ToString();
+                    var sw = new ToggleSwitch { IsOn = enabled, OnContent = "On", OffContent = "Off" };
+                    sw.Toggled += (_, _) =>
+                    {
+                        using var _ = _ffi.SetPackEnabled(id, sw.IsOn);
+                        RefreshData();
+                    };
+
+                    var row = new Grid();
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    var info = new StackPanel { Spacing = 2 };
+                    info.Children.Add(new TextBlock { Text = $"{name} ({ruleCount} rules)", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+                    info.Children.Add(new TextBlock { Text = desc, FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(255, 107, 114, 128)), TextWrapping = TextWrapping.Wrap });
+                    row.Children.Add(info);
+                    Grid.SetColumn(sw, 1);
+                    row.Children.Add(sw);
+
+                    PacksListPanel.Children.Add(MakeCard(row));
+                }
+            }
+        }
+        KpiPacks.Text = activePackCount.ToString();
+
+        // App Routing list
+        RoutingListPanel.Children.Clear();
+        foreach (var kv in _privacy.AppRoutes)
+        {
+            var tb = new TextBlock
+            {
+                Text = $"{kv.Key}  →  {string.Join(", ", kv.Value)}",
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12,
+            };
+            RoutingListPanel.Children.Add(MakeCard(tb));
+        }
+
+        // Custom Dictionary list
+        DictListPanel.Children.Clear();
+        using (var dictDoc = _ffi.DictionaryList())
+        {
+            if (dictDoc.RootElement.TryGetProperty("data", out var entries) && entries.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in entries.EnumerateArray())
+                {
+                    var id = item.GetProperty("id").GetString() ?? "";
+                    var word = item.GetProperty("word").GetString() ?? "";
+                    var entryType = item.GetProperty("entry_type").GetString() ?? "jargon";
+
+                    var row = new Grid();
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                    row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                    var label = new TextBlock
+                    {
+                        Text = $"{word}  ({entryType})",
+                        FontFamily = new FontFamily("Consolas"),
+                        VerticalAlignment = VerticalAlignment.Center,
+                    };
+                    var rm = new Button { Content = "Remove" };
+                    rm.Click += (_, _) =>
+                    {
+                        using var _ = _ffi.DictionaryRemove(id);
+                        RefreshData();
+                    };
+                    row.Children.Add(label);
+                    Grid.SetColumn(rm, 1);
+                    row.Children.Add(rm);
+
+                    DictListPanel.Children.Add(MakeCard(row));
+                }
+            }
+        }
     }
 
     private void OnCheckScratchpad(object sender, RoutedEventArgs e)
     {
+        ScratchpadResultsPanel.Children.Clear();
         using var res = _ffi.Lint(ScratchpadInput.Text, new[] { "general", "tech-docs" });
-        ScratchpadOutput.Text = res.RootElement.ToString();
+        if (!res.RootElement.TryGetProperty("data", out var data) ||
+            !data.TryGetProperty("diagnostics", out var diags))
+        {
+            return;
+        }
+        var latUs = data.TryGetProperty("latency_us", out var l) ? l.GetUInt64() : 0;
+        ScratchpadSummary.Text = $"{diags.GetArrayLength()} issues · {latUs / 1000.0:0.00}ms";
+        foreach (var d in diags.EnumerateArray())
+        {
+            var matched = d.GetProperty("matched_text").GetString() ?? "";
+            var ruleId = d.GetProperty("rule_id").GetString() ?? "";
+            var msg = d.GetProperty("message").GetString() ?? "";
+            ScratchpadResultsPanel.Children.Add(MakeCard(new TextBlock
+            {
+                Text = $"[{ruleId}] \"{matched}\" — {msg}",
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+            }));
+        }
     }
 
     private void OnAddDictionaryWord(object sender, RoutedEventArgs e)
     {
         var word = DictWordInput.Text.Trim();
         if (string.IsNullOrEmpty(word)) return;
-        var json = JsonSerializer.Serialize(new { word, entry_type = "jargon", scope = "all_apps" });
+        var entryType = (DictTypePicker.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "jargon";
+        var json = JsonSerializer.Serialize(new { word, entry_type = entryType, scope = "all_apps" });
         using var _ = _ffi.DictionaryAdd(json);
         DictWordInput.Text = string.Empty;
         RefreshData();
     }
+
+    private static Border MakeCard(UIElement child) => new()
+    {
+        Background = new SolidColorBrush(Color.FromArgb(255, 255, 255, 255)),
+        BorderBrush = new SolidColorBrush(Color.FromArgb(255, 229, 231, 235)),
+        BorderThickness = new Thickness(1),
+        CornerRadius = new CornerRadius(10),
+        Padding = new Thickness(14, 10, 14, 10),
+        Child = child,
+    };
 }

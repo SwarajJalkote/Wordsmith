@@ -40,3 +40,14 @@ jobs:
         run: ./scripts/build-windows-ffi.ps1 -Target x86_64-pc-windows-msvc -Profile release
       - name: Run Wordsmith.Core.Tests (privacy guard, replacement, hardware detection)
         run: dotnet test apps/windows/tests/Wordsmith.Core.Tests/Wordsmith.Core.Tests.csproj -c Release
+      - name: Publish self-contained Wordsmith.App.exe (win-x64)
+        shell: pwsh
+        run: |
+          ./scripts/package-windows.ps1 -Platform x64 -Version 0.1.0
+          Compress-Archive -Path dist/windows-x64/* -DestinationPath dist/Wordsmith-windows-x64.zip -Force
+      - name: Upload Windows EXE zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wordsmith-windows-x64
+          path: dist/Wordsmith-windows-x64.zip
+          retention-days: 30

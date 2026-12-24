@@ -2,7 +2,7 @@
     x:Class="Wordsmith.App.SettingsWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Wordsmith Settings — Windows 11">
+    Title="Wordsmith — Windows 11">
     <NavigationView x:Name="NavView"
                     PaneDisplayMode="Left"
                     OpenPaneLength="220"
@@ -30,62 +30,145 @@
         <NavigationView.PaneFooter>
             <Border Margin="12" Padding="10" CornerRadius="10" Background="#F3F4F6">
                 <StackPanel Spacing="2">
-                    <TextBlock x:Name="EngineVersionLabel" Text="Rust Engine" FontWeight="SemiBold" FontSize="12" />
-                    <TextBlock Text="● Local Mode Active" FontSize="11" Foreground="#047857" />
+                    <TextBlock x:Name="EngineVersionLabel" Text="Wordsmith Engine" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="● 100% Local Mode" FontSize="11" Foreground="#047857" />
                 </StackPanel>
             </Border>
         </NavigationView.PaneFooter>
 
-        <ScrollViewer Padding="24">
-            <Grid>
+        <ScrollViewer Padding="28">
+            <Grid MaxWidth="820">
                 <!-- 1. Overview -->
-                <StackPanel x:Name="TabOverview" Spacing="14">
-                    <TextBlock Text="Overview" FontSize="24" FontWeight="SemiBold" />
-                    <TextBlock Text="100% Local Processing · 0 bytes sent externally." Foreground="#047857" />
-                    <ToggleSwitch x:Name="MasterToggle" Header="System-wide checking" IsOn="True" />
-                    <TextBlock x:Name="OverviewSummary" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" />
+                <StackPanel x:Name="TabOverview" Spacing="18">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Overview" FontSize="24" FontWeight="SemiBold" />
+                        <TextBlock Text="100% local processing — 0 bytes sent to the cloud." Foreground="#047857" />
+                    </StackPanel>
+                    <ToggleSwitch x:Name="MasterToggle" Header="System-wide checking" IsOn="True" Toggled="OnMasterToggled" />
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="WORDS CHECKED" FontSize="10" Foreground="#6B7280" />
+                                <TextBlock x:Name="KpiWords" Text="0" FontSize="24" FontWeight="Bold" FontFamily="Consolas" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="FIXES ACCEPTED" FontSize="10" Foreground="#6B7280" />
+                                <TextBlock x:Name="KpiAccepted" Text="0" FontSize="24" FontWeight="Bold" FontFamily="Consolas" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="AVG LATENCY" FontSize="10" Foreground="#6B7280" />
+                                <TextBlock x:Name="KpiLatency" Text="0ms" FontSize="24" FontWeight="Bold" FontFamily="Consolas" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="3" Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="ACTIVE PACKS" FontSize="10" Foreground="#6B7280" />
+                                <TextBlock x:Name="KpiPacks" Text="0" FontSize="24" FontWeight="Bold" FontFamily="Consolas" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </StackPanel>
 
                 <!-- 2. Rule Packs + Scratchpad -->
-                <StackPanel x:Name="TabPacks" Spacing="14" Visibility="Collapsed">
-                    <TextBlock Text="Domain Rule Packs" FontSize="24" FontWeight="SemiBold" />
-                    <TextBox x:Name="ScratchpadInput" Header="Live Scratchpad" AcceptsReturn="True" Height="110"
-                             Text="I think we has a solid plan, and you should basically utilize get_user_profile." />
-                    <Button Content="Check Scratchpad" Click="OnCheckScratchpad" />
-                    <TextBlock x:Name="ScratchpadOutput" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                <StackPanel x:Name="TabPacks" Spacing="16" Visibility="Collapsed">
+                    <TextBlock Text="Style Guides &amp; Language Packs" FontSize="24" FontWeight="SemiBold" />
+                    <StackPanel x:Name="PacksListPanel" Spacing="8" />
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Live Scratchpad" FontWeight="SemiBold" />
+                            <TextBox x:Name="ScratchpadInput" AcceptsReturn="True" Height="100"
+                                     Text="I think we has a solid plan, and you should basically utilize get_user_profile." />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Content="Check Text" Click="OnCheckScratchpad" Background="#4F46E5" Foreground="White" CornerRadius="8" />
+                                <TextBlock x:Name="ScratchpadSummary" VerticalAlignment="Center" Foreground="#6B7280" />
+                            </StackPanel>
+                            <StackPanel x:Name="ScratchpadResultsPanel" Spacing="6" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- 3. App Routing -->
-                <StackPanel x:Name="TabRouting" Spacing="14" Visibility="Collapsed">
+                <StackPanel x:Name="TabRouting" Spacing="16" Visibility="Collapsed">
                     <TextBlock Text="App Routing &amp; Privacy" FontSize="24" FontWeight="SemiBold" />
-                    <TextBlock Text="Hard-blocked: 1Password.exe, Bitwarden.exe, KeePassXC.exe, KeePass.exe, CredentialUIBroker.exe" TextWrapping="Wrap" />
-                    <TextBlock Text="Shielded (opt-in): WindowsTerminal.exe, wt.exe, powershell.exe, pwsh.exe, cmd.exe" TextWrapping="Wrap" />
-                    <TextBlock x:Name="RoutingDump" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                    <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="12" Padding="14">
+                        <TextBlock Text="Password fields (UIA IsPassword) are always paused automatically and never read." Foreground="#065F46" TextWrapping="Wrap" />
+                    </Border>
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Hard-Blocked Applications" FontWeight="SemiBold" Foreground="#DC2626" />
+                            <TextBlock Text="1Password.exe · Bitwarden.exe · KeePassXC.exe · KeePass.exe · CredentialUIBroker.exe" FontFamily="Consolas" FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Shielded Terminals (paused by default)" FontWeight="SemiBold" />
+                            <TextBlock Text="WindowsTerminal.exe · wt.exe · powershell.exe · pwsh.exe · cmd.exe · conhost.exe" FontFamily="Consolas" FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel x:Name="RoutingListPanel" Spacing="8" />
                 </StackPanel>
 
-                <!-- 4. Local AI Engine -->
-                <StackPanel x:Name="TabAi" Spacing="14" Visibility="Collapsed">
+                <!-- 4. Local AI Engine & Language -->
+                <StackPanel x:Name="TabAi" Spacing="16" Visibility="Collapsed">
                     <TextBlock Text="Local AI Engine" FontSize="24" FontWeight="SemiBold" />
-                    <TextBlock x:Name="HardwareSummary" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" />
-                    <TextBlock Text="Supports local Ollama (qwen3:1.7b) or CPU / Vulkan / CUDA llama.cpp backends. Zero cloud calls." Foreground="#6B7280" TextWrapping="Wrap" />
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Detected Hardware" FontWeight="SemiBold" />
+                            <TextBlock x:Name="HardwareSummary" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" Foreground="#374151" />
+                            <TextBlock Text="Supports local Ollama (qwen3:1.7b) or CPU / Vulkan / CUDA backends. Zero cloud calls by default." FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Writing Language" FontWeight="SemiBold" />
+                            <ComboBox x:Name="LanguagePicker" Width="240" SelectionChanged="OnLanguageChanged">
+                                <ComboBoxItem Content="Auto-detect" Tag="auto" />
+                                <ComboBoxItem Content="English (en)" Tag="en" />
+                                <ComboBoxItem Content="Spanish (es)" Tag="es" />
+                                <ComboBoxItem Content="Mandarin Chinese (zh)" Tag="zh" />
+                                <ComboBoxItem Content="Hindi (hi)" Tag="hi" />
+                                <ComboBoxItem Content="French (fr)" Tag="fr" />
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
                 <!-- 5. Custom Dictionary -->
-                <StackPanel x:Name="TabDictionary" Spacing="14" Visibility="Collapsed">
+                <StackPanel x:Name="TabDictionary" Spacing="16" Visibility="Collapsed">
                     <TextBlock Text="Custom Dictionary" FontSize="24" FontWeight="SemiBold" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBox x:Name="DictWordInput" PlaceholderText="Word, brand, or rule ID..." Width="280" />
-                        <Button Content="+ Add" Click="OnAddDictionaryWord" />
+                        <ComboBox x:Name="DictTypePicker" SelectedIndex="0" Width="130">
+                            <ComboBoxItem Content="Jargon" Tag="jargon" />
+                            <ComboBoxItem Content="Brand" Tag="brand" />
+                            <ComboBoxItem Content="Name" Tag="name" />
+                            <ComboBoxItem Content="Ignore rule" Tag="ignore_rule" />
+                        </ComboBox>
+                        <Button Content="+ Add" Click="OnAddDictionaryWord" Background="#4F46E5" Foreground="White" CornerRadius="8" />
                     </StackPanel>
-                    <TextBlock x:Name="DictSummary" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                    <StackPanel x:Name="DictListPanel" Spacing="8" />
                 </StackPanel>
 
                 <!-- 6. Privacy & Permissions -->
-                <StackPanel x:Name="TabPrivacy" Spacing="14" Visibility="Collapsed">
+                <StackPanel x:Name="TabPrivacy" Spacing="16" Visibility="Collapsed">
                     <TextBlock Text="Privacy &amp; Permissions" FontSize="24" FontWeight="SemiBold" />
-                    <TextBlock Text="UIA IsPassword Protection: Always On (never reads password controls)." Foreground="#047857" />
-                    <TextBlock Text="Shortcuts: Accept (Ctrl+Space) · Rewrite (Ctrl+Shift+K)" />
-                    <TextBlock x:Name="ConfigPathLabel" FontFamily="Consolas" FontSize="12" />
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="UIA IsPassword Protection: Always On" Foreground="#047857" FontWeight="SemiBold" />
+                            <TextBlock Text="Global shortcuts: Accept fix (Ctrl+Space) · Rewrite with AI (Ctrl+Shift+K)" FontSize="13" />
+                            <TextBlock x:Name="ConfigPathLabel" FontFamily="Consolas" FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Grid>
         </ScrollViewer>
