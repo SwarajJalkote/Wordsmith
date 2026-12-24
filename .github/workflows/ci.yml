@@ -33,6 +33,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - uses: microsoft/setup-msbuild@v3
+        with:
+          msbuild-architecture: x64
       - name: Run Rust workspace tests
         run: cargo test --workspace
       - name: Build wtw_ffi.dll

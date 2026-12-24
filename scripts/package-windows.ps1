@@ -29,10 +29,47 @@ Write-Host "1/4 Building wtw_ffi.dll ($RustTarget)..." -ForegroundColor Cyan
 Write-Host "2/4 Publishing Wordsmith.App ($Platform / $Rid)..." -ForegroundColor Cyan
 $Csproj = Join-Path $RepoRoot "apps/windows/src/Wordsmith.App/Wordsmith.App.csproj"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-dotnet publish $Csproj -c Release -p:Platform=$Platform -r $Rid --self-contained true -o $OutDir
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet publish failed with exit code $LASTEXITCODE"
+$PublishDir = "$($OutDir.TrimEnd('\', '/'))/"
+
+$Msbuild = Get-Command msbuild.exe -ErrorAction SilentlyContinue
+if ($Msbuild) {
+    Write-Host "Using Visual Studio MSBuild: $($Msbuild.Source)" -ForegroundColor DarkGray
+    dotnet restore $Csproj -p:Platform=$Platform -r $Rid
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet restore failed with exit code $LASTEXITCODE"
+    }
+    & $Msbuild.Source $Csproj `
+        -t:Publish `
+        -p:Configuration=Release `
+        -p:Platform=$Platform `
+        -p:RuntimeIdentifier=$Rid `
+        -p:SelfContained=true `
+        -p:WindowsPackageType=None `
+        -p:WindowsAppSDKSelfContained=true `
+        -p:EnableMsixTooling=true `
+        -p:GenerateAppxPackageOnBuild=false `
+        "-p:PublishDir=$PublishDir"
+    if ($LASTEXITCODE -ne 0) {
+        throw "msbuild publish failed with exit code $LASTEXITCODE"
+    }
+} else {
+    Write-Host "msbuild.exe not in PATH — falling back to dotnet publish" -ForegroundColor Yellow
+    dotnet publish $Csproj -c Release -p:Platform=$Platform -r $Rid --self-contained true -p:EnableMsixTooling=true -p:GenerateAppxPackageOnBuild=false -o $OutDir
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet publish failed with exit code $LASTEXITCODE"
+    }
 }
+
+foreach ($Required in @("Wordsmith.App.exe", "wtw_ffi.dll")) {
+    $ReqPath = Join-Path $OutDir $Required
+    if (-not (Test-Path $ReqPath)) {
+        throw "Expected publish output missing: $ReqPath"
+    }
+}
+if (-not ((Test-Path (Join-Path $OutDir "resources.pri")) -or (Test-Path (Join-Path $OutDir "Wordsmith.App.pri")))) {
+    throw "Expected PRI resource index missing (resources.pri or Wordsmith.App.pri) in $OutDir"
+}
+Write-Host "Verified Wordsmith.App.exe, wtw_ffi.dll, and PRI resources in $OutDir" -ForegroundColor Green
 
 Write-Host "3/4 Optional Authenticode signing..." -ForegroundColor Cyan
 $Pfx = $env:WTW_SIGN_PFX
