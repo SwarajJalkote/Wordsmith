@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use wtw_byok::{
-    ByokBudgetConfig, ByokPrivacyConfig, ByokProvider, InMemorySecretStore, SecretStore,
+    ByokBudgetConfig, ByokError, ByokHttpRequest, ByokPrivacyConfig, ByokProvider, ByokRouter,
+    ByokSuggestionRequest, ByokTransport, CancelFlag, InMemorySecretStore, SecretStore,
     SplitTelemetry,
 };
 use wtw_core::{
@@ -164,6 +165,12 @@ impl SandboxState {
     }
 
     fn byok_status(&self) -> Value {
+        let transport_enabled = byok_transport_enabled();
+        let note = if transport_enabled {
+            "Opt-in HTTPS transport enabled (requires BYOK toggle + allowlist + API key)."
+        } else {
+            "Adapter ready (0 outbound bytes). Opt in with --features byok-https and WTW_ENABLE_BYOK_TRANSPORT=1."
+        };
         json!({
             "provider": self.byok.provider,
             "default_model": self.byok.provider.default_model(),
@@ -171,8 +178,8 @@ impl SandboxState {
             "budget": self.byok.budget,
             "telemetry": self.byok.telemetry.snapshot(),
             "api_key_configured": self.byok_secrets.get_key(self.byok.provider).is_some(),
-            "transport_enabled": false,
-            "note": "Adapter ready. Outbound HTTPS calls are disabled in the local Docker sandbox.",
+            "transport_enabled": transport_enabled,
+            "note": note,
         })
     }
 
@@ -316,6 +323,45 @@ struct ByokConfigReq {
 struct ByokKeyReq {
     provider: ByokProvider,
     api_key: String,
+}
+
+#[derive(Deserialize)]
+struct ByokSuggestReq {
+    text: String,
+    #[serde(default = "default_byok_mode")]
+    mode: String,
+    #[serde(default = "default_byok_app")]
+    app_id: String,
+    #[serde(default)]
+    model: Option<String>,
+    #[serde(default)]
+    custom_base_url: Option<String>,
+    #[serde(default)]
+    is_password_field: bool,
+}
+
+fn default_byok_mode() -> String {
+    "concise".to_string()
+}
+
+fn default_byok_app() -> String {
+    "wordsmith.webapp".to_string()
+}
+
+fn byok_transport_enabled() -> bool {
+    cfg!(feature = "byok-https")
+        && std::env::var("WTW_ENABLE_BYOK_TRANSPORT").ok().as_deref() == Some("1")
+}
+
+struct DisabledByokTransport;
+
+impl ByokTransport for DisabledByokTransport {
+    fn send(&self, _request: &ByokHttpRequest) -> Result<String, ByokError> {
+        Err(ByokError::Transport(
+            "Outbound HTTPS transport is disabled (start with --features byok-https and WTW_ENABLE_BYOK_TRANSPORT=1)."
+                .to_string(),
+        ))
+    }
 }
 
 #[derive(Deserialize)]
@@ -679,6 +725,62 @@ fn handle_connection(
                 guard.byok_secrets.set_key(req.provider, trimmed.to_string());
             }
             send_json(&mut stream, &guard.full_state())
+        }
+        ("POST", "/api/byok/suggest") => {
+            let req: ByokSuggestReq = match serde_json::from_slice(&body) {
+                Ok(r) => r,
+                Err(e) => return send_error(&mut stream, &format!("invalid JSON: {e}")),
+            };
+            let mut guard = state.lock().unwrap();
+            let (app_mode, _) = guard.resolve_mode(&req.app_id);
+            let mut router =
+                ByokRouter::new(guard.byok.privacy.clone(), guard.byok.budget.clone());
+            router.telemetry = guard.byok.telemetry.clone();
+            let sreq = ByokSuggestionRequest {
+                provider: guard.byok.provider,
+                model: req.model,
+                custom_base_url: req.custom_base_url,
+                mode: req.mode,
+                text: req.text,
+                app_id: req.app_id,
+                app_mode,
+                is_password_field: req.is_password_field,
+            };
+            let res = {
+                #[cfg(feature = "byok-https")]
+                {
+                    if byok_transport_enabled() {
+                        router.execute(
+                            &sreq,
+                            &guard.byok_secrets,
+                            &wtw_byok::OsHttpsTransport::default(),
+                            &CancelFlag::new(),
+                        )
+                    } else {
+                        router.execute(
+                            &sreq,
+                            &guard.byok_secrets,
+                            &DisabledByokTransport,
+                            &CancelFlag::new(),
+                        )
+                    }
+                }
+                #[cfg(not(feature = "byok-https"))]
+                {
+                    router.execute(
+                        &sreq,
+                        &guard.byok_secrets,
+                        &DisabledByokTransport,
+                        &CancelFlag::new(),
+                    )
+                }
+            };
+            guard.byok.telemetry = router.telemetry;
+            guard.persist_all();
+            match res {
+                Ok(out) => send_json(&mut stream, &out),
+                Err(e) => send_error(&mut stream, &e.to_string()),
+            }
         }
         ("POST", "/api/config/master") => {
             let req: MasterToggleReq = match serde_json::from_slice(&body) {
@@ -1196,5 +1298,6 @@ mod tests {
         assert_eq!(full["byok"]["telemetry"]["local_bytes_sent"], 0);
         let serialized = serde_json::to_string(&full).unwrap();
         assert!(!serialized.contains("secret-xyz"));
+        assert!(!byok_transport_enabled());
     }
 }

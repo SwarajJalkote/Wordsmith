@@ -9,6 +9,11 @@ description = "Zero-external-dependency local HTTP server powering the Wordsmith
 name = "wtw-sandbox"
 path = "src/main.rs"
 
+[features]
+default = []
+# Opt-in concrete HTTPS transport for BYOK (still requires WTW_ENABLE_BYOK_TRANSPORT=1 at runtime).
+byok-https = ["wtw-byok/system-https"]
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
