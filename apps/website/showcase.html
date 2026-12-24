@@ -623,12 +623,13 @@
       {
         id: "windows",
         name: "Windows 11",
-        short: "x64 & ARM64",
-        badge: "In Development",
-        badgeClass: "badge-wip",
-        cta: "In Development for Windows",
+        short: "x64 · Portable Preview",
+        badge: "Preview Available",
+        badgeClass: "badge-done",
+        cta: "Download for Windows (x64)",
+        url: "https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/Wordsmith-windows-x64.zip",
         detail: "Native Windows 11 app with system tray controls, smart app styles, and automatic password pausing.",
-        note: "Currently in development — installers for x64 and ARM64 will appear here once ready."
+        note: "Portable unsigned preview build (x64). Unzip the folder and run Wordsmith.App.exe. ARM64 build coming soon."
       },
       {
         id: "linux",
@@ -700,7 +701,7 @@
           <p style="margin:0;font-size:14px;color:var(--muted);">${p.detail}</p>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;min-width:220px;">
-          <a href="https://github.com/SwarajJalkote/Wordsmith/releases/latest" class="btn primary" style="justify-content:center;">${p.cta} →</a>
+          <a href="${p.url || "https://github.com/SwarajJalkote/Wordsmith/releases/latest"}" class="btn primary" style="justify-content:center;">${p.cta} →</a>
           <span style="font-size:11px;color:var(--subtle);text-align:center;">${p.short} · Free &amp; Open Source</span>
         </div>
       `;
