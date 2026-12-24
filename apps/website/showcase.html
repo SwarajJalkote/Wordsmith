@@ -21,11 +21,12 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       color: var(--ink);
-      background: linear-gradient(180deg, #EEF0FF 0%, #FFFFFF 34%, #F9FAFB 100%);
+      background: #FFFFFF;
       line-height: 1.55;
     }
     a { color: inherit; }
@@ -95,10 +96,40 @@
       background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13px;
     }
 
-    /* Sections */
-    section { padding: 64px 0; }
+    /* Sections — alternating bands with crisp dividers & breathing room */
+    .hero-band {
+      background: linear-gradient(180deg, #EEF0FF 0%, #F7F8FF 58%, #FFFFFF 100%);
+    }
+    .band {
+      border-top: 1px solid var(--border);
+      background: #FFFFFF;
+      scroll-margin-top: 60px;
+    }
+    .band.alt { background: #F8FAFC; }
+    .band.tint { background: linear-gradient(180deg, #F5F7FF 0%, #FFFFFF 100%); }
+    section { padding: 84px 0; }
+    .sec-kicker {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+    @media (max-width: 860px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+      display: inline-grid; place-items: center; margin-bottom: 8px;
+    }
     h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 10px; }
-    .lead { font-size: 16px; color: var(--muted); margin: 0 0 32px; max-width: 640px; }
+    .lead { font-size: 16px; color: var(--muted); margin: 0 0 36px; max-width: 640px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
     @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
@@ -152,6 +183,7 @@
     </div>
   </nav>
 
+  <div class="hero-band">
   <header class="hero container">
     <div class="eyebrow">● 100% Local · 0 Bytes Sent · Rust Core</div>
     <h1>Write sharply everywhere. Without sending a single word to the cloud.</h1>
@@ -188,8 +220,11 @@
       </div>
     </div>
   </header>
+  </div>
 
-  <section id="features" class="container">
+  <div class="band alt" id="features">
+  <section class="container">
+    <span class="sec-kicker">Capabilities</span>
     <h2>Built for speed, privacy, and real writing workflows</h2>
     <p class="lead">Every feature—overlay inspector, rule packs, app routing, custom dictionary, local SLM runtime, and telemetry—runs on your machine with zero cloud dependencies.</p>
     <div class="grid-3">
@@ -225,8 +260,11 @@
       </div>
     </div>
   </section>
+  </div>
 
-  <section id="benchmarks" class="container">
+  <div class="band" id="benchmarks">
+  <section class="container">
+    <span class="sec-kicker">Performance</span>
     <h2>Measured Performance (Release Build)</h2>
     <p class="lead">Actual benchmarks from <code>./scripts/profile-bench.sh</code> across all 7 embedded TOML rule packs.</p>
     <div class="metric-row" style="margin-bottom:20px;">
@@ -242,23 +280,49 @@
       <div class="bar-wrap"><div class="bar-fill" style="width:33%;"></div></div>
     </div>
   </section>
+  </div>
 
-  <section id="packs" class="container">
+  <div class="band alt" id="packs">
+  <section class="container">
+    <span class="sec-kicker">Rule Packs</span>
     <h2>11 Embedded Domain &amp; Language Packs</h2>
     <p class="lead">7 English domain packs + Spanish, Mandarin Chinese, Hindi, and French — compiled directly into the Rust core (59 rules, zero network fetch).</p>
     <div class="grid-3" id="showcase-packs"></div>
   </section>
+  </div>
 
-  <section id="quickstart" class="container">
+  <div class="band tint" id="quickstart">
+  <section class="container">
+    <span class="sec-kicker">Get Started</span>
     <h2>Run Wordsmith Locally</h2>
-    <p class="lead">This showcase page is 100% static and makes zero server requests. Run the full local app + Ollama model on your own machine with one command:</p>
+    <p class="lead">This showcase page is 100% static and makes zero server requests. Run the full local app + Ollama model on your own machine:</p>
     <div class="feature" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-      <code class="mono" style="font-size:14px;color:var(--ink);">docker compose up</code>
-      <span style="font-size:13px;color:var(--muted);">Starts local engine, <code>qwen3:1.7b</code>, and HTTPS proxy on <code>127.0.0.1</code> only.</span>
+      <code class="mono" style="font-size:15px;color:var(--ink);">docker compose up</code>
+      <button id="copy-compose" class="btn sm">Copy Command</button>
+    </div>
+    <div class="steps-grid">
+      <div class="feature">
+        <span class="step-num">1</span>
+        <h3>Start local stack</h3>
+        <p>Brings up <code>wtw-sandbox</code>, local Ollama (<code>qwen3:1.7b</code>), and self-signed HTTPS bound to <code>127.0.0.1</code> only.</p>
+      </div>
+      <div class="feature">
+        <span class="step-num">2</span>
+        <h3>Open the web app</h3>
+        <p>Visit <code>http://127.0.0.1:8080/app</code> (or <code>:8443/app</code>). Dictionary, stats, and history persist in <code>wtw-data</code>.</p>
+      </div>
+      <div class="feature">
+        <span class="step-num">3</span>
+        <h3>Stop anytime</h3>
+        <p>Press <code>Ctrl+C</code> to stop all containers cleanly; run <code>docker compose down</code> when done.</p>
+      </div>
     </div>
   </section>
+  </div>
 
-  <section id="roadmap" class="container">
+  <div class="band" id="roadmap">
+  <section class="container">
+    <span class="sec-kicker">Roadmap</span>
     <h2>Roadmap</h2>
     <p class="lead">Phases 0–7, 9, 10, and 11 are implemented and verified with automated tests. Phase 8 awaits Windows CI.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
@@ -269,6 +333,7 @@
       <div class="roadmap-item"><span class="badge-plan">CI Pending</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;">Scaffolded: <code>wtw_ffi.dll</code>, UIA guard, replacement, WinUI 3 shell, MSIX/<code>winget</code> (pending <code>windows-latest</code> CI)</div></div></div>
     </div>
   </section>
+  </div>
 
   <footer>
     <div class="container">
@@ -397,6 +462,15 @@
     };
 
     renderDemo();
+
+    document.getElementById("copy-compose").onclick = async () => {
+      const btn = document.getElementById("copy-compose");
+      try {
+        await navigator.clipboard.writeText("docker compose up");
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Command"; }, 1400);
+      } catch (_) {}
+    };
   </script>
 </body>
 </html>
