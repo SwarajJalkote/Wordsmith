@@ -122,10 +122,28 @@
                 <StackPanel x:Name="TabAi" Spacing="16" Visibility="Collapsed">
                     <TextBlock Text="Local AI Engine" FontSize="24" FontWeight="SemiBold" />
                     <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <Grid>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="1-Click Local AI (Ollama — Zero Docker)" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="OllamaStatusLabel" Text="Checking http://127.0.0.1:11434…" FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button x:Name="OllamaRefreshBtn" Content="Recheck" Click="OnOllamaRecheckClicked" HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="8" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="OllamaPullBtn" Content="Download qwen3:1.7b (1.4 GB)" Click="OnOllamaPullClicked" Visibility="Collapsed" Background="#4F46E5" Foreground="White" CornerRadius="8" />
+                                <Button x:Name="OllamaInstallBtn" Content="Install Ollama (Recommended)" Click="OnOllamaInstallClicked" Visibility="Collapsed" Background="#4F46E5" Foreground="White" CornerRadius="8" />
+                                <Button x:Name="BundledEngineBtn" Content="Bundled .gguf Engine (Coming Soon)" IsEnabled="False" Visibility="Collapsed" CornerRadius="8" />
+                            </StackPanel>
+                            <ProgressBar x:Name="OllamaPullProgress" Minimum="0" Maximum="1" Value="0" Visibility="Collapsed" />
+                            <TextBlock x:Name="OllamaPullLabel" FontFamily="Consolas" FontSize="11" Foreground="#6B7280" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
                         <StackPanel Spacing="6">
                             <TextBlock Text="Detected Hardware" FontWeight="SemiBold" />
                             <TextBlock x:Name="HardwareSummary" FontFamily="Consolas" FontSize="13" TextWrapping="Wrap" Foreground="#374151" />
-                            <TextBlock Text="Supports local Ollama (qwen3:1.7b) or CPU / Vulkan / CUDA backends. Zero cloud calls by default." FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                            <TextBlock Text="Grammar, spelling, and keyboard-mash fixes work instantly with zero setup." FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                     <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
@@ -139,6 +157,27 @@
                                 <ComboBoxItem Content="Hindi (hi)" Tag="hi" />
                                 <ComboBoxItem Content="French (fr)" Tag="fr" />
                             </ComboBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#FFFFFF" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="12" Padding="16">
+                        <StackPanel Spacing="10">
+                            <Grid>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Optional Cloud AI (BYOK — Off by default)" FontWeight="SemiBold" />
+                                    <TextBlock Text="For older PCs without enough RAM/GPU. Keys stay in Windows Credential Manager; passwords and blocked apps are always excluded." FontSize="12" Foreground="#6B7280" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <ToggleSwitch x:Name="ByokToggle" IsOn="False" OnContent="On" OffContent="Off" HorizontalAlignment="Right" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <ComboBox x:Name="ByokProviderPicker" SelectedIndex="0" Width="240">
+                                    <ComboBoxItem Content="Gemini Flash-Lite" Tag="gemini_flash_lite" />
+                                    <ComboBoxItem Content="OpenAI Nano / Mini" Tag="openai_mini" />
+                                    <ComboBoxItem Content="Claude Haiku" Tag="claude_haiku" />
+                                    <ComboBoxItem Content="Groq (Llama 3.1 8B)" Tag="groq" />
+                                    <ComboBoxItem Content="OpenAI-Compatible" Tag="openai_compatible" />
+                                </ComboBox>
+                                <TextBlock Text="Local: 0 bytes sent" Foreground="#047857" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

@@ -24,6 +24,67 @@ public struct LocalAIEngineView: View {
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
                 }
 
+                // 1-Click Local AI (Ollama — Zero Docker)
+                CardContainer {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("1-Click Local AI (Ollama — Zero Docker)")
+                                    .font(.system(size: 14, weight: .semibold))
+                                if coordinator.ollamaStatus.connected && coordinator.ollamaStatus.hasRecommendedModel {
+                                    Text("Connected — \(LocalOllamaClient.recommendedModel) ready locally (0 external bytes).")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(DesignTokens.Colors.successText)
+                                } else if coordinator.ollamaStatus.connected {
+                                    Text("Ollama running — click once to download \(LocalOllamaClient.recommendedModel) (1.4 GB).")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                                } else {
+                                    Text("Ollama not detected on this Mac. Install once for local AI rewrites, or keep using instant built-in checks.")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(DesignTokens.Colors.textSecondary)
+                                }
+                            }
+                            Spacer()
+                            Button("Recheck") {
+                                coordinator.refreshOllamaStatus()
+                            }
+                            .buttonStyle(.bordered)
+                        }
+
+                        if coordinator.ollamaStatus.connected && !coordinator.ollamaStatus.hasRecommendedModel {
+                            HStack(spacing: 10) {
+                                Button(coordinator.ollamaPulling ? "Downloading…" : "Download \(LocalOllamaClient.recommendedModel) (1.4 GB)") {
+                                    coordinator.pullRecommendedOllamaModel()
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(DesignTokens.Colors.accent)
+                                .disabled(coordinator.ollamaPulling)
+                            }
+                        } else if !coordinator.ollamaStatus.connected {
+                            HStack(spacing: 10) {
+                                if let url = URL(string: "https://ollama.com/download") {
+                                    Link("Install Ollama (Recommended)", destination: url)
+                                        .buttonStyle(.borderedProminent)
+                                        .tint(DesignTokens.Colors.accent)
+                                }
+                                Button("Bundled .gguf Engine (Coming Soon)") {}
+                                    .buttonStyle(.bordered)
+                                    .disabled(true)
+                            }
+                        }
+
+                        if coordinator.ollamaPulling || !coordinator.ollamaPullLabel.isEmpty {
+                            ProgressView(value: coordinator.ollamaPullFraction)
+                                .tint(DesignTokens.Colors.accent)
+                            Text(coordinator.ollamaPullLabel)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        }
+                    }
+                    .padding(16)
+                }
+
                 // Mode selector
                 HStack(spacing: 16) {
                     modeCard(

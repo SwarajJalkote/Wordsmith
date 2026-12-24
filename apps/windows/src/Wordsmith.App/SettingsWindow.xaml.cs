@@ -14,6 +14,7 @@ public sealed partial class SettingsWindow : Window
 {
     private readonly WtwFFIBridge _ffi;
     private readonly WindowsPrivacySettings _privacy;
+    private readonly LocalOllamaClient _ollama = new();
     private bool _loading;
 
     public SettingsWindow(WtwFFIBridge ffi, WindowsPrivacySettings? privacy = null)
@@ -35,6 +36,82 @@ public sealed partial class SettingsWindow : Window
 
         NavView.SelectedItem = NavView.MenuItems[0];
         RefreshData();
+        _ = CheckOllamaAsync();
+    }
+
+    private async Task CheckOllamaAsync()
+    {
+        OllamaStatusLabel.Text = $"Checking {LocalOllamaClient.DefaultEndpoint}…";
+        OllamaPullBtn.Visibility = Visibility.Collapsed;
+        OllamaInstallBtn.Visibility = Visibility.Collapsed;
+        BundledEngineBtn.Visibility = Visibility.Collapsed;
+
+        var status = await _ollama.ProbeAsync();
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (status.Connected && status.HasRecommendedModel)
+            {
+                OllamaStatusLabel.Text = $"● Connected — {LocalOllamaClient.RecommendedModel} ready locally (0 external bytes).";
+            }
+            else if (status.Connected)
+            {
+                var found = status.Models.Count > 0 ? $" Installed: {string.Join(", ", status.Models)}." : "";
+                OllamaStatusLabel.Text = $"● Ollama running — download {LocalOllamaClient.RecommendedModel} in 1 click.{found}";
+                OllamaPullBtn.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                OllamaStatusLabel.Text = "Ollama not detected on this PC. Install once for optional local AI rewrites — or keep using instant built-in checks.";
+                OllamaInstallBtn.Visibility = Visibility.Visible;
+                BundledEngineBtn.Visibility = Visibility.Visible;
+            }
+        });
+    }
+
+    private void OnOllamaRecheckClicked(object sender, RoutedEventArgs e) => _ = CheckOllamaAsync();
+
+    private void OnOllamaInstallClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "https://ollama.com/download",
+                UseShellExecute = true,
+            });
+        }
+        catch { }
+    }
+
+    private async void OnOllamaPullClicked(object sender, RoutedEventArgs e)
+    {
+        OllamaPullBtn.IsEnabled = false;
+        OllamaPullProgress.Visibility = Visibility.Visible;
+        OllamaPullLabel.Visibility = Visibility.Visible;
+        OllamaPullLabel.Text = $"Starting download of {LocalOllamaClient.RecommendedModel}…";
+
+        var progress = new Progress<OllamaPullProgress>(p =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                OllamaPullProgress.Value = p.Percent;
+                OllamaPullLabel.Text = $"{p.Status} ({Math.Round(p.Percent * 100)}%)";
+            });
+        });
+
+        try
+        {
+            await _ollama.PullModelAsync(LocalOllamaClient.RecommendedModel, progress);
+            await CheckOllamaAsync();
+        }
+        catch (Exception ex)
+        {
+            OllamaPullLabel.Text = $"Download failed: {ex.Message}";
+        }
+        finally
+        {
+            OllamaPullBtn.IsEnabled = true;
+        }
     }
 
     private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

@@ -56,6 +56,11 @@ public final class AppCoordinator: ObservableObject {
     /// Off-by-default BYOK cloud AI policy (API keys live in macOS Keychain via `wtw-byok`, never in `macos.toml`).
     @Published public var byokEnabled = false
     @Published public var byokProvider = "gemini_flash_lite"
+    /// Zero-Docker local Ollama auto-detection & 1-click pull state.
+    @Published public var ollamaStatus: OllamaStatusSnapshot = .checking
+    @Published public var ollamaPulling = false
+    @Published public var ollamaPullFraction: Double = 0
+    @Published public var ollamaPullLabel = ""
 
     public init(
         engineService: any EngineServiceProtocol,
@@ -404,6 +409,35 @@ public final class AppCoordinator: ObservableObject {
         config.language = (trimmed == nil || trimmed == "" || trimmed == "auto") ? nil : trimmed
         contextRouter.updateConfig(config)
         configStore.saveConfig(config)
+    }
+
+    public func refreshOllamaStatus() {
+        Task { @MainActor in
+            if let client = try? LocalOllamaClient() {
+                self.ollamaStatus = await client.probe()
+            }
+        }
+    }
+
+    public func pullRecommendedOllamaModel() {
+        guard !ollamaPulling, let client = try? LocalOllamaClient() else { return }
+        ollamaPulling = true
+        ollamaPullFraction = 0
+        ollamaPullLabel = "Starting download of \(LocalOllamaClient.recommendedModel)…"
+        Task { @MainActor in
+            defer { self.ollamaPulling = false }
+            do {
+                try await client.pullModel(LocalOllamaClient.recommendedModel) { progress in
+                    Task { @MainActor in
+                        self.ollamaPullFraction = progress.fraction
+                        self.ollamaPullLabel = "\(progress.status) (\(Int(progress.fraction * 100))%)"
+                    }
+                }
+                self.ollamaStatus = await client.probe()
+            } catch {
+                self.ollamaPullLabel = "Download failed: \(error.localizedDescription)"
+            }
+        }
     }
 
     public func setActiveLocalModel(id: String?) {
