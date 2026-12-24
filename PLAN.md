@@ -247,8 +247,8 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T11.3 — Website CI & Deployment:** Static bundler (`scripts/build-website.sh`) generating `dist/website/` (`index.html`, `app/index.html`, `packs.json`, `release.json`, `.nojekyll`) plus `.github/workflows/website.yml` wired to GitHub Releases & Pages (with artifact upload for Cloudflare Pages / Vercel).
 
 ### Going Public Checklist *(before changing repo visibility from Private → Public)*
-- [ ] Replace placeholder GitHub link `http://127.0.0.1:8080/showcase` in `apps/website/showcase.html` (Navbar, Downloads CTA, Footer) with the real public GitHub repository URL.
+- [x] Wired GitHub URL `https://github.com/SwarajJalkote/Wordsmith` (and `/releases/latest` for `#downloads`) into `apps/website/showcase.html`.
 - [ ] Replace `OWNER` placeholders in `packaging/homebrew/wordsmith.rb`, `packaging/winget/wordsmith.yaml`, and add real release URLs + SHA-256 hashes.
 - [ ] Verify `LICENSE-MIT` and `LICENSE-APACHE` files exist at the repo root and confirm zero secrets, personal paths, or internal notes exist in git history.
-- [ ] Double-check `apps/website/showcase.html` contains no internal crate names, scripts, CI status, or phase numbers.
+- [x] Double-checked `apps/website/showcase.html` contains no internal crate names, scripts, CI status, or phase numbers.
 - [ ] Enable GitHub Pages / Cloudflare Pages deployment for `dist/website/`.
