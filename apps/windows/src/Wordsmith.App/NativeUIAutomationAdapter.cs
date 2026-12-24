@@ -1,45 +1,47 @@
 #if WINDOWS
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Windows.Automation;
+using Interop.UIAutomationClient;
 using Wordsmith.Core;
 
 namespace Wordsmith.App;
 
 /// <summary>
-/// Native Windows UI Automation (`IUIAutomation` / `System.Windows.Automation`) adapter.
-/// Reads `AutomationElement.IsPasswordProperty` and foreground process name before reading text.
-/// NOTE: Must be compiled &amp; verified on Windows 11 (`windows-latest` CI).
+/// Native Windows UI Automation (`IUIAutomation` via `Interop.UIAutomationClient`) adapter.
+/// Reads `CurrentIsPassword` and foreground process name before reading text.
+/// No WPF dependency required.
 /// </summary>
 public sealed class NativeUIAutomationAdapter : IUIAutomationAdapter
 {
+    private readonly IUIAutomation _automation = new CUIAutomation8();
+
     public FocusMetadata? GetFocusedMetadata()
     {
         try
         {
-            var el = AutomationElement.FocusedElement;
+            var el = _automation.GetFocusedElement();
             if (el is null) return null;
 
-            var pid = el.Current.ProcessId;
+            var pid = el.CurrentProcessId;
             var processName = ResolveProcessName(pid);
-            var isPassword = el.Current.IsPassword;
+            var isPassword = Convert.ToBoolean(el.CurrentIsPassword);
             var isEditable =
-                el.TryGetCurrentPattern(ValuePattern.Pattern, out _) ||
-                el.TryGetCurrentPattern(TextPattern.Pattern, out _);
+                el.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) is not null ||
+                el.GetCurrentPattern(UIA_PatternIds.UIA_TextPatternId) is not null;
 
-            var rect = el.Current.BoundingRectangle;
+            var rect = el.CurrentBoundingRectangle;
             return new FocusMetadata(
                 processName,
                 pid,
                 isPassword,
                 isEditable,
-                el.Current.AutomationId ?? string.Empty,
-                rect.X,
-                rect.Y,
-                rect.Width,
-                rect.Height);
+                el.CurrentAutomationId ?? string.Empty,
+                rect.left,
+                rect.top,
+                rect.right - rect.left,
+                rect.bottom - rect.top);
         }
-        catch (ElementNotAvailableException)
+        catch (COMException)
         {
             return null;
         }
@@ -52,22 +54,20 @@ public sealed class NativeUIAutomationAdapter : IUIAutomationAdapter
 
         try
         {
-            var el = AutomationElement.FocusedElement;
-            if (el is null || el.Current.IsPassword) return null;
+            var el = _automation.GetFocusedElement();
+            if (el is null || Convert.ToBoolean(el.CurrentIsPassword)) return null;
 
-            if (el.TryGetCurrentPattern(TextPattern.Pattern, out var textObj) &&
-                textObj is TextPattern textPattern)
+            if (el.GetCurrentPattern(UIA_PatternIds.UIA_TextPatternId) is IUIAutomationTextPattern textPattern)
             {
-                return textPattern.DocumentRange.GetText(maxLength: 50_000);
+                return textPattern.DocumentRange?.GetText(50_000);
             }
 
-            if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var valObj) &&
-                valObj is ValuePattern valuePattern)
+            if (el.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) is IUIAutomationValuePattern valuePattern)
             {
-                return valuePattern.Current.Value;
+                return valuePattern.CurrentValue;
             }
         }
-        catch (ElementNotAvailableException)
+        catch (COMException)
         {
             return null;
         }

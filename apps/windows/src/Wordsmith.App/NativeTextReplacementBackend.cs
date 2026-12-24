@@ -1,13 +1,13 @@
 #if WINDOWS
 using System.Runtime.InteropServices;
-using System.Windows.Automation;
+using Interop.UIAutomationClient;
 using Wordsmith.Core;
 
 namespace Wordsmith.App;
 
 /// <summary>
-/// Windows-native `ValuePattern.SetValue` + clipboard-preserving `SendInput` fallback backend.
-/// Uses pure Win32 clipboard APIs (no WPF dependency required).
+/// Windows-native `IUIAutomationValuePattern.SetValue` + clipboard-preserving `SendInput` fallback backend.
+/// Uses `Interop.UIAutomationClient` COM interop and pure Win32 clipboard APIs (no WPF dependency required).
 /// </summary>
 public sealed class NativeTextReplacementBackend : ITextReplacementBackend
 {
@@ -18,18 +18,20 @@ public sealed class NativeTextReplacementBackend : ITextReplacementBackend
     private const uint CF_UNICODETEXT = 13;
     private const uint GMEM_MOVEABLE = 0x0002;
 
+    private readonly IUIAutomation _automation = new CUIAutomation8();
+
     public string? ReadCurrentText()
     {
         try
         {
-            var el = AutomationElement.FocusedElement;
-            if (el is null || el.Current.IsPassword) return null;
-            if (el.TryGetCurrentPattern(TextPattern.Pattern, out var tp) && tp is TextPattern textPattern)
-                return textPattern.DocumentRange.GetText(maxLength: 50_000);
-            if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vp) && vp is ValuePattern valuePattern)
-                return valuePattern.Current.Value;
+            var el = _automation.GetFocusedElement();
+            if (el is null || Convert.ToBoolean(el.CurrentIsPassword)) return null;
+            if (el.GetCurrentPattern(UIA_PatternIds.UIA_TextPatternId) is IUIAutomationTextPattern textPattern)
+                return textPattern.DocumentRange?.GetText(50_000);
+            if (el.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) is IUIAutomationValuePattern valuePattern)
+                return valuePattern.CurrentValue;
         }
-        catch (ElementNotAvailableException) { }
+        catch (COMException) { }
         return null;
     }
 
@@ -37,17 +39,16 @@ public sealed class NativeTextReplacementBackend : ITextReplacementBackend
     {
         try
         {
-            var el = AutomationElement.FocusedElement;
-            if (el is null || el.Current.IsPassword) return false;
-            if (el.TryGetCurrentPattern(ValuePattern.Pattern, out var vp) &&
-                vp is ValuePattern valuePattern &&
-                !valuePattern.Current.IsReadOnly)
+            var el = _automation.GetFocusedElement();
+            if (el is null || Convert.ToBoolean(el.CurrentIsPassword)) return false;
+            if (el.GetCurrentPattern(UIA_PatternIds.UIA_ValuePatternId) is IUIAutomationValuePattern valuePattern &&
+                !Convert.ToBoolean(valuePattern.CurrentIsReadOnly))
             {
                 valuePattern.SetValue(fullUpdatedText);
                 return true;
             }
         }
-        catch (ElementNotAvailableException) { }
+        catch (COMException) { }
         catch (InvalidOperationException) { }
         return false;
     }

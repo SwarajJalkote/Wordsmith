@@ -90,7 +90,7 @@ public sealed partial class SettingsWindow : Window
         OllamaPullLabel.Visibility = Visibility.Visible;
         OllamaPullLabel.Text = $"Starting download of {LocalOllamaClient.RecommendedModel}…";
 
-        var progress = new Progress<OllamaPullProgress>(p =>
+        var progress = new Progress<Wordsmith.Core.OllamaPullProgress>(p =>
         {
             DispatcherQueue.TryEnqueue(() =>
             {
