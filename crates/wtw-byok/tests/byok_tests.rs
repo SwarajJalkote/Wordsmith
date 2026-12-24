@@ -197,3 +197,18 @@ fn caching_budgets_cancellation_spend_cap_and_split_telemetry() {
     let serialized = serde_json::to_string(&router.privacy).unwrap();
     assert!(!serialized.contains("sk-test"));
 }
+
+#[cfg(feature = "system-https")]
+#[test]
+fn system_https_transport_validates_urls_and_formats_curl_stdin_config() {
+    use wtw_byok::{format_curl_config, validate_transport_url};
+
+    assert!(validate_transport_url("https://api.openai.com/v1/chat/completions").is_ok());
+    assert!(validate_transport_url("http://127.0.0.1:11434/v1/chat/completions").is_ok());
+    assert!(validate_transport_url("http://evil.example.com/steal").is_err());
+
+    let req = build_request(ByokProvider::OpenAiMini, None, None, "sk-stdin-only", "hi", 32).unwrap();
+    let cfg = format_curl_config(&req);
+    assert!(cfg.contains("url = \"https://api.openai.com/v1/chat/completions\""));
+    assert!(cfg.contains("header = \"Authorization: Bearer sk-stdin-only\""));
+}

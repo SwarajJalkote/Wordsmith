@@ -53,6 +53,9 @@ public final class AppCoordinator: ObservableObject {
     @Published public var hardware: HardwareProfileSchema = .unknown
     @Published public var models: [LocalModelDescriptor] = []
     @Published public var accessibilityGranted = false
+    /// Off-by-default BYOK cloud AI policy (API keys live in macOS Keychain via `wtw-byok`, never in `macos.toml`).
+    @Published public var byokEnabled = false
+    @Published public var byokProvider = "gemini_flash_lite"
 
     public init(
         engineService: any EngineServiceProtocol,
@@ -393,6 +396,13 @@ public final class AppCoordinator: ObservableObject {
 
     public func setEngineMode(_ mode: EngineModeSchema) {
         config.slm.mode = mode
+        configStore.saveConfig(config)
+    }
+
+    public func setLanguage(_ code: String?) {
+        let trimmed = code?.trimmingCharacters(in: .whitespacesAndNewlines)
+        config.language = (trimmed == nil || trimmed == "" || trimmed == "auto") ? nil : trimmed
+        contextRouter.updateConfig(config)
         configStore.saveConfig(config)
     }
 

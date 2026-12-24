@@ -130,6 +130,47 @@ public struct LocalAIEngineView: View {
                 }
                 .opacity(isHybridMode ? 1.0 : 0.48)
                 .allowsHitTesting(isHybridMode)
+
+                // Optional BYOK Cloud AI (off by default; zero outbound calls unless user opts in)
+                CardContainer {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text("Optional Cloud AI (BYOK)")
+                                        .font(.system(size: 14, weight: .semibold))
+                                    Text("Off by default")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(DesignTokens.Colors.textMuted)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(DesignTokens.Colors.sidebarBackground, in: Capsule())
+                                }
+                                Text("Bring your own fast/low-cost API key stored in macOS Keychain (com.wordsmith.byok). Password fields and blocked apps are always excluded.")
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(DesignTokens.Colors.textSecondary)
+                            }
+                            Spacer()
+                            Toggle("", isOn: $coordinator.byokEnabled)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                        }
+                        HStack(spacing: 12) {
+                            Picker("Provider", selection: $coordinator.byokProvider) {
+                                Text("Gemini Flash-Lite").tag("gemini_flash_lite")
+                                Text("OpenAI Nano / Mini").tag("openai_mini")
+                                Text("Claude Haiku").tag("claude_haiku")
+                                Text("Groq (Llama 3.1 8B)").tag("groq")
+                                Text("OpenAI-Compatible").tag("openai_compatible")
+                            }
+                            .frame(maxWidth: 260)
+                            .disabled(!coordinator.byokEnabled)
+                            Spacer()
+                            LocalOfflineBadgeView(label: "Local: 0 bytes sent")
+                        }
+                    }
+                    .padding(16)
+                }
             }
             .padding(24)
         }

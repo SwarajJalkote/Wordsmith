@@ -101,6 +101,37 @@ public struct PrivacyPermissionsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
+                // Language Routing (Phase 9)
+                CardContainer {
+                    HStack(spacing: 14) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Writing Language")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("Auto-detects English, Spanish, Mandarin Chinese, Hindi, and French offline.")
+                                .font(.system(size: 12))
+                                .foregroundStyle(DesignTokens.Colors.textSecondary)
+                        }
+                        Spacer()
+                        Picker(
+                            "Language",
+                            selection: Binding(
+                                get: { coordinator.config.language ?? "auto" },
+                                set: { coordinator.setLanguage($0) }
+                            )
+                        ) {
+                            Text("Auto-detect").tag("auto")
+                            Text("English (en)").tag("en")
+                            Text("Spanish (es)").tag("es")
+                            Text("Mandarin Chinese (zh)").tag("zh")
+                            Text("Hindi (hi)").tag("hi")
+                            Text("French (fr)").tag("fr")
+                        }
+                        .labelsHidden()
+                        .frame(width: 190)
+                    }
+                    .padding(16)
+                }
+
                 // Keyboard Shortcuts & Local Profile
                 HStack(alignment: .top, spacing: 16) {
                     CardContainer {

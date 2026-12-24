@@ -5,6 +5,11 @@ edition.workspace = true
 license.workspace = true
 description = "Optional, off-by-default BYOK cloud AI adapter with strict privacy allowlists, caching, and spend caps"
 
+[features]
+default = []
+# Opt-in concrete HTTPS transport using the host OS `curl` binary (zero extra Cargo deps).
+system-https = []
+
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true

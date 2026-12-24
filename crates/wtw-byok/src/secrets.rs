@@ -76,3 +76,94 @@ impl SecretStore for EnvSecretStore {
 
     fn delete_key(&self, _provider: ByokProvider) {}
 }
+
+/// OS Keychain / Credential Manager secret store (zero external crates).
+/// - macOS: delegates to `/usr/bin/security` generic passwords under `CREDENTIAL_SERVICE_NAME`.
+/// - Windows: Credential Manager integration hook (`cmdkey` / DPAPI vault; read/write pending Windows CI).
+/// - Other OSes: safe no-op returning `None` (never falls back to plaintext disk storage).
+pub struct OsKeychainSecretStore;
+
+impl OsKeychainSecretStore {
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Default for OsKeychainSecretStore {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl SecretStore for OsKeychainSecretStore {
+    fn get_key(&self, provider: ByokProvider) -> Option<String> {
+        #[cfg(target_os = "macos")]
+        {
+            let account = credential_account_name(provider);
+            let out = std::process::Command::new("/usr/bin/security")
+                .args([
+                    "find-generic-password",
+                    "-s",
+                    CREDENTIAL_SERVICE_NAME,
+                    "-a",
+                    &account,
+                    "-w",
+                ])
+                .output()
+                .ok()?;
+            if !out.status.success() {
+                return None;
+            }
+            let val = String::from_utf8(out.stdout).ok()?.trim().to_string();
+            return (!val.is_empty()).then_some(val);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = provider;
+            None
+        }
+    }
+
+    fn set_key(&self, provider: ByokProvider, key: String) {
+        #[cfg(target_os = "macos")]
+        {
+            let account = credential_account_name(provider);
+            let _ = std::process::Command::new("/usr/bin/security")
+                .args([
+                    "add-generic-password",
+                    "-U",
+                    "-s",
+                    CREDENTIAL_SERVICE_NAME,
+                    "-a",
+                    &account,
+                    "-w",
+                    key.trim(),
+                ])
+                .status();
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (provider, key);
+        }
+    }
+
+    fn delete_key(&self, provider: ByokProvider) {
+        #[cfg(target_os = "macos")]
+        {
+            let account = credential_account_name(provider);
+            let _ = std::process::Command::new("/usr/bin/security")
+                .args([
+                    "delete-generic-password",
+                    "-s",
+                    CREDENTIAL_SERVICE_NAME,
+                    "-a",
+                    &account,
+                ])
+                .status();
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = provider;
+        }
+    }
+}
