@@ -180,12 +180,39 @@
     .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 8px; }
     .bar-wrap { margin-top: 12px; height: 10px; background: #EEF2FF; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .roadmap-scroll {
+      max-height: 380px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     .roadmap-item {
       display: flex; align-items: flex-start; gap: 18px;
       padding: 22px 26px; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.6;
+      min-height: 92px;
     }
     .roadmap-item:last-child { border-bottom: none; }
+    .roadmap-hint {
+      text-align: center; font-size: 12px; color: var(--subtle);
+      padding: 10px 16px; border-top: 1px solid var(--border); background: var(--soft);
+    }
+    .dl-hero-card {
+      background: #fff; border: 1.5px solid rgba(79,70,229,0.28); border-radius: 18px;
+      padding: 32px; display: flex; justify-content: space-between; align-items: center;
+      gap: 24px; flex-wrap: wrap; box-shadow: 0 20px 50px -28px rgba(79,70,229,0.35);
+      margin-bottom: 24px;
+    }
+    .dl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .dl-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .dl-grid { grid-template-columns: 1fr; } }
+    .dl-tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      cursor: pointer; text-align: left; font: inherit; transition: 0.14s;
+    }
+    .dl-tile:hover { border-color: rgba(79,70,229,0.45); background: var(--soft); }
+    .dl-tile.active { border-color: var(--accent); background: var(--accent-soft); }
     .badge-done { background: rgba(16,185,129,0.12); color: var(--ok-text); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
+    .badge-next { background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
+    .badge-wip { background: rgba(217,119,6,0.12); color: #B45309; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
     .badge-plan { background: #F3F4F6; color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
     footer {
       border-top: 1px solid var(--border); padding: 52px 0; text-align: center;
@@ -206,7 +233,7 @@
         <a href="#benchmarks">Speed</a>
         <a href="#packs">Rule Packs</a>
         <a href="#roadmap">Roadmap</a>
-        <a href="#quickstart" class="btn primary sm">Run Locally →</a>
+        <a href="#downloads" class="btn primary sm">Download →</a>
       </div>
     </div>
   </nav>
@@ -260,9 +287,9 @@
     <h1>Write sharply everywhere. Without sending a single word to the cloud.</h1>
     <p>Wordsmith is a sub-millisecond deterministic writing linter with domain TOML rule packs, app-aware privacy guardrails, and optional on-device AI rewrites.</p>
     <div class="hero-cta">
-      <a href="#demo" class="btn primary">Try Interactive Demo →</a>
-      <a href="#quickstart" class="btn">Run Locally (Docker)</a>
-      <a href="#benchmarks" class="btn">View Benchmarks</a>
+      <a href="#downloads" class="btn primary">Download for Your Device →</a>
+      <a href="#demo" class="btn">Try Interactive Demo</a>
+      <a href="#roadmap" class="btn">Roadmap</a>
     </div>
 
     <div class="demo-card" id="demo">
@@ -362,32 +389,14 @@
   </section>
   </div>
 
-  <div class="band tint" id="quickstart">
+  <div class="band tint" id="downloads">
   <section class="container">
-    <span class="sec-kicker">Get Started</span>
-    <h2>Run Wordsmith Locally</h2>
-    <p class="lead">This showcase page is 100% static and makes zero server requests. Run the full local app + Ollama model on your own machine:</p>
-    <div class="feature" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
-      <code class="mono" style="font-size:15px;color:var(--ink);">docker compose up</code>
-      <button id="copy-compose" class="btn sm">Copy Command</button>
-    </div>
-    <div class="steps-grid">
-      <div class="feature">
-        <span class="step-num">1</span>
-        <h3>Start local stack</h3>
-        <p>Brings up <code>wtw-sandbox</code>, local Ollama (<code>qwen3:1.7b</code>), and self-signed HTTPS bound to <code>127.0.0.1</code> only.</p>
-      </div>
-      <div class="feature">
-        <span class="step-num">2</span>
-        <h3>Open the web app</h3>
-        <p>Visit <code>http://127.0.0.1:8080/app</code> (or <code>:8443/app</code>). Dictionary, stats, and history persist in <code>wtw-data</code>.</p>
-      </div>
-      <div class="feature">
-        <span class="step-num">3</span>
-        <h3>Stop anytime</h3>
-        <p>Press <code>Ctrl+C</code> to stop all containers cleanly; run <code>docker compose down</code> when done.</p>
-      </div>
-    </div>
+    <span class="sec-kicker">Downloads</span>
+    <h2>Get Wordsmith for your device</h2>
+    <p class="lead">Auto-detected from your browser (zero tracking, no server request). Choose any platform below to see release status and install options.</p>
+    <div class="dl-hero-card" id="dl-featured"></div>
+    <div class="dl-grid" id="dl-tiles"></div>
+    <div id="dl-note" style="margin-top:16px;font-size:13px;color:var(--muted);"></div>
   </section>
   </div>
 
@@ -395,13 +404,19 @@
   <section class="container">
     <span class="sec-kicker">Roadmap</span>
     <h2>Roadmap</h2>
-    <p class="lead">Phases 0–7, 9, 10, and 11 are implemented and verified with automated tests. Phase 8 awaits Windows CI.</p>
+    <p class="lead">Core engine, top 5 languages, BYOK adapter, and static site are verified. Device-specific native releases are shipping next.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">41+ Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 9 — Multi-Language Support (Top 5 Languages)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with offline detection &amp; UTF-16 regression tests</div></div></div>
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;"><code>wtw-byok</code>: off-by-default adapter (Flash-Lite, mini/nano, Haiku, Groq), cache, spend caps &amp; split telemetry</div></div></div>
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Showcase Website, Local Web App &amp; Static Build CI</strong><div style="color:var(--muted);font-size:13px;">Static GitHub Pages showcase + local Docker Compose stack (<code>wtw-core</code> + <code>qwen3:1.7b</code>)</div></div></div>
-      <div class="roadmap-item"><span class="badge-plan">CI Pending</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;">Scaffolded: <code>wtw_ffi.dll</code>, UIA guard, replacement, WinUI 3 shell, MSIX/<code>winget</code> (pending <code>windows-latest</code> CI)</div></div></div>
+      <div class="roadmap-scroll">
+        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS UI, SLM, LSP/WASM &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">41+ Rust tests · 29/29 Swift tests · Live Rust ↔ Swift C ABI round-trip verified</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 9 — Multi-Language Support (Top 5 Languages)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with offline detection &amp; UTF-16 regression tests</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;"><code>wtw-byok</code>: off-by-default adapter (Flash-Lite, mini/nano, Haiku, Groq), Keychain, cache &amp; spend caps</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Static Showcase Website &amp; Release CI</strong><div style="color:var(--muted);font-size:13px;">100% static GitHub Pages / Cloudflare / Vercel bundle (0 API calls) + interactive demo simulator</div></div></div>
+        <div class="roadmap-item"><span class="badge-next">Next</span><div><strong>macOS Native App — Signed &amp; Notarized <code>v0.1.0</code></strong><div style="color:var(--muted);font-size:13px;">Real-app AX QA (Mail, Slack, Notes, Word), Developer ID signing, notarization &amp; Homebrew cask</div></div></div>
+        <div class="roadmap-item"><span class="badge-wip">In Progress</span><div><strong>Windows 11 Native App — WinUI 3 &amp; UI Automation</strong><div style="color:var(--muted);font-size:13px;"><code>wtw_ffi.dll</code>, <code>IsPassword</code> guard, <code>WS_EX_NOACTIVATE</code> overlay, MSIX installer &amp; <code>winget</code> manifest</div></div></div>
+        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Android App — Kotlin / Compose + IME &amp; Accessibility</strong><div style="color:var(--muted);font-size:13px;">Native offline <code>wtw-core</code> library, system-wide suggestions, APK &amp; Play Store release</div></div></div>
+        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>iOS / iPadOS App — SwiftUI + Custom Keyboard Extension</strong><div style="color:var(--muted);font-size:13px;">Native <code>wtw-core</code> XCFramework, custom offline keyboard &amp; App Store release</div></div></div>
+      </div>
+      <div class="roadmap-hint">Scroll to view all 8 milestones ↓</div>
     </div>
   </section>
   </div>
@@ -535,14 +550,135 @@
 
     renderDemo();
 
-    document.getElementById("copy-compose").onclick = async () => {
-      const btn = document.getElementById("copy-compose");
-      try {
-        await navigator.clipboard.writeText("docker compose up");
-        btn.textContent = "Copied!";
-        setTimeout(() => { btn.textContent = "Copy Command"; }, 1400);
-      } catch (_) {}
-    };
+    // Industry-standard client-side OS/architecture detection (userAgentData -> userAgent/platform fallback).
+    const PLATFORMS = [
+      {
+        id: "macos",
+        name: "macOS",
+        short: "macOS 14+",
+        badge: "Next Release",
+        badgeClass: "badge-next",
+        cta: "Download for macOS (v0.1.0)",
+        detail: "Apple Silicon & Intel · Native SwiftUI overlay · 0 bytes sent",
+        command: "./scripts/package-macos.sh",
+        note: "Signed & notarized v0.1.0 DMG/ZIP coming next. Build locally today with ./scripts/package-macos.sh or ./scripts/run-macos.sh."
+      },
+      {
+        id: "windows",
+        name: "Windows 11",
+        short: "x64 / ARM64",
+        badge: "In Progress",
+        badgeClass: "badge-wip",
+        cta: "Download for Windows 11",
+        detail: "WinUI 3 + UI Automation · MSIX & winget planned",
+        command: "./scripts/package-windows.ps1 -Platform x64",
+        note: "Scaffolded in apps/windows/ and pending windows-latest CI verification + Authenticode signing."
+      },
+      {
+        id: "linux",
+        name: "Linux",
+        short: "CLI / VS Code",
+        badge: "CLI Ready",
+        badgeClass: "badge-done",
+        cta: "Get Wordsmith CLI for Linux",
+        detail: "Zero-dependency Rust CLI (wtw) + LSP server + Docker",
+        command: "cargo build --release -p wtw-cli",
+        note: "Native desktop overlay is not planned yet; CLI, VS Code LSP extension, and Docker work today."
+      },
+      {
+        id: "android",
+        name: "Android",
+        short: "Planned",
+        badge: "Planned",
+        badgeClass: "badge-plan",
+        cta: "Wordsmith for Android (Coming Soon)",
+        detail: "Kotlin / Compose + offline IME / Accessibility service",
+        command: "docker compose up",
+        note: "Native Android APK is on the roadmap. Today you can access the web app over trusted local Wi-Fi."
+      },
+      {
+        id: "ios",
+        name: "iOS / iPadOS",
+        short: "Planned",
+        badge: "Planned",
+        badgeClass: "badge-plan",
+        cta: "Wordsmith for iOS (Coming Soon)",
+        detail: "SwiftUI + custom offline keyboard extension",
+        command: "docker compose up",
+        note: "Native iOS app is on the roadmap. Today you can access the web app over trusted local Wi-Fi."
+      }
+    ];
+
+    function detectPlatform() {
+      const uad = navigator.userAgentData;
+      const ua = (navigator.userAgent || "").toLowerCase();
+      const plat = ((uad && uad.platform) || navigator.platform || "").toLowerCase();
+      const isIPadOS = plat.includes("mac") && navigator.maxTouchPoints > 1;
+      let id = "macos";
+      if (/iphone|ipad|ipod/.test(ua) || isIPadOS) id = "ios";
+      else if (/android/.test(ua)) id = "android";
+      else if (plat.includes("win") || ua.includes("windows")) id = "windows";
+      else if (plat.includes("mac") || ua.includes("macintosh")) id = "macos";
+      else if (plat.includes("linux") || ua.includes("linux")) id = "linux";
+
+      let arch = "";
+      if (id === "macos") {
+        arch = (ua.includes("arm") || ua.includes("aarch64") || (uad && uad.platform === "macOS")) ? "Apple Silicon / Intel" : "Intel";
+      } else if (id === "windows") {
+        arch = /arm64|aarch64/.test(ua) ? "ARM64" : "x64";
+      }
+      return { id, arch };
+    }
+
+    const detected = detectPlatform();
+    let selectedPlatformId = detected.id;
+
+    function renderDownloads() {
+      const p = PLATFORMS.find((x) => x.id === selectedPlatformId) || PLATFORMS[0];
+      const isDetected = p.id === detected.id;
+      const archLabel = isDetected && detected.arch ? ` · ${detected.arch}` : "";
+      document.getElementById("dl-featured").innerHTML = `
+        <div style="max-width:600px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+            <span class="${p.badgeClass}">${p.badge}</span>
+            ${isDetected ? `<span style="font-size:12px;color:var(--ok-text);font-weight:600;">● Detected for this device${archLabel}</span>` : ""}
+          </div>
+          <h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.015em;">Wordsmith for ${p.name}</h3>
+          <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">${p.detail}</p>
+          <div class="mono" style="font-size:12px;color:var(--ink);background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:7px 11px;display:inline-block;">${p.command}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:220px;">
+          <button id="dl-copy-btn" class="btn primary" style="justify-content:center;">Copy Build / Setup Command</button>
+          <span style="font-size:11px;color:var(--subtle);text-align:center;">${p.short} · No account required</span>
+        </div>
+      `;
+      document.getElementById("dl-note").textContent = p.note;
+
+      document.getElementById("dl-copy-btn").onclick = async () => {
+        const btn = document.getElementById("dl-copy-btn");
+        try {
+          await navigator.clipboard.writeText(p.command);
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = "Copy Build / Setup Command"; }, 1400);
+        } catch (_) {}
+      };
+
+      const tiles = document.getElementById("dl-tiles");
+      tiles.innerHTML = PLATFORMS.map((item) => `
+        <button class="dl-tile${item.id === selectedPlatformId ? " active" : ""}" data-dl-id="${item.id}">
+          <div style="font-weight:600;font-size:14px;color:var(--ink);margin-bottom:4px;">${item.name}</div>
+          <div style="font-size:12px;color:var(--muted);">${item.badge}${item.id === detected.id ? " · This device" : ""}</div>
+        </button>
+      `).join("");
+      tiles.querySelectorAll("[data-dl-id]").forEach((el) => {
+        el.onclick = () => {
+          selectedPlatformId = el.dataset.dlId;
+          renderDownloads();
+        };
+      });
+    }
+
+    renderDownloads();
   </script>
 </body>
 </html>
