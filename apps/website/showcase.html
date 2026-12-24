@@ -130,8 +130,12 @@
         linear-gradient(180deg, #F4F7FF 0%, #FFFFFF 100%);
       background-size: 24px 24px, auto;
     }
-    section { padding: 112px 0; }
-    @media (max-width: 860px) { section { padding: 76px 0; } }
+    section { padding: 100px 0; }
+    section.container { padding: 100px 32px; }
+    @media (max-width: 860px) {
+      section { padding: 68px 0; }
+      section.container { padding: 68px 24px; }
+    }
     .sec-kicker {
       display: inline-block;
       font-family: var(--mono);
@@ -406,6 +410,7 @@
     <div class="container">
       <strong>Wordsmith</strong> · Zero-telemetry local writing assistant · 100% static showcase (0 API calls)
       <div style="margin-top:6px;font-size:12px;">System-wide checking runs in the desktop app. Run <code>docker compose up</code> locally for the full interactive web app and Ollama model.</div>
+      <div style="margin-top:12px;font-size:13px;color:var(--ink);font-weight:500;">Made with ❤️ from India</div>
     </div>
   </footer>
 
