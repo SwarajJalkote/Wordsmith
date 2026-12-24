@@ -27,10 +27,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       color: var(--ink);
       background: #FFFFFF;
-      line-height: 1.55;
+      line-height: 1.68;
     }
     a { color: inherit; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
     nav {
       position: sticky; top: 0; z-index: 20;
       background: rgba(255,255,255,0.82); backdrop-filter: blur(18px);
@@ -59,41 +59,41 @@
     .btn.sm { padding: 7px 13px; font-size: 13px; }
 
     /* Hero */
-    .hero { text-align: center; padding: 78px 0 56px; }
+    .hero { text-align: center; padding: 108px 0 96px; }
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
-      color: var(--ok-text); background: rgba(16,185,129,0.12); margin-bottom: 22px;
+      padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--ok-text); background: rgba(16,185,129,0.12); margin-bottom: 28px;
     }
-    h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.025em; margin: 0 auto 18px; max-width: 780px; }
-    .hero p { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
-    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.14; letter-spacing: -0.025em; margin: 0 auto 24px; max-width: 800px; }
+    .hero p { font-size: 18px; line-height: 1.7; color: var(--muted); max-width: 650px; margin: 0 auto 40px; }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
     /* Interactive Demo Card */
     .demo-card {
-      margin-top: 48px; text-align: left;
-      background: #fff; border: 1px solid var(--border); border-radius: 16px;
-      box-shadow: 0 28px 70px -24px rgba(17,24,39,0.22); overflow: hidden;
+      margin-top: 68px; text-align: left;
+      background: #fff; border: 1px solid var(--border); border-radius: 18px;
+      box-shadow: 0 28px 70px -24px rgba(17,24,39,0.2); overflow: hidden;
     }
     .demo-bar {
-      height: 44px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      height: 48px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
       background: var(--soft); border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted);
     }
     .lights { display: flex; gap: 7px; }
     .lights span { width: 11px; height: 11px; border-radius: 50%; }
-    .demo-body { padding: 24px; display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
-    @media (max-width: 860px) { .demo-body { grid-template-columns: 1fr; } }
-    .mini-text { font-size: 16px; line-height: 1.9; }
+    .demo-body { padding: 36px; display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+    @media (max-width: 860px) { .demo-body { grid-template-columns: 1fr; padding: 24px; gap: 24px; } }
+    .mini-text { font-size: 17px; line-height: 2.05; }
     .hl-err { text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; border-radius: 4px; padding: 1px 2px; transition: background 0.15s; }
     .hl-clr { text-decoration: underline dotted var(--clr); text-underline-offset: 4px; text-decoration-thickness: 2px; background: rgba(217,119,6,0.08); border-radius: 4px; padding: 1px 2px; cursor: pointer; transition: background 0.15s; }
     .hl-err:hover, .hl-err.sel { background: rgba(220,38,38,0.12); }
     .hl-clr:hover, .hl-clr.sel { background: rgba(217,119,6,0.2); }
-    .hl-fixed { background: rgba(16,185,129,0.14); color: var(--ok-text); border-radius: 4px; padding: 1px 3px; font-weight: 500; transition: background 0.25s; }
-    .demo-issue { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 12px; transition: 0.12s; }
+    .hl-fixed { background: rgba(16,185,129,0.14); color: var(--ok-text); border-radius: 4px; padding: 1px 4px; font-weight: 500; transition: background 0.25s; }
+    .demo-issue { padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 12px; line-height: 1.5; transition: 0.12s; }
     .demo-issue:hover, .demo-issue.sel { border-color: var(--accent); background: var(--accent-soft); }
     .demo-issue.done { opacity: 0.55; background: var(--soft); }
     .mini-panel {
-      background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13px;
+      background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 18px; font-size: 13px;
     }
 
     /* Sections — alternating bands with crisp dividers & breathing room */
@@ -130,7 +130,8 @@
         linear-gradient(180deg, #F4F7FF 0%, #FFFFFF 100%);
       background-size: 24px 24px, auto;
     }
-    section { padding: 84px 0; }
+    section { padding: 112px 0; }
+    @media (max-width: 860px) { section { padding: 76px 0; } }
     .sec-kicker {
       display: inline-block;
       font-family: var(--mono);
@@ -140,51 +141,51 @@
       text-transform: uppercase;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
-    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
     @media (max-width: 860px) { .steps-grid { grid-template-columns: 1fr; } }
     .step-num {
-      width: 24px; height: 24px; border-radius: 999px;
+      width: 26px; height: 26px; border-radius: 999px;
       background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
-      display: inline-grid; place-items: center; margin-bottom: 8px;
+      display: inline-grid; place-items: center; margin-bottom: 12px;
     }
-    h2 { font-size: 32px; letter-spacing: -0.02em; margin: 0 0 10px; }
-    .lead { font-size: 16px; color: var(--muted); margin: 0 0 36px; max-width: 640px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    h2 { font-size: clamp(28px, 3.2vw, 36px); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 16px; }
+    .lead { font-size: 17px; line-height: 1.7; color: var(--muted); margin: 0 0 52px; max-width: 650px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
     @media (max-width: 860px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     .feature {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 28px;
     }
-    .feature h3 { font-size: 16px; margin: 10px 0 6px; }
-    .feature p { font-size: 14px; color: var(--muted); margin: 0; }
+    .feature h3 { font-size: 17px; line-height: 1.35; margin: 14px 0 10px; }
+    .feature p { font-size: 14px; line-height: 1.65; color: var(--muted); margin: 0; }
     .icon-box {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 40px; height: 40px; border-radius: 10px;
       background: var(--accent-soft); color: var(--accent);
-      display: grid; place-items: center; font-weight: 700;
+      display: grid; place-items: center; font-weight: 700; font-size: 16px;
     }
-    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
     @media (max-width: 800px) { .metric-row { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; text-align: center;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 28px 22px; text-align: center;
     }
-    .stat-val { font-size: 30px; font-weight: 700; font-family: var(--mono); color: var(--accent); }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .bar-wrap { margin-top: 10px; height: 10px; background: #EEF2FF; border-radius: 999px; overflow: hidden; }
+    .stat-val { font-size: 32px; font-weight: 700; font-family: var(--mono); color: var(--accent); }
+    .stat-lbl { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .bar-wrap { margin-top: 12px; height: 10px; background: #EEF2FF; border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
     .roadmap-item {
-      display: flex; align-items: flex-start; gap: 14px;
-      padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 14px;
+      display: flex; align-items: flex-start; gap: 18px;
+      padding: 22px 26px; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.6;
     }
     .roadmap-item:last-child { border-bottom: none; }
-    .badge-done { background: rgba(16,185,129,0.12); color: var(--ok-text); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-    .badge-plan { background: #F3F4F6; color: var(--muted); padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .badge-done { background: rgba(16,185,129,0.12); color: var(--ok-text); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
+    .badge-plan { background: #F3F4F6; color: var(--muted); padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; margin-top: 2px; }
     footer {
-      border-top: 1px solid var(--border); padding: 34px 0; text-align: center;
-      font-size: 13px; color: var(--muted); background: #fff;
+      border-top: 1px solid var(--border); padding: 52px 0; text-align: center;
+      font-size: 13px; line-height: 1.8; color: var(--muted); background: #fff;
     }
     .mono { font-family: var(--mono); }
   </style>
@@ -277,7 +278,7 @@
             <span id="demo-count">5 issues caught</span>
             <span style="color:var(--ok-text);font-size:12px;">0 API calls</span>
           </div>
-          <div id="demo-issues" style="display:grid;gap:6px;margin-bottom:12px;"></div>
+          <div id="demo-issues" style="display:grid;gap:10px;margin-bottom:16px;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="demo-fix-all" class="btn primary sm" style="flex:1;justify-content:center;">Simulate Fix All →</button>
             <button id="demo-reset" class="btn sm">Reset</button>
@@ -333,7 +334,7 @@
     <span class="sec-kicker">Performance</span>
     <h2>Measured Performance (Release Build)</h2>
     <p class="lead">Actual benchmarks from <code>./scripts/profile-bench.sh</code> across all 7 embedded TOML rule packs.</p>
-    <div class="metric-row" style="margin-bottom:20px;">
+    <div class="metric-row" style="margin-bottom:28px;">
       <div class="stat-card"><div class="stat-val">0.33ms</div><div class="stat-lbl">p50 · 1,000 words</div></div>
       <div class="stat-card"><div class="stat-val">1.65ms</div><div class="stat-lbl">p50 · 5,000 words</div></div>
       <div class="stat-card"><div class="stat-val">0 bytes</div><div class="stat-lbl">Sent to the cloud</div></div>
@@ -342,7 +343,7 @@
     <div class="feature">
       <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>1,000 words · 7 packs · 240 diagnostics</strong><span class="mono">0.33ms / 5.0ms budget (15× faster)</span></div>
       <div class="bar-wrap"><div class="bar-fill" style="width:7%;"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:16px;"><strong>5,000 words · 7 packs · 1,200 diagnostics</strong><span class="mono">1.65ms / 5.0ms budget (3× faster)</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:24px;"><strong>5,000 words · 7 packs · 1,200 diagnostics</strong><span class="mono">1.65ms / 5.0ms budget (3× faster)</span></div>
       <div class="bar-wrap"><div class="bar-fill" style="width:33%;"></div></div>
     </div>
   </section>
