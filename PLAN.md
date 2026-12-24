@@ -245,3 +245,10 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T11.1 — Product Website (`apps/website/showcase.html`):** Single-page showcase site served at `/` matching `uxpilot/` design tokens (live `wtw-core` demo, privacy guarantees, measured benchmarks, 7 packs overview, roadmap, CTA to `/app`).
 - [x] **T11.2 — Full Local Web App (`apps/website/app.html`):** Complete interactive web app served at `/app` backed by stateful `wtw-sandbox` (`wtw-core` + local Ollama `qwen3:1.7b`) inside Docker Compose — covering Check & Fix Text (with custom dictionary protection & 5 grammar/tone modes), Overview & Fix History, Rule Packs + TOML import + Scratchpad, live Local AI Engine status, Custom Dictionary + TOML/text import-export, persistent `wtw-data` volume storage, and internal auto-refresh.
 - [x] **T11.3 — Website CI & Deployment:** Static bundler (`scripts/build-website.sh`) generating `dist/website/` (`index.html`, `app/index.html`, `packs.json`, `release.json`, `.nojekyll`) plus `.github/workflows/website.yml` wired to GitHub Releases & Pages (with artifact upload for Cloudflare Pages / Vercel).
+
+### Going Public Checklist *(before changing repo visibility from Private → Public)*
+- [ ] Replace placeholder GitHub link `http://127.0.0.1:8080/showcase` in `apps/website/showcase.html` (Navbar, Downloads CTA, Footer) with the real public GitHub repository URL.
+- [ ] Replace `OWNER` placeholders in `packaging/homebrew/wordsmith.rb`, `packaging/winget/wordsmith.yaml`, and add real release URLs + SHA-256 hashes.
+- [ ] Verify `LICENSE-MIT` and `LICENSE-APACHE` files exist at the repo root and confirm zero secrets, personal paths, or internal notes exist in git history.
+- [ ] Double-check `apps/website/showcase.html` contains no internal crate names, scripts, CI status, or phase numbers.
+- [ ] Enable GitHub Pages / Cloudflare Pages deployment for `dist/website/`.

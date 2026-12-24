@@ -231,8 +231,9 @@
       <div class="nav-links">
         <a href="#features">Features</a>
         <a href="#benchmarks">Speed</a>
-        <a href="#packs">Rule Packs</a>
+        <a href="#packs">Languages</a>
         <a href="#roadmap">Roadmap</a>
+        <a href="http://127.0.0.1:8080/showcase">GitHub</a>
         <a href="#downloads" class="btn primary sm">Download →</a>
       </div>
     </div>
@@ -260,9 +261,9 @@
         <circle cx="96" cy="264" r="6" />
         <circle cx="96" cy="358" r="6" fill="#ECFDF5" stroke="#10B981" stroke-opacity="0.4" />
       </g>
-      <text x="114" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.35">main</text>
+      <text x="114" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.35">open source</text>
       <text x="166" y="224" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.32">MIT / Apache-2.0</text>
-      <text x="114" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#047857" fill-opacity="0.38">0 bytes outbound</text>
+      <text x="114" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#047857" fill-opacity="0.38">0 bytes uploaded</text>
 
       <!-- Local-first shield / lock circuit motif (right) -->
       <g stroke="#10B981" stroke-opacity="0.24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -273,19 +274,19 @@
         <path d="M1320 256 V324 H1238" stroke-opacity="0.16" stroke-width="1.5" />
       </g>
       <circle cx="1238" cy="324" r="5" fill="#ECFDF5" stroke="#10B981" stroke-opacity="0.35" stroke-width="2" />
-      <text x="1220" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#047857" fill-opacity="0.38">127.0.0.1 · on-device</text>
-      <text x="1208" y="346" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.32">no cloud · no telemetry</text>
+      <text x="1220" y="110" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#047857" fill-opacity="0.38">100% on-device</text>
+      <text x="1208" y="346" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.32">no cloud · no tracking</text>
 
-      <!-- Subtle floating code tokens echoing open-source Rust/TOML core -->
-      <text x="275" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.22">[pack] rules.toml</text>
-      <text x="1028" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#047857" fill-opacity="0.24">&lt;1ms local lint</text>
-      <text x="255" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.18">fn lint(text: &amp;str)</text>
-      <text x="1065" y="372" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.18">git clone · local</text>
+      <!-- Subtle floating ambient words -->
+      <text x="275" y="138" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.22">private by design</text>
+      <text x="1028" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#047857" fill-opacity="0.24">instant offline checks</text>
+      <text x="255" y="378" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.18">zero subscriptions</text>
+      <text x="1065" y="372" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#4F46E5" fill-opacity="0.18">5 languages</text>
     </svg>
   <header class="hero container">
-    <div class="eyebrow">● 100% Local · 0 Bytes Sent · Rust Core</div>
+    <div class="eyebrow">● 100% Local · Private by Design · Free &amp; Open Source</div>
     <h1>Write sharply everywhere. Without sending a single word to the cloud.</h1>
-    <p>Wordsmith is a sub-millisecond deterministic writing linter with domain TOML rule packs, app-aware privacy guardrails, and optional on-device AI rewrites.</p>
+    <p>Wordsmith catches grammar, spelling, and clarity issues right on your device—with custom style guides, built-in privacy protection, and optional on-device AI rewrites.</p>
     <div class="hero-cta">
       <a href="#downloads" class="btn primary">Download for Your Device →</a>
       <a href="#demo" class="btn">Try Interactive Demo</a>
@@ -299,19 +300,19 @@
           <span style="background:#FEBC2E"></span>
           <span style="background:#28C840"></span>
         </div>
-        <span>Re: Q3 launch timeline — Interactive client-side simulation</span>
-        <span class="mono" id="demo-lat">0.33ms</span>
+        <span>Re: Q3 launch timeline — Interactive demo</span>
+        <span class="mono" id="demo-lat">&lt;1ms</span>
       </div>
       <div class="demo-body">
         <div class="mini-text" id="demo-doc"></div>
         <div class="mini-panel">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600;">
             <span id="demo-count">5 issues caught</span>
-            <span style="color:var(--ok-text);font-size:12px;">0 API calls</span>
+            <span style="color:var(--ok-text);font-size:12px;">100% Local</span>
           </div>
           <div id="demo-issues" style="display:grid;gap:10px;margin-bottom:16px;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="demo-fix-all" class="btn primary sm" style="flex:1;justify-content:center;">Simulate Fix All →</button>
+            <button id="demo-fix-all" class="btn primary sm" style="flex:1;justify-content:center;">Fix All Issues →</button>
             <button id="demo-reset" class="btn sm">Reset</button>
           </div>
         </div>
@@ -322,39 +323,39 @@
 
   <div class="band alt" id="features">
   <section class="container">
-    <span class="sec-kicker">Capabilities</span>
-    <h2>Built for speed, privacy, and real writing workflows</h2>
-    <p class="lead">Every feature—overlay inspector, rule packs, app routing, custom dictionary, local SLM runtime, and telemetry—runs on your machine with zero cloud dependencies.</p>
+    <span class="sec-kicker">Features</span>
+    <h2>Built for speed, privacy, and everyday writing</h2>
+    <p class="lead">Everything—suggestions, style guides, personal dictionary, optional AI rewrites, and insights—runs privately on your device.</p>
     <div class="grid-3">
       <div class="feature">
         <div class="icon-box">⚡</div>
-        <h3>Sub-Millisecond Rust Core</h3>
-        <p>Compiled <code>RegexSet</code> pre-filtering with UTF-8 + UTF-16 span mapping across emojis, code blocks, and URLs.</p>
+        <h3>Instant Local Checking</h3>
+        <p>Suggestions appear as you pause typing—smooth even on long emails, essays, and documents, with code and links skipped automatically.</p>
       </div>
       <div class="feature">
         <div class="icon-box">⛨</div>
-        <h3>Strict Privacy Guardrails</h3>
-        <p>Hard-blocked password managers (1Password, Bitwarden, Keychain), shielded terminals, and <code>AXSecureTextField</code> auto-pause.</p>
+        <h3>Built-In Privacy Protection</h3>
+        <p>Automatically pauses on password fields, password managers, and terminals. Your words never leave your device.</p>
       </div>
       <div class="feature">
         <div class="icon-box">▤</div>
-        <h3>App-Aware TOML Rule Packs</h3>
-        <p>Automatically switches rules between Slack, Mail, Obsidian, Legal docs, and AI prompts—and imports custom team TOML packs.</p>
+        <h3>Smart Style Guides</h3>
+        <p>Automatically adapts between casual chat, email, technical docs, academic writing, legal drafts, and AI prompts.</p>
       </div>
       <div class="feature">
         <div class="icon-box">✦</div>
-        <h3>Optional On-Device SLM</h3>
-        <p>Lazy-loaded quantized local models (Qwen 2.5, Phi-4 Mini, SmolLM2) behind <code>wtw-slm</code> for offline <code>⌘⇧K</code> rewrites.</p>
+        <h3>Optional On-Device AI</h3>
+        <p>Tighten sentences, adjust tone, or fix tricky phrasing offline using lightweight local models whenever you ask.</p>
       </div>
       <div class="feature">
         <div class="icon-box">⇄</div>
-        <h3>Editor &amp; Browser Ready</h3>
-        <p>Ships with <code>wtw-cli</code>, zero-dependency <code>wtw-lsp</code> for VS Code, <code>wtw-wasm</code>, and MV3 browser extension scaffold.</p>
+        <h3>Personal Dictionary</h3>
+        <p>Teach Wordsmith your team's product names, jargon, and preferences so valid words are never flagged again.</p>
       </div>
       <div class="feature">
         <div class="icon-box">◉</div>
-        <h3>Local-Only Insights</h3>
-        <p>Overview dashboard tracks words checked, acceptance rate, p99 latency, top rules, and dictionary suggestions with <code>0 bytes sent</code>.</p>
+        <h3>Private Writing Insights</h3>
+        <p>See how your writing improves over time with local-only stats—no accounts, no analytics, and no tracking.</p>
       </div>
     </div>
   </section>
@@ -363,18 +364,18 @@
   <div class="band" id="benchmarks">
   <section class="container">
     <span class="sec-kicker">Performance</span>
-    <h2>Measured Performance (Release Build)</h2>
-    <p class="lead">Actual benchmarks from <code>./scripts/profile-bench.sh</code> across all 7 embedded TOML rule packs.</p>
+    <h2>Fast enough to feel invisible</h2>
+    <p class="lead">Designed to stay out of your way—whether you're replying to a quick message or polishing a 5,000-word report.</p>
     <div class="metric-row" style="margin-bottom:28px;">
-      <div class="stat-card"><div class="stat-val">0.33ms</div><div class="stat-lbl">p50 · 1,000 words</div></div>
-      <div class="stat-card"><div class="stat-val">1.65ms</div><div class="stat-lbl">p50 · 5,000 words</div></div>
+      <div class="stat-card"><div class="stat-val">&lt;1ms</div><div class="stat-lbl">Typical 1,000-word check</div></div>
+      <div class="stat-card"><div class="stat-val">1.6ms</div><div class="stat-lbl">5,000-word document</div></div>
       <div class="stat-card"><div class="stat-val">0 bytes</div><div class="stat-lbl">Sent to the cloud</div></div>
-      <div class="stat-card"><div class="stat-val">3.3 MB</div><div class="stat-lbl">Release CLI binary</div></div>
+      <div class="stat-card"><div class="stat-val">100%</div><div class="stat-lbl">Works offline</div></div>
     </div>
     <div class="feature">
-      <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>1,000 words · 7 packs · 240 diagnostics</strong><span class="mono">0.33ms / 5.0ms budget (15× faster)</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>1,000-word email or doc</strong><span class="mono">0.33ms — instant to the eye</span></div>
       <div class="bar-wrap"><div class="bar-fill" style="width:7%;"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:24px;"><strong>5,000 words · 7 packs · 1,200 diagnostics</strong><span class="mono">1.65ms / 5.0ms budget (3× faster)</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:24px;"><strong>5,000-word report</strong><span class="mono">1.65ms — zero typing lag</span></div>
       <div class="bar-wrap"><div class="bar-fill" style="width:33%;"></div></div>
     </div>
   </section>
@@ -382,9 +383,9 @@
 
   <div class="band alt" id="packs">
   <section class="container">
-    <span class="sec-kicker">Rule Packs</span>
-    <h2>11 Embedded Domain &amp; Language Packs</h2>
-    <p class="lead">7 English domain packs + Spanish, Mandarin Chinese, Hindi, and French — compiled directly into the Rust core (59 rules, zero network fetch).</p>
+    <span class="sec-kicker">Languages &amp; Style Guides</span>
+    <h2>Built for how you write—in 5 languages</h2>
+    <p class="lead">Switch between writing styles automatically, with offline detection for English, Spanish, Mandarin Chinese, Hindi, and French.</p>
     <div class="grid-3" id="showcase-packs"></div>
   </section>
   </div>
@@ -393,7 +394,7 @@
   <section class="container">
     <span class="sec-kicker">Downloads</span>
     <h2>Get Wordsmith for your device</h2>
-    <p class="lead">Auto-detected from your browser (zero tracking, no server request). Choose any platform below to see release status and install options.</p>
+    <p class="lead">We've highlighted the version for your device automatically. Browse all upcoming native apps below.</p>
     <div class="dl-hero-card" id="dl-featured"></div>
     <div class="dl-grid" id="dl-tiles"></div>
     <div id="dl-note" style="margin-top:16px;font-size:13px;color:var(--muted);"></div>
@@ -403,18 +404,18 @@
   <div class="band" id="roadmap">
   <section class="container">
     <span class="sec-kicker">Roadmap</span>
-    <h2>Roadmap</h2>
-    <p class="lead">Core engine, top 5 languages, BYOK adapter, and static site are verified. Device-specific native releases are shipping next.</p>
+    <h2>Where we're headed</h2>
+    <p class="lead">Our local engine and multi-language packs are ready. Device-specific native apps are rolling out next.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
       <div class="roadmap-scroll">
-        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS UI, SLM, LSP/WASM &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">41+ Rust tests · 29/29 Swift tests · Live Rust ↔ Swift C ABI round-trip verified</div></div></div>
-        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 9 — Multi-Language Support (Top 5 Languages)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with offline detection &amp; UTF-16 regression tests</div></div></div>
-        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;"><code>wtw-byok</code>: off-by-default adapter (Flash-Lite, mini/nano, Haiku, Groq), Keychain, cache &amp; spend caps</div></div></div>
-        <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Static Showcase Website &amp; Release CI</strong><div style="color:var(--muted);font-size:13px;">100% static GitHub Pages / Cloudflare / Vercel bundle (0 API calls) + interactive demo simulator</div></div></div>
-        <div class="roadmap-item"><span class="badge-next">Next</span><div><strong>macOS Native App — Signed &amp; Notarized <code>v0.1.0</code></strong><div style="color:var(--muted);font-size:13px;">Real-app AX QA (Mail, Slack, Notes, Word), Developer ID signing, notarization &amp; Homebrew cask</div></div></div>
-        <div class="roadmap-item"><span class="badge-wip">In Progress</span><div><strong>Windows 11 Native App — WinUI 3 &amp; UI Automation</strong><div style="color:var(--muted);font-size:13px;"><code>wtw_ffi.dll</code>, <code>IsPassword</code> guard, <code>WS_EX_NOACTIVATE</code> overlay, MSIX installer &amp; <code>winget</code> manifest</div></div></div>
-        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Android App — Kotlin / Compose + IME &amp; Accessibility</strong><div style="color:var(--muted);font-size:13px;">Native offline <code>wtw-core</code> library, system-wide suggestions, APK &amp; Play Store release</div></div></div>
-        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>iOS / iPadOS App — SwiftUI + Custom Keyboard Extension</strong><div style="color:var(--muted);font-size:13px;">Native <code>wtw-core</code> XCFramework, custom offline keyboard &amp; App Store release</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Core Writing Engine &amp; Smart Checks</strong><div style="color:var(--muted);font-size:13px;">Sub-millisecond grammar, spelling, clarity, and style suggestions completely offline</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>5 Languages Supported</strong><div style="color:var(--muted);font-size:13px;">Automatic offline detection for English, Spanish, Mandarin Chinese, Hindi, and French</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Optional Bring-Your-Own-Key AI</strong><div style="color:var(--muted);font-size:13px;">Strictly off by default—connect your own fast, low-cost AI key only if you choose</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Privacy-First Public Showcase</strong><div style="color:var(--muted);font-size:13px;">Fast, static page with zero tracking, zero cookies, and an interactive preview</div></div></div>
+        <div class="roadmap-item"><span class="badge-next">Coming Next</span><div><strong>Wordsmith for macOS</strong><div style="color:var(--muted);font-size:13px;">Native menu bar app and floating suggestions across Mail, Slack, Notes, Word, and browsers</div></div></div>
+        <div class="roadmap-item"><span class="badge-wip">In Development</span><div><strong>Wordsmith for Windows 11</strong><div style="color:var(--muted);font-size:13px;">Native Windows app with system tray controls, smart app routing, and privacy protection</div></div></div>
+        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Wordsmith for Android</strong><div style="color:var(--muted);font-size:13px;">Offline writing suggestions right on your phone with zero cloud typing logs</div></div></div>
+        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Wordsmith for iOS &amp; iPadOS</strong><div style="color:var(--muted);font-size:13px;">Native iPhone and iPad app with a private, on-device keyboard extension</div></div></div>
       </div>
       <div class="roadmap-hint">Scroll to view all 8 milestones ↓</div>
     </div>
@@ -423,8 +424,8 @@
 
   <footer>
     <div class="container">
-      <strong>Wordsmith</strong> · Zero-telemetry local writing assistant · 100% static showcase (0 API calls)
-      <div style="margin-top:6px;font-size:12px;">System-wide checking runs in the desktop app. Run <code>docker compose up</code> locally for the full interactive web app and Ollama model.</div>
+      <strong>Wordsmith</strong> · Private, local-first writing assistant · <a href="http://127.0.0.1:8080/showcase" style="color:var(--accent);font-weight:600;text-decoration:none;">GitHub</a>
+      <div style="margin-top:6px;font-size:12px;">Zero accounts. Zero tracking. Your words stay on your device.</div>
       <div style="margin-top:12px;font-size:13px;color:var(--ink);font-weight:500;">Made with ❤️ from India</div>
     </div>
   </footer>
@@ -555,57 +556,52 @@
       {
         id: "macos",
         name: "macOS",
-        short: "macOS 14+",
-        badge: "Next Release",
+        short: "macOS 14+ · Apple Silicon & Intel",
+        badge: "Coming Next",
         badgeClass: "badge-next",
-        cta: "Download for macOS (v0.1.0)",
-        detail: "Apple Silicon & Intel · Native SwiftUI overlay · 0 bytes sent",
-        command: "./scripts/package-macos.sh",
-        note: "Signed & notarized v0.1.0 DMG/ZIP coming next. Build locally today with ./scripts/package-macos.sh or ./scripts/run-macos.sh."
+        cta: "Coming Soon for macOS",
+        detail: "Native menu bar app & floating suggestions across Mail, Slack, Notes, Word, and browsers.",
+        note: "First native desktop release is on the way. Star or follow on GitHub for the v0.1.0 launch."
       },
       {
         id: "windows",
         name: "Windows 11",
-        short: "x64 / ARM64",
-        badge: "In Progress",
+        short: "x64 & ARM64",
+        badge: "In Development",
         badgeClass: "badge-wip",
-        cta: "Download for Windows 11",
-        detail: "WinUI 3 + UI Automation · MSIX & winget planned",
-        command: "./scripts/package-windows.ps1 -Platform x64",
-        note: "Scaffolded in apps/windows/ and pending windows-latest CI verification + Authenticode signing."
+        cta: "In Development for Windows",
+        detail: "Native Windows 11 app with system tray controls, smart app styles, and automatic password pausing.",
+        note: "Currently in development — installers for x64 and ARM64 will appear here once ready."
       },
       {
         id: "linux",
         name: "Linux",
-        short: "CLI / VS Code",
-        badge: "CLI Ready",
+        short: "Command-line & VS Code",
+        badge: "Coming Soon",
         badgeClass: "badge-done",
-        cta: "Get Wordsmith CLI for Linux",
-        detail: "Zero-dependency Rust CLI (wtw) + LSP server + Docker",
-        command: "cargo build --release -p wtw-cli",
-        note: "Native desktop overlay is not planned yet; CLI, VS Code LSP extension, and Docker work today."
+        cta: "View on GitHub",
+        detail: "Lightweight offline checker for documents, terminals, and editors with zero background tracking.",
+        note: "Public downloads will be posted on GitHub once the repository opens."
       },
       {
         id: "android",
         name: "Android",
-        short: "Planned",
+        short: "Phone & Tablet",
         badge: "Planned",
         badgeClass: "badge-plan",
-        cta: "Wordsmith for Android (Coming Soon)",
-        detail: "Kotlin / Compose + offline IME / Accessibility service",
-        command: "docker compose up",
-        note: "Native Android APK is on the roadmap. Today you can access the web app over trusted local Wi-Fi."
+        cta: "Planned for Android",
+        detail: "Private, offline writing suggestions directly on your Android phone with no cloud typing logs.",
+        note: "Planned after desktop releases. Follow the roadmap above for updates."
       },
       {
         id: "ios",
-        name: "iOS / iPadOS",
-        short: "Planned",
+        name: "iOS & iPadOS",
+        short: "iPhone & iPad",
         badge: "Planned",
         badgeClass: "badge-plan",
-        cta: "Wordsmith for iOS (Coming Soon)",
-        detail: "SwiftUI + custom offline keyboard extension",
-        command: "docker compose up",
-        note: "Native iOS app is on the roadmap. Today you can access the web app over trusted local Wi-Fi."
+        cta: "Planned for iOS",
+        detail: "Native iPhone and iPad app with an on-device keyboard extension for private mobile writing.",
+        note: "Planned after desktop releases. Follow the roadmap above for updates."
       }
     ];
 
@@ -644,24 +640,14 @@
             ${isDetected ? `<span style="font-size:12px;color:var(--ok-text);font-weight:600;">● Detected for this device${archLabel}</span>` : ""}
           </div>
           <h3 style="margin:0 0 6px;font-size:24px;letter-spacing:-0.015em;">Wordsmith for ${p.name}</h3>
-          <p style="margin:0 0 12px;font-size:14px;color:var(--muted);">${p.detail}</p>
-          <div class="mono" style="font-size:12px;color:var(--ink);background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:7px 11px;display:inline-block;">${p.command}</div>
+          <p style="margin:0;font-size:14px;color:var(--muted);">${p.detail}</p>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;min-width:220px;">
-          <button id="dl-copy-btn" class="btn primary" style="justify-content:center;">Copy Build / Setup Command</button>
-          <span style="font-size:11px;color:var(--subtle);text-align:center;">${p.short} · No account required</span>
+          <a href="http://127.0.0.1:8080/showcase" class="btn primary" style="justify-content:center;">${p.cta} →</a>
+          <span style="font-size:11px;color:var(--subtle);text-align:center;">${p.short} · Free &amp; Open Source</span>
         </div>
       `;
       document.getElementById("dl-note").textContent = p.note;
-
-      document.getElementById("dl-copy-btn").onclick = async () => {
-        const btn = document.getElementById("dl-copy-btn");
-        try {
-          await navigator.clipboard.writeText(p.command);
-          btn.textContent = "Copied!";
-          setTimeout(() => { btn.textContent = "Copy Build / Setup Command"; }, 1400);
-        } catch (_) {}
-      };
 
       const tiles = document.getElementById("dl-tiles");
       tiles.innerHTML = PLATFORMS.map((item) => `
