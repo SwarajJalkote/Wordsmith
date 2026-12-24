@@ -83,8 +83,14 @@
     .demo-body { padding: 24px; display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
     @media (max-width: 860px) { .demo-body { grid-template-columns: 1fr; } }
     .mini-text { font-size: 16px; line-height: 1.9; }
-    .hl-err { text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
-    .hl-clr { text-decoration: underline dotted var(--clr); text-underline-offset: 4px; text-decoration-thickness: 2px; background: rgba(217,119,6,0.08); border-radius: 4px; padding: 1px 2px; }
+    .hl-err { text-decoration: underline wavy var(--err); text-underline-offset: 4px; text-decoration-thickness: 1.5px; cursor: pointer; border-radius: 4px; padding: 1px 2px; transition: background 0.15s; }
+    .hl-clr { text-decoration: underline dotted var(--clr); text-underline-offset: 4px; text-decoration-thickness: 2px; background: rgba(217,119,6,0.08); border-radius: 4px; padding: 1px 2px; cursor: pointer; transition: background 0.15s; }
+    .hl-err:hover, .hl-err.sel { background: rgba(220,38,38,0.12); }
+    .hl-clr:hover, .hl-clr.sel { background: rgba(217,119,6,0.2); }
+    .hl-fixed { background: rgba(16,185,129,0.14); color: var(--ok-text); border-radius: 4px; padding: 1px 3px; font-weight: 500; transition: background 0.25s; }
+    .demo-issue { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 12px; transition: 0.12s; }
+    .demo-issue:hover, .demo-issue.sel { border-color: var(--accent); background: var(--accent-soft); }
+    .demo-issue.done { opacity: 0.55; background: var(--soft); }
     .mini-panel {
       background: var(--soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px; font-size: 13px;
     }
@@ -141,7 +147,7 @@
         <a href="#benchmarks">Speed</a>
         <a href="#packs">Rule Packs</a>
         <a href="#roadmap">Roadmap</a>
-        <a href="/app" class="btn primary sm">Launch Web App →</a>
+        <a href="#quickstart" class="btn primary sm">Run Locally →</a>
       </div>
     </div>
   </nav>
@@ -151,34 +157,33 @@
     <h1>Write sharply everywhere. Without sending a single word to the cloud.</h1>
     <p>Wordsmith is a sub-millisecond deterministic writing linter with domain TOML rule packs, app-aware privacy guardrails, and optional on-device AI rewrites.</p>
     <div class="hero-cta">
-      <a href="/app" class="btn primary">Open Full Local Web App →</a>
+      <a href="#demo" class="btn primary">Try Interactive Demo →</a>
+      <a href="#quickstart" class="btn">Run Locally (Docker)</a>
       <a href="#benchmarks" class="btn">View Benchmarks</a>
     </div>
 
-    <div class="demo-card">
+    <div class="demo-card" id="demo">
       <div class="demo-bar">
         <div class="lights">
           <span style="background:#FF5F57"></span>
           <span style="background:#FEBC2E"></span>
           <span style="background:#28C840"></span>
         </div>
-        <span>Re: Q3 launch timeline — Live wtw-core preview</span>
+        <span>Re: Q3 launch timeline — Interactive client-side simulation</span>
         <span class="mono" id="demo-lat">0.33ms</span>
       </div>
       <div class="demo-body">
-        <div class="mini-text">
-          Hi Dana,<br /><br />
-          Thanks for sending over the roadmap. I think <span class="hl-err">we has</span> a solid plan, but the beta window is <span class="hl-clr">very very tight</span> and we should probably <span class="hl-clr">make a decision on whether or not to</span> move the launch. Could we <span class="hl-clr">discuss about</span> options <span class="hl-err">for you're calendar</span>?
-        </div>
+        <div class="mini-text" id="demo-doc"></div>
         <div class="mini-panel">
-          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-weight:600;">
-            <span>5 issues caught locally</span>
-            <span style="color:var(--ok-text);font-size:12px;">Offline</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:600;">
+            <span id="demo-count">5 issues caught</span>
+            <span style="color:var(--ok-text);font-size:12px;">0 API calls</span>
           </div>
-          <div id="live-demo-stats" style="font-size:12px;color:var(--muted);margin-bottom:12px;">
-            Checked directly against Rust <span class="mono">wtw-core</span> running in this container.
+          <div id="demo-issues" style="display:grid;gap:6px;margin-bottom:12px;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="demo-fix-all" class="btn primary sm" style="flex:1;justify-content:center;">Simulate Fix All →</button>
+            <button id="demo-reset" class="btn sm">Reset</button>
           </div>
-          <a href="/app" class="btn primary sm" style="width:100%;justify-content:center;">Try &amp; Edit Live in /app →</a>
         </div>
       </div>
     </div>
@@ -240,87 +245,158 @@
 
   <section id="packs" class="container">
     <h2>11 Embedded Domain &amp; Language Packs</h2>
-    <p class="lead">7 English domain packs + Spanish, Mandarin Chinese, Hindi, and French — loaded live from <code>GET /api/packs</code> or static <code>packs.json</code>.</p>
+    <p class="lead">7 English domain packs + Spanish, Mandarin Chinese, Hindi, and French — compiled directly into the Rust core (59 rules, zero network fetch).</p>
     <div class="grid-3" id="showcase-packs"></div>
+  </section>
+
+  <section id="quickstart" class="container">
+    <h2>Run Wordsmith Locally</h2>
+    <p class="lead">This showcase page is 100% static and makes zero server requests. Run the full local app + Ollama model on your own machine with one command:</p>
+    <div class="feature" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+      <code class="mono" style="font-size:14px;color:var(--ink);">docker compose up</code>
+      <span style="font-size:13px;color:var(--muted);">Starts local engine, <code>qwen3:1.7b</code>, and HTTPS proxy on <code>127.0.0.1</code> only.</span>
+    </div>
   </section>
 
   <section id="roadmap" class="container">
     <h2>Roadmap</h2>
-    <p class="lead">Phases 0–7, 9, and 11 are implemented and verified with automated tests. Phase 8 awaits Windows CI; Phase 10 adds optional BYOK AI.</p>
+    <p class="lead">Phases 0–7, 9, 10, and 11 are implemented and verified with automated tests. Phase 8 awaits Windows CI.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">40/40 Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phases 0–7 — Core Engine, FFI, macOS App, SLM, LSP/WASM, CI &amp; Packaging</strong><div style="color:var(--muted);font-size:13px;">41+ Rust tests · 29/29 Swift tests · Live C ABI round-trip verified</div></div></div>
       <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 9 — Multi-Language Support (Top 5 Languages)</strong><div style="color:var(--muted);font-size:13px;">English, Spanish, Mandarin Chinese, Hindi, French with offline detection &amp; UTF-16 regression tests</div></div></div>
       <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 10 — Optional BYOK Cloud AI APIs</strong><div style="color:var(--muted);font-size:13px;"><code>wtw-byok</code>: off-by-default adapter (Flash-Lite, mini/nano, Haiku, Groq), cache, spend caps &amp; split telemetry</div></div></div>
-      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Showcase Website, Local Web App &amp; Static Build CI</strong><div style="color:var(--muted);font-size:13px;">Docker Compose stack (<code>wtw-core</code> + <code>qwen3:1.7b</code>) + static deploy workflow (<code>scripts/build-website.sh</code>)</div></div></div>
+      <div class="roadmap-item"><span class="badge-done">Done</span><div><strong>Phase 11 — Showcase Website, Local Web App &amp; Static Build CI</strong><div style="color:var(--muted);font-size:13px;">Static GitHub Pages showcase + local Docker Compose stack (<code>wtw-core</code> + <code>qwen3:1.7b</code>)</div></div></div>
       <div class="roadmap-item"><span class="badge-plan">CI Pending</span><div><strong>Phase 8 — Windows 11 Support</strong><div style="color:var(--muted);font-size:13px;">Scaffolded: <code>wtw_ffi.dll</code>, UIA guard, replacement, WinUI 3 shell, MSIX/<code>winget</code> (pending <code>windows-latest</code> CI)</div></div></div>
     </div>
   </section>
 
   <footer>
     <div class="container">
-      <strong>Wordsmith</strong> · Zero-telemetry local writing assistant · <a href="/app" style="color:var(--accent);font-weight:600;">Open Full Web App</a>
-      <span id="release-meta" style="margin-left:8px;font-size:12px;color:var(--subtle);"></span>
+      <strong>Wordsmith</strong> · Zero-telemetry local writing assistant · 100% static showcase (0 API calls)
       <div style="margin-top:6px;font-size:12px;">System-wide checking runs in the desktop app. Run <code>docker compose up</code> locally for the full interactive web app and Ollama model.</div>
     </div>
   </footer>
 
   <script>
-    (async () => {
-      try {
-        let packs = [];
-        try {
-          const res = await fetch("/api/packs");
-          if (res.ok) packs = await res.json();
-        } catch (_) {}
-        if (!packs.length) {
-          const fallback = await fetch("./packs.json");
-          if (fallback.ok) packs = await fallback.json();
-        }
-        if (packs.length) {
-          document.getElementById("showcase-packs").innerHTML = packs.map((p) => `
-            <div class="feature">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:15px;">${p.name}</strong>
-                <span class="mono" style="font-size:11px;color:var(--muted);">${p.rule_count} rules</span>
-              </div>
-              <p style="margin-top:6px;">${p.description}</p>
-            </div>
-          `).join("");
-        }
-      } catch (_) {}
+    // 100% client-side showcase: zero fetch() or backend API calls.
+    const STATIC_PACKS = [
+      { name: "General Prose", rule_count: 11, description: "Core grammar, spelling, clarity, and punctuation rules (always-on base)." },
+      { name: "Technical Docs", rule_count: 6, description: "Active voice, API naming, concise developer documentation steps." },
+      { name: "Chat & Prompts", rule_count: 5, description: "Casual, direct phrasing for Slack, Teams, and short messages." },
+      { name: "Legal & Contracts", rule_count: 5, description: "Ambiguous obligations, defined-term drift, and formal precision." },
+      { name: "AI Prompt Optimizer", rule_count: 4, description: "Removes filler and sharpens constraints for LLM prompts." },
+      { name: "Academic Writing", rule_count: 3, description: "Hedging, passive balance, and scholarly clarity." },
+      { name: "Professional Email", rule_count: 3, description: "Polite, executive, and clear business communication." },
+      { name: "Spanish (Español)", rule_count: 6, description: "Spanish grammar, pleonasms, typos, and clarity rules." },
+      { name: "French (Français)", rule_count: 6, description: "French grammar, pleonasms, repetition, and clarity rules." },
+      { name: "Mandarin Chinese (中文)", rule_count: 5, description: "Repetition, filler phrasing, and CJK full-width punctuation." },
+      { name: "Hindi (हिन्दी)", rule_count: 5, description: "Devanagari repetition, pleonasms, and danda punctuation." }
+    ];
 
-      try {
-        const rel = await fetch("./release.json");
-        if (rel.ok) {
-          const meta = await rel.json();
-          const el = document.getElementById("release-meta");
-          if (el && meta.tag) {
-            if (meta.release_url) {
-              el.innerHTML = `· <a href="${meta.release_url}" style="color:var(--accent);">${meta.tag}</a> <span class="mono">(${meta.commit})</span>`;
-            } else {
-              el.textContent = `· ${meta.tag} (${meta.commit})`;
-            }
+    document.getElementById("showcase-packs").innerHTML = STATIC_PACKS.map((p) => `
+      <div class="feature">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:15px;">${p.name}</strong>
+          <span class="mono" style="font-size:11px;color:var(--muted);">${p.rule_count} rules</span>
+        </div>
+        <p style="margin-top:6px;">${p.description}</p>
+      </div>
+    `).join("");
+
+    const DEMO_ISSUES = [
+      { id: "GRM-0142", kind: "err", from: "we has", to: "we have", note: "Subject-verb agreement: 'we' takes 'have'." },
+      { id: "CLR-0310", kind: "clr", from: "very very tight", to: "extremely tight", note: "Avoid repeating intensifiers." },
+      { id: "CLR-0087", kind: "clr", from: "make a decision on whether or not to", to: "decide whether to", note: "Replace wordy nominalization." },
+      { id: "CLR-0219", kind: "clr", from: "discuss about", to: "discuss", note: "'discuss' does not take 'about'." },
+      { id: "GRM-0508", kind: "err", from: "for you're calendar", to: "for your calendar", note: "Possessive 'your', not contraction 'you're'." }
+    ];
+
+    let fixedIds = new Set();
+    let selectedId = DEMO_ISSUES[0].id;
+    let demoTimer = null;
+
+    function renderDemo() {
+      const span = (idx) => {
+        const issue = DEMO_ISSUES[idx];
+        if (fixedIds.has(issue.id)) {
+          return `<span class="hl-fixed">${issue.to}</span>`;
+        }
+        const cls = `hl-${issue.kind}${selectedId === issue.id ? " sel" : ""}`;
+        return `<span class="${cls}" data-pick="${issue.id}" title="${issue.note}">${issue.from}</span>`;
+      };
+
+      const doc = document.getElementById("demo-doc");
+      doc.innerHTML =
+        `Hi Dana,<br /><br />` +
+        `Thanks for sending over the roadmap. I think ${span(0)} a solid plan, but the beta window is ${span(1)} and we should probably ${span(2)} move the launch. Could we ${span(3)} options ${span(4)}?`;
+      doc.querySelectorAll("[data-pick]").forEach((el) => {
+        el.onclick = () => {
+          const id = el.dataset.pick;
+          if (selectedId === id) {
+            fixedIds.add(id);
+            const next = DEMO_ISSUES.find((i) => !fixedIds.has(i.id));
+            selectedId = next ? next.id : null;
+          } else {
+            selectedId = id;
           }
-        }
-      } catch (_) {}
+          renderDemo();
+        };
+      });
 
-      try {
-        const res = await fetch("/api/lint", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: "I think we has a solid plan, but the beta window is very very tight and we should make a decision on whether or not to move. Let's discuss about options for you're calendar.",
-            packs: ["general"]
-          })
-        });
-        if (res.ok) {
-          const lint = await res.json();
-          document.getElementById("demo-lat").textContent = `${(lint.latency_us / 1000).toFixed(2)}ms`;
-          document.getElementById("live-demo-stats").textContent =
-            `Live check: ${lint.diagnostics.length} issues detected in ${(lint.latency_us / 1000).toFixed(2)}ms by Rust wtw-core (0 external bytes).`;
+      const remaining = DEMO_ISSUES.length - fixedIds.size;
+      document.getElementById("demo-count").textContent = remaining === 0
+        ? "All 5 issues fixed!"
+        : `${remaining} ${remaining === 1 ? "issue" : "issues"} remaining`;
+
+      const list = document.getElementById("demo-issues");
+      list.innerHTML = DEMO_ISSUES.map((i) => {
+        const done = fixedIds.has(i.id);
+        const sel = !done && selectedId === i.id;
+        return `<div class="demo-issue${done ? " done" : ""}${sel ? " sel" : ""}" data-issue="${i.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+            <span class="mono" style="font-weight:600;color:${done ? "var(--ok-text)" : (i.kind === "err" ? "var(--err)" : "var(--clr)")};">${done ? "✓ " : "● "}${i.id}</span>
+            <span style="font-size:11px;color:var(--muted);">${done ? "Fixed" : "Click to fix"}</span>
+          </div>
+          <div style="color:var(--muted);">${done ? `<strong style="color:var(--ok-text);">${i.to}</strong>` : `<span style="text-decoration:line-through;">${i.from}</span> → <strong style="color:var(--accent);">${i.to}</strong>`}</div>
+        </div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-issue]").forEach((el) => {
+        el.onclick = () => {
+          const id = el.dataset.issue;
+          fixedIds.add(id);
+          const next = DEMO_ISSUES.find((i) => !fixedIds.has(i.id));
+          selectedId = next ? next.id : null;
+          renderDemo();
+        };
+      });
+
+      document.getElementById("demo-fix-all").disabled = remaining === 0;
+    }
+
+    document.getElementById("demo-fix-all").onclick = () => {
+      clearInterval(demoTimer);
+      demoTimer = setInterval(() => {
+        const next = DEMO_ISSUES.find((i) => !fixedIds.has(i.id));
+        if (!next) {
+          clearInterval(demoTimer);
+          return;
         }
-      } catch (_) {}
-    })();
+        fixedIds.add(next.id);
+        const after = DEMO_ISSUES.find((i) => !fixedIds.has(i.id));
+        selectedId = after ? after.id : null;
+        renderDemo();
+      }, 320);
+    };
+
+    document.getElementById("demo-reset").onclick = () => {
+      clearInterval(demoTimer);
+      fixedIds = new Set();
+      selectedId = DEMO_ISSUES[0].id;
+      renderDemo();
+    };
+
+    renderDemo();
   </script>
 </body>
 </html>
