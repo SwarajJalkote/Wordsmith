@@ -227,8 +227,26 @@ public struct LocalAIEngineView: View {
                             .frame(maxWidth: 260)
                             .disabled(!coordinator.byokEnabled)
                             Spacer()
-                            LocalOfflineBadgeView(label: "Local: 0 bytes sent")
+                            LocalOfflineBadgeView(label: coordinator.byokKeySaved ? "Keychain Ready" : "Local: 0 bytes sent")
                         }
+                        HStack(spacing: 10) {
+                            SecureField("Paste API key (stored in macOS Keychain)", text: $coordinator.byokKeyInput)
+                                .textFieldStyle(.roundedBorder)
+                            Button("Save Key") {
+                                coordinator.saveByokKey()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(DesignTokens.Colors.accent)
+                            .disabled(coordinator.byokKeyInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            Button("Remove Key") {
+                                coordinator.removeByokKey()
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(!coordinator.byokKeySaved)
+                        }
+                        Text(coordinator.byokStatusLabel)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(coordinator.byokKeySaved ? DesignTokens.Colors.successText : DesignTokens.Colors.textMuted)
                     }
                     .padding(16)
                 }

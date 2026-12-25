@@ -53,9 +53,15 @@ public final class AppCoordinator: ObservableObject {
     @Published public var hardware: HardwareProfileSchema = .unknown
     @Published public var models: [LocalModelDescriptor] = []
     @Published public var accessibilityGranted = false
-    /// Off-by-default BYOK cloud AI policy (API keys live in macOS Keychain via `wtw-byok`, never in `macos.toml`).
+    /// Off-by-default BYOK cloud AI policy (API keys live in macOS Keychain `com.wordsmith.byok`, never in `macos.toml`).
     @Published public var byokEnabled = false
-    @Published public var byokProvider = "gemini_flash_lite"
+    @Published public var byokProvider = "gemini_flash_lite" {
+        didSet { refreshByokKeyStatus() }
+    }
+    @Published public var byokKeyInput = ""
+    @Published public var byokKeySaved = false
+    @Published public var byokStatusLabel = "No key stored · Local: 0 bytes sent"
+    public let byokSecretStore: any ByokSecretStoreProtocol
     /// Zero-Docker local Ollama auto-detection & 1-click pull state.
     @Published public var ollamaStatus: OllamaStatusSnapshot = .checking
     @Published public var ollamaPulling = false
@@ -68,7 +74,8 @@ public final class AppCoordinator: ObservableObject {
         dictionaryStore: any DictionaryStoreProtocol,
         telemetryStore: any TelemetryStoreProtocol,
         permissionService: any PermissionServiceProtocol,
-        localAIService: any LocalAIServiceProtocol
+        localAIService: any LocalAIServiceProtocol,
+        byokSecretStore: any ByokSecretStoreProtocol = MacosKeychainSecretStore()
     ) {
         self.engineService = engineService
         self.configStore = configStore
@@ -76,6 +83,7 @@ public final class AppCoordinator: ObservableObject {
         self.telemetryStore = telemetryStore
         self.permissionService = permissionService
         self.localAIService = localAIService
+        self.byokSecretStore = byokSecretStore
         let loaded = configStore.loadConfig()
         self.config = loaded
         self.contextRouter = ContextRouter(config: loaded)
@@ -88,7 +96,8 @@ public final class AppCoordinator: ObservableObject {
             dictionaryStore: StubDictionaryStore(),
             telemetryStore: StubTelemetryStore(),
             permissionService: StubPermissionService(),
-            localAIService: StubLocalAIService()
+            localAIService: StubLocalAIService(),
+            byokSecretStore: InMemoryByokSecretStore()
         )
     }
 
@@ -108,6 +117,32 @@ public final class AppCoordinator: ObservableObject {
         hardware = localAIService.detectHardware()
         models = localAIService.listModels()
         accessibilityGranted = permissionService.isAccessibilityTrusted()
+        refreshByokKeyStatus()
+    }
+
+    public func refreshByokKeyStatus() {
+        let saved = byokSecretStore.hasKey(provider: byokProvider)
+        byokKeySaved = saved
+        byokStatusLabel = saved
+            ? "Key saved in macOS Keychain"
+            : "No key stored · Local: 0 bytes sent"
+    }
+
+    public func saveByokKey() {
+        let trimmed = byokKeyInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        do {
+            try byokSecretStore.setKey(provider: byokProvider, secret: trimmed)
+            byokKeyInput = ""
+            refreshByokKeyStatus()
+        } catch {
+            byokStatusLabel = "Keychain error: \(error.localizedDescription)"
+        }
+    }
+
+    public func removeByokKey() {
+        _ = byokSecretStore.deleteKey(provider: byokProvider)
+        refreshByokKeyStatus()
     }
 
     // MARK: - Computed Connections Across Screens
