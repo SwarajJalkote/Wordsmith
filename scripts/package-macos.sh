@@ -7,22 +7,29 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="${ROOT}/dist"
 APP="${DIST}/Wordsmith.app"
+VERSION="${VERSION:-0.1.0}"
 CLT_FRAMEWORKS="/Library/Developer/CommandLineTools/Library/Developer/Frameworks"
 
 "${ROOT}/scripts/build-xcframework.sh"
 
 cd "${ROOT}/apps/macos"
-swift build -c release \
-  --build-system native \
-  -Xswiftc "-F${CLT_FRAMEWORKS}" \
-  -Xlinker "-F${CLT_FRAMEWORKS}" \
-  -Xlinker -rpath -Xlinker "${CLT_FRAMEWORKS}"
+if command -v xcodebuild >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1; then
+  swift build -c release
+elif [ -d "${CLT_FRAMEWORKS}" ]; then
+  swift build -c release \
+    --build-system native \
+    -Xswiftc "-F${CLT_FRAMEWORKS}" \
+    -Xlinker "-F${CLT_FRAMEWORKS}" \
+    -Xlinker -rpath -Xlinker "${CLT_FRAMEWORKS}"
+else
+  swift build -c release
+fi
 
 rm -rf "${APP}"
 mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
 cp "${ROOT}/apps/macos/.build/release/WordsmithApp" "${APP}/Contents/MacOS/Wordsmith"
 
-cat > "${APP}/Contents/Info.plist" <<'PLIST'
+cat > "${APP}/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -31,7 +38,7 @@ cat > "${APP}/Contents/Info.plist" <<'PLIST'
   <key>CFBundleIdentifier</key><string>dev.wordsmith.macos</string>
   <key>CFBundleName</key><string>Wordsmith</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>

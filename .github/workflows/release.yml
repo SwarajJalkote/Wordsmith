@@ -43,14 +43,32 @@ jobs:
             dist/Wordsmith-windows-x64.zip
             dist/Wordsmith-windows-x64.zip.sha256
 
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Package Wordsmith.app (macOS Apple Silicon)
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}" ./scripts/package-macos.sh
+          ditto -c -k --sequesterRsrc --keepParent dist/Wordsmith.app dist/Wordsmith-macOS.zip
+          shasum -a 256 dist/Wordsmith-macOS.zip | awk '{print $1}' > dist/Wordsmith-macOS.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wordsmith-macOS
+          path: |
+            dist/Wordsmith-macOS.zip
+            dist/Wordsmith-macOS.zip.sha256
+
   publish-release:
-    needs: build-windows
+    needs: [build-windows, build-macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Wordsmith-windows-x64
           path: release-assets
+          merge-multiple: true
       - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -59,3 +77,5 @@ jobs:
           files: |
             release-assets/Wordsmith-windows-x64.zip
             release-assets/Wordsmith-windows-x64.zip.sha256
+            release-assets/Wordsmith-macOS.zip
+            release-assets/Wordsmith-macOS.zip.sha256
