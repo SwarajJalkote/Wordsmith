@@ -212,9 +212,8 @@
       gap: 24px; flex-wrap: wrap; box-shadow: 0 20px 50px -28px rgba(79,70,229,0.35);
       margin-bottom: 24px;
     }
-    .dl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
-    @media (max-width: 960px) { .dl-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .dl-grid { grid-template-columns: 1fr; } }
+    .dl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 760px) { .dl-grid { grid-template-columns: 1fr; } }
     .dl-tile {
       background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px;
       cursor: pointer; text-align: left; font: inherit; transition: 0.14s;
@@ -451,7 +450,7 @@
   <section class="container">
     <span class="sec-kicker">Downloads</span>
     <h2>Get Wordsmith for your device</h2>
-    <p class="lead">We've highlighted the version for your device automatically. Browse all upcoming native apps below.</p>
+    <p class="lead">We've highlighted the version for your device automatically. Preview builds are live for macOS, Windows 11, and Linux.</p>
     <div class="dl-hero-card" id="dl-featured"></div>
     <div class="dl-grid" id="dl-tiles"></div>
     <div id="dl-note" style="margin-top:16px;font-size:13px;color:var(--muted);"></div>
@@ -462,15 +461,16 @@
   <section class="container">
     <span class="sec-kicker">Roadmap</span>
     <h2>Where we're headed</h2>
-    <p class="lead">Our local engine and multi-language packs are ready. Device-specific native apps are rolling out next.</p>
+    <p class="lead">Our local engine, 5 language packs, and preview apps for macOS, Windows 11, and Linux are live. Here's what's done and what's next.</p>
     <div class="feature" style="padding:0;overflow:hidden;">
       <div class="roadmap-scroll">
         <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Core Writing Engine &amp; Smart Checks</strong><div style="color:var(--muted);font-size:13px;">Sub-millisecond grammar, spelling, clarity, and style suggestions completely offline</div></div></div>
         <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>5 Languages Supported</strong><div style="color:var(--muted);font-size:13px;">Automatic offline detection for English, Spanish, Mandarin Chinese, Hindi, and French</div></div></div>
         <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Optional Bring-Your-Own-Key AI</strong><div style="color:var(--muted);font-size:13px;">Strictly off by default—connect your own fast, low-cost AI key only if you choose</div></div></div>
-        <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Privacy-First Public Showcase</strong><div style="color:var(--muted);font-size:13px;">Fast, static page with zero tracking, zero cookies, and an interactive preview</div></div></div>
-        <div class="roadmap-item"><span class="badge-next">Coming Next</span><div><strong>Wordsmith for macOS</strong><div style="color:var(--muted);font-size:13px;">Native menu bar app and floating suggestions across Mail, Slack, Notes, Word, and browsers</div></div></div>
-        <div class="roadmap-item"><span class="badge-wip">In Development</span><div><strong>Wordsmith for Windows 11</strong><div style="color:var(--muted);font-size:13px;">Native Windows app with system tray controls, smart app routing, and privacy protection</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Preview Live</span><div><strong>Wordsmith for macOS</strong><div style="color:var(--muted);font-size:13px;">Native menu bar app and floating suggestions across Mail, Slack, Notes, Word, and browsers (.dmg)</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Preview Live</span><div><strong>Wordsmith for Windows 11</strong><div style="color:var(--muted);font-size:13px;">Native Windows app with system tray controls, smart app routing, and password protection (.zip)</div></div></div>
+        <div class="roadmap-item"><span class="badge-done">Preview Live</span><div><strong>Wordsmith for Linux</strong><div style="color:var(--muted);font-size:13px;">Lightweight offline checker and Wayland/X11 clipboard watcher with desktop alerts (.deb / .tar.gz)</div></div></div>
+        <div class="roadmap-item"><span class="badge-next">Coming Next</span><div><strong>Signed Installers &amp; v1.0.0</strong><div style="color:var(--muted);font-size:13px;">Notarized macOS, signed Windows, and polished Linux releases after community testing</div></div></div>
         <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Bundled On-Device AI Runtime</strong><div style="color:var(--muted);font-size:13px;">Built-in local rewrite engine with zero separate installs</div></div></div>
       </div>
       <div class="roadmap-hint">Scroll to view all 8 milestones ↓</div>
