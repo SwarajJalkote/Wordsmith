@@ -42,15 +42,28 @@ object WordsmithEngine {
         return fallbackRules.mapNotNull { (regex, _, issue) ->
             val match = regex.find(text) ?: return@mapNotNull null
             if (match.value.lowercase() in protected) return@mapNotNull null
-            issue.copy(matched = match.value)
+            issue.copy(
+                matched = match.value,
+                replacement = preserveLeadingCase(match.value, issue.replacement),
+            )
         }
     }
 
     fun applyAllFixes(text: String, issues: List<WritingIssue>): String {
         var updated = text
         for (issue in issues) {
-            updated = updated.replace(issue.matched, issue.replacement, ignoreCase = false)
+            val replacement = preserveLeadingCase(issue.matched, issue.replacement)
+            updated = updated.replace(issue.matched, replacement, ignoreCase = false)
         }
         return updated
+    }
+
+    private fun preserveLeadingCase(original: String, replacement: String): String {
+        if (original.isEmpty() || replacement.isEmpty()) return replacement
+        return if (original[0].isUpperCase() && replacement[0].isLowerCase()) {
+            replacement[0].uppercaseChar() + replacement.substring(1)
+        } else {
+            replacement
+        }
     }
 }
