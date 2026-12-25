@@ -89,8 +89,33 @@ jobs:
             dist/wordsmith-linux-amd64.deb
             dist/wordsmith-linux-amd64.deb.sha256
 
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.14.9"
+      - name: Build Android APK
+        working-directory: apps/android
+        run: |
+          gradle --no-daemon testDebugUnitTest assembleDebug
+          mkdir -p ../../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist/Wordsmith-android.apk
+          sha256sum ../../dist/Wordsmith-android.apk | awk '{print $1}' > ../../dist/Wordsmith-android.apk.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Wordsmith-android
+          path: |
+            dist/Wordsmith-android.apk
+            dist/Wordsmith-android.apk.sha256
+
   publish-release:
-    needs: [build-windows, build-macos, build-linux]
+    needs: [build-windows, build-macos, build-linux, build-android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
@@ -113,3 +138,5 @@ jobs:
             release-assets/wordsmith-linux-x86_64.tar.gz.sha256
             release-assets/wordsmith-linux-amd64.deb
             release-assets/wordsmith-linux-amd64.deb.sha256
+            release-assets/Wordsmith-android.apk
+            release-assets/Wordsmith-android.apk.sha256
