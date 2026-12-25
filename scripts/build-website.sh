@@ -82,6 +82,8 @@ release = {
     "artifacts": {
         "macos_app": "Wordsmith-macOS.zip",
         "windows_x64": "Wordsmith-windows-x64.zip",
+        "linux_deb": "wordsmith-linux-amd64.deb",
+        "linux_tar": "wordsmith-linux-x86_64.tar.gz",
         "docker_compose": "docker compose up",
     },
 }

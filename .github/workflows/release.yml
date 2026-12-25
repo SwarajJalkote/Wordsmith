@@ -68,8 +68,29 @@ jobs:
             dist/Wordsmith-macOS.dmg
             dist/Wordsmith-macOS.dmg.sha256
 
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Package wordsmith-linux (.tar.gz + .deb)
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}" ./scripts/package-linux.sh
+          cp dist/wordsmith_*_amd64.deb dist/wordsmith-linux-amd64.deb
+          sha256sum dist/wordsmith-linux-x86_64.tar.gz | awk '{print $1}' > dist/wordsmith-linux-x86_64.tar.gz.sha256
+          sha256sum dist/wordsmith-linux-amd64.deb | awk '{print $1}' > dist/wordsmith-linux-amd64.deb.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wordsmith-linux-x86_64
+          path: |
+            dist/wordsmith-linux-x86_64.tar.gz
+            dist/wordsmith-linux-x86_64.tar.gz.sha256
+            dist/wordsmith-linux-amd64.deb
+            dist/wordsmith-linux-amd64.deb.sha256
+
   publish-release:
-    needs: [build-windows, build-macos]
+    needs: [build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -88,3 +109,7 @@ jobs:
             release-assets/Wordsmith-macOS.zip.sha256
             release-assets/Wordsmith-macOS.dmg
             release-assets/Wordsmith-macOS.dmg.sha256
+            release-assets/wordsmith-linux-x86_64.tar.gz
+            release-assets/wordsmith-linux-x86_64.tar.gz.sha256
+            release-assets/wordsmith-linux-amd64.deb
+            release-assets/wordsmith-linux-amd64.deb.sha256
