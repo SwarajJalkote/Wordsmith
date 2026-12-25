@@ -1,7 +1,8 @@
 class Wordsmith < Formula
   desc "Sub-10ms local deterministic writing linter CLI"
-  homepage "https://github.com/swarajjalkote/Wordsmith"
-  license any_of: ["MIT", "Apache-2.0"]
+  homepage "https://github.com/SwarajJalkote/Wordsmith"
+  url "https://github.com/SwarajJalkote/Wordsmith/archive/refs/tags/v0.1.0.tar.gz"
+  license "Apache-2.0"
 
   depends_on "rust" => :build
 
