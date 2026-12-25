@@ -3,8 +3,8 @@
 > **Living status tracker** synced with [PLAN.md](PLAN.md) and [docs/LLD.md](docs/LLD.md).  
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
-**Last updated:** 2026-12-23  
-**Active focus:** Phases 0–7 & 9–11 **Verified**; Phase 8 (Windows 11) **Implemented** *(Rust tests `40/40` passing on macOS; native WinUI 3/`wtw_ffi.dll` pending `windows-latest` CI)*
+**Last updated:** 2026-12-25  
+**Active focus:** Phases 0–11 **Verified in CI** (`v0.1.0` released, GitHub Pages enabled, Windows x64/ARM64 built). Remaining focus: real-device Windows/macOS QA, signing, Windows Credential Manager/BYOK wiring, and bundled `.gguf` runtime.
 
 ---
 
@@ -20,7 +20,7 @@
 | Phase 5 — Optional On-Device SLM (`wtw-slm`) | Verified | 3 / 3 | Committed in `4174e28` (`3/3` tests; `llama-cpp` feature gated) |
 | Phase 6 — Ecosystem Integrations (`wtw-lsp`, VS Code, WASM, Browser) | Verified | 3 / 3 | Committed in `b146adb` (`wtw-lsp` + `wtw-wasm` tests passing) |
 | Phase 7 — Verification, Profiling & Packaging | Verified | 3 / 3 | `verify-all.sh`, `profile-bench.sh`, `package-macos.sh`, CI & Homebrew formula |
-| Phase 8 — Windows 11 Support (`apps/windows`) | Implemented *(pending Windows CI)* | 6 / 6 | `windows.toml` + `wtw_ffi.dll` script, P/Invoke bridge, UIA monitor, replacement engine, tray/overlay, WinUI 3 6-tab Settings, CI & packaging scaffold (`32/32` Rust tests; runtime check pending `windows-latest`) |
+| Phase 8 — Windows 11 Support (`apps/windows`) | Built in CI *(pending real-device QA)* | 6 / 6 | `wtw_ffi.dll`, 11/11 xUnit tests, WinUI 3 `Wordsmith.App.exe` (x64 & ARM64) published via `windows-latest` CI using `Interop.UIAutomationClient` + VS MSBuild (`EnableMsixTooling=true`). Real-device Windows 11 QA pending. |
 | Phase 9 — Multi-Language Support (Top 5 Languages) | Verified | 3 / 3 | `en`, `es`, `zh`, `hi`, `fr` offline detection, 4 new TOML packs (`11` total / `59` rules), UTF-16 regression tests (`37/37` Rust tests) |
 | Phase 10 — Optional BYOK Cloud AI APIs | Verified | 3 / 3 | `crates/wtw-byok`: 5 fast/cheap providers, `SecretStore`, caching/budgets/cancel/spend caps, off-by-default allowlist & split telemetry (`40/40` Rust tests) |
 | Phase 11 — Website & Live Test Sandbox (`apps/website`) | Verified | 3 / 3 | Showcase (`/`), persistent Docker Compose web app (`/app` + Ollama `qwen3:1.7b`), static bundler & Pages CI |
@@ -148,3 +148,4 @@
 | 2026-12-24 | Production Polish & BYOK Transport | Added feature-gated `OsHttpsTransport` (`--features system-https`, stdin `curl -K -`, URL lock) + `OsKeychainSecretStore` (macOS Keychain) to `wtw-byok`; added Language & BYOK UI cards in macOS Settings (`PrivacyPermissionsView`, `LocalAIEngineView`); relaxed `wtw-ollama` healthcheck to `30s` in `docker-compose.yml`; added `docs/RELEASE_AND_HOSTING.md`; cleaned `basically` and `CLR-0219` test entries from `wtw-data`. |
 | 2026-12-24 | Public Showcase & Windows 11 Wiring | Made `apps/website/showcase.html` 100% static/public-friendly with auto-detect Downloads, scrollable 4-item device roadmap, local-first SVG background, and placeholder GitHub links (`PLAN.md` Going Public Checklist). Finished Windows 11 app wiring (`TrayHost` `Shell_NotifyIconW`, `GlobalHotkeyHost`, live `App.xaml.cs` loop, Win32 clipboard fallback, `DetectNative()` GPU probing, interactive 6-tab `SettingsWindow`, `Package.appxmanifest`) and added `Wordsmith-windows-x64.zip` EXE artifact upload to `windows-latest` CI. |
 | 2026-12-24 | Frictionless 1-Click Local AI (Windows + macOS) | Added zero-Docker loopback-locked `LocalOllamaClient` (`127.0.0.1:11434`, `/api/tags` probe, streaming `/api/pull` NDJSON progress) and 3-tier progressive Local AI + BYOK UI to both `apps/windows/` and `apps/macos/` (`32/32` Swift tests passing; Windows xUnit tests added). |
+| 2026-12-25 | Windows CI, `v0.1.0` Release & Public Polish | Migrated Windows UIA to `Interop.UIAutomationClient` (`383d635`), fixed `MSB4062` PRI task via `microsoft/setup-msbuild@v3` + `EnableMsixTooling=true` (`a4e58bb`), added `.github/workflows/release.yml` (Windows x64 + macOS Apple Silicon), published `v0.1.0` to Releases, enabled GitHub Pages, updated Homebrew/WinGet manifests (`332f68b`), and passed secrets/path/license audit. |

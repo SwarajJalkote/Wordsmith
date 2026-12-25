@@ -247,8 +247,8 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T11.3 — Website CI & Deployment:** Static bundler (`scripts/build-website.sh`) generating `dist/website/` (`index.html`, `app/index.html`, `packs.json`, `release.json`, `.nojekyll`) plus `.github/workflows/website.yml` wired to GitHub Releases & Pages (with artifact upload for Cloudflare Pages / Vercel).
 
 ### Going Public Checklist *(before changing repo visibility from Private → Public)*
-- [x] Wired GitHub URL `https://github.com/SwarajJalkote/Wordsmith` (and `/releases/latest` for `#downloads`) into `apps/website/showcase.html`.
-- [ ] Replace `OWNER` placeholders in `packaging/homebrew/wordsmith.rb`, `packaging/winget/wordsmith.yaml`, and add real release URLs + SHA-256 hashes.
-- [ ] Verify `LICENSE-MIT` and `LICENSE-APACHE` files exist at the repo root and confirm zero secrets, personal paths, or internal notes exist in git history.
+- [x] Wired GitHub URL `https://github.com/SwarajJalkote/Wordsmith` (and `/releases/latest/download/...` for `#downloads`) into `apps/website/showcase.html`.
+- [x] Replaced `OWNER` placeholders in `packaging/homebrew/wordsmith.rb` and `packaging/winget/wordsmith.yaml` with real `SwarajJalkote/Wordsmith` URLs (add exact SHA-256 hashes from the release `.sha256` assets before submitting to `homebrew-core` / `winget-pkgs`).
+- [x] Verified root `LICENSE` (Apache-2.0) matches `README.md` and packaging manifests, and confirmed zero secrets, tokens, or personal paths exist in tracked files or git history.
 - [x] Double-checked `apps/website/showcase.html` contains no internal crate names, scripts, CI status, or phase numbers.
-- [ ] Enable GitHub Pages / Cloudflare Pages deployment for `dist/website/`.
+- [x] Enabled GitHub Pages deployment for `dist/website/` and published `v0.1.0` to GitHub Releases.
