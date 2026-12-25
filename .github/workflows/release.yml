@@ -52,18 +52,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Package Wordsmith.app (macOS Apple Silicon)
+      - name: Package Wordsmith.app and DMG (macOS Apple Silicon)
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${TAG#v}" ./scripts/package-macos.sh
+          VERSION="${TAG#v}" CREATE_DMG=1 ./scripts/package-macos.sh
           ditto -c -k --sequesterRsrc --keepParent dist/Wordsmith.app dist/Wordsmith-macOS.zip
           shasum -a 256 dist/Wordsmith-macOS.zip | awk '{print $1}' > dist/Wordsmith-macOS.zip.sha256
+          shasum -a 256 dist/Wordsmith-macOS.dmg | awk '{print $1}' > dist/Wordsmith-macOS.dmg.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: Wordsmith-macOS
           path: |
             dist/Wordsmith-macOS.zip
             dist/Wordsmith-macOS.zip.sha256
+            dist/Wordsmith-macOS.dmg
+            dist/Wordsmith-macOS.dmg.sha256
 
   publish-release:
     needs: [build-windows, build-macos]
@@ -83,3 +86,5 @@ jobs:
             release-assets/Wordsmith-windows-x64.zip.sha256
             release-assets/Wordsmith-macOS.zip
             release-assets/Wordsmith-macOS.zip.sha256
+            release-assets/Wordsmith-macOS.dmg
+            release-assets/Wordsmith-macOS.dmg.sha256
