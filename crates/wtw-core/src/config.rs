@@ -158,6 +158,32 @@ impl MacosConfig {
         }
     }
 
+    pub fn linux_default() -> Self {
+        Self {
+            master_enabled: Some(true),
+            language: None,
+            overlay: OverlayConfig {
+                debounce_ms: default_debounce_ms(),
+                show_floating_pill: true,
+                accept_fix_shortcut: "Ctrl+Space".to_string(),
+                rewrite_with_slm_shortcut: "Ctrl+Shift+K".to_string(),
+            },
+            privacy: PrivacyConfig {
+                hard_blocked_bundle_ids: default_linux_hard_blocked(),
+                shielded_bundle_ids: default_linux_shielded(),
+                ignored_bundle_ids: Vec::new(),
+                enabled_shielded_bundle_ids: Vec::new(),
+            },
+            routing: RoutingConfig {
+                default_packs: default_packs(),
+                apps: default_linux_app_routes(),
+            },
+            slm: SlmConfig::default(),
+            disabled_packs: Vec::new(),
+            disabled_rules: Vec::new(),
+        }
+    }
+
     pub fn load_or_default(path: &Path) -> Result<Self> {
         if !path.exists() {
             return Ok(Self::default());
@@ -311,6 +337,54 @@ fn default_app_routes() -> BTreeMap<String, Vec<String>> {
             vec!["general".into(), "legal".into()],
         ),
     ])
+}
+
+fn default_linux_hard_blocked() -> Vec<String> {
+    vec![
+        "1password".to_string(),
+        "bitwarden".to_string(),
+        "keepassxc".to_string(),
+        "org.keepassxc.KeePassXC".to_string(),
+        "org.gnome.seahorse".to_string(),
+    ]
+}
+
+fn default_linux_shielded() -> Vec<String> {
+    vec![
+        "gnome-terminal".to_string(),
+        "org.gnome.Terminal".to_string(),
+        "konsole".to_string(),
+        "alacritty".to_string(),
+        "kitty".to_string(),
+        "wezterm".to_string(),
+        "foot".to_string(),
+        "xterm".to_string(),
+    ]
+}
+
+fn default_linux_app_routes() -> BTreeMap<String, Vec<String>> {
+    let mut map = BTreeMap::new();
+    map.insert(
+        "slack".to_string(),
+        vec!["general".to_string(), "chat-and-prompts".to_string()],
+    );
+    map.insert(
+        "discord".to_string(),
+        vec!["general".to_string(), "chat-and-prompts".to_string()],
+    );
+    map.insert(
+        "thunderbird".to_string(),
+        vec!["general".to_string(), "professional-email".to_string()],
+    );
+    map.insert(
+        "obsidian".to_string(),
+        vec!["general".to_string(), "tech-docs".to_string()],
+    );
+    map.insert(
+        "code".to_string(),
+        vec!["general".to_string(), "tech-docs".to_string()],
+    );
+    map
 }
 
 fn default_windows_hard_blocked() -> Vec<String> {

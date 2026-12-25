@@ -9,6 +9,7 @@ members = [
     "crates/wtw-wasm",
     "crates/wtw-sandbox",
     "crates/wtw-byok",
+    "apps/linux",
 ]
 
 [workspace.package]

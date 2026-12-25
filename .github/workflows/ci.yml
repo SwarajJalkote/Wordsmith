@@ -27,6 +27,24 @@ jobs:
       - run: ./scripts/test-macos.sh
       - run: ./scripts/test-ffi-swift.sh
 
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust Linux & core tests
+        run: cargo test -p wtw-core -p wtw-linux
+      - name: Package wordsmith-linux (.tar.gz + .deb)
+        run: ./scripts/package-linux.sh
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wordsmith-linux-x86_64
+          path: |
+            dist/wordsmith-linux-*.tar.gz
+            dist/wordsmith_*.deb
+          retention-days: 30
+
   windows:
     runs-on: windows-latest
     steps:

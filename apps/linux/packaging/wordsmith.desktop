@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wordsmith
+GenericName=Writing Assistant
+Comment=100% local, zero-telemetry writing linter and optional on-device AI assistant
+Exec=wordsmith-linux daemon
+Icon=wordsmith
+Terminal=false
+Categories=Office;Utility;TextEditor;
+StartupNotify=false

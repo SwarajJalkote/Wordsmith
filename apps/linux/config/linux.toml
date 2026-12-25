@@ -1,0 +1,39 @@
+# Default Wordsmith configuration for Linux (`~/.config/wordsmith/linux.toml`)
+master_enabled = true
+
+[overlay]
+debounce_ms = 250
+show_floating_pill = true
+accept_fix_shortcut = "Ctrl+Space"
+rewrite_with_slm_shortcut = "Ctrl+Shift+K"
+
+[privacy]
+hard_blocked_bundle_ids = [
+  "1password",
+  "bitwarden",
+  "keepassxc",
+  "org.keepassxc.KeePassXC",
+  "org.gnome.seahorse",
+]
+shielded_bundle_ids = [
+  "gnome-terminal",
+  "org.gnome.Terminal",
+  "konsole",
+  "alacritty",
+  "kitty",
+  "wezterm",
+  "foot",
+  "xterm",
+]
+ignored_bundle_ids = []
+enabled_shielded_bundle_ids = []
+
+[routing]
+default_packs = ["general"]
+
+[routing.apps]
+slack = ["general", "chat-and-prompts"]
+discord = ["general", "chat-and-prompts"]
+thunderbird = ["general", "professional-email"]
+obsidian = ["general", "tech-docs"]
+code = ["general", "tech-docs"]

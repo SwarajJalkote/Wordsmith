@@ -413,6 +413,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "wtw-linux"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "serde_json",
+ "toml",
+ "wtw-core",
+ "wtw-slm",
+]
+
+[[package]]
 name = "wtw-lsp"
 version = "0.1.0"
 dependencies = [
