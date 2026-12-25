@@ -65,11 +65,10 @@ Check the **[GitHub Releases](https://github.com/SwarajJalkote/Wordsmith/release
 
 | Platform | Status | How to Get It |
 | :--- | :--- | :--- |
-| **macOS** | Ready *(local build)* | Build with `./scripts/run-macos.sh` · signed `.dmg` coming on [Releases](https://github.com/SwarajJalkote/Wordsmith/releases/latest) |
-| **Windows 11** | In progress | Native app packaged via CI · installers coming on [Releases](https://github.com/SwarajJalkote/Wordsmith/releases/latest) |
+| **macOS** | Ready *(preview)* | [Download `.dmg`](https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/Wordsmith-macOS.dmg) · [`.zip`](https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/Wordsmith-macOS.zip) |
+| **Windows 11** | Ready *(preview)* | [Download `.zip` (x64)](https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/Wordsmith-windows-x64.zip) |
+| **Linux** | Ready *(preview)* | [Download `.deb`](https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/wordsmith-linux-amd64.deb) · [`.tar.gz`](https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/wordsmith-linux-x86_64.tar.gz) |
 | **Web App (Localhost)** | Ready | Run locally in minutes with [Docker](#run-it-locally) |
-| **Android** | Planned | Use the local Web App in Chrome today ([Guide](docs/QUICK_START.md#4-android)) |
-| **iOS / iPadOS** | Planned | Use the local Web App in Safari today ([Guide](docs/QUICK_START.md#5-ios--ipados)) |
 | **VS Code** | Available | Local extension in [`extensions/vscode/`](extensions/vscode) |
 
 ---
@@ -116,7 +115,7 @@ If you are using the desktop app and want one-click AI rewrites:
 
 ### Need Help With Another Device?
 
-See the full **[Quick Start Guide](docs/QUICK_START.md)** for Windows 11, Android, iOS/iPadOS (over home Wi-Fi), HTTPS access, and troubleshooting.
+See the full **[Quick Start Guide](docs/QUICK_START.md)** for macOS, Windows 11, Linux, HTTPS access, and troubleshooting.
 
 ---
 

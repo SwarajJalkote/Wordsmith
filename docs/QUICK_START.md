@@ -1,6 +1,6 @@
 # Wordsmith — Quick Start Guide
 
-This guide covers running **Wordsmith** on **Localhost (Docker Compose)**, **macOS**, **Windows 11**, **Android**, and **iOS / iPadOS**.
+This guide covers running **Wordsmith** on **Localhost (Docker Compose)**, **macOS**, **Windows 11**, and **Linux**.
 
 > **Privacy note:** Wordsmith runs **100% locally** (`0 bytes` sent to external APIs). No cloud account or API key is required.
 
@@ -12,9 +12,8 @@ This guide covers running **Wordsmith** on **Localhost (Docker Compose)**, **mac
 | :--- | :--- | :--- |
 | **Localhost (Docker Compose)** | Full Web App + Showcase + Local Ollama (`qwen3:1.7b`) + HTTPS | **Ready** |
 | **macOS** | Native SwiftUI overlay app, CLI, VS Code extension, Docker Web App | **Ready** |
-| **Windows 11** | Docker Desktop Web App, Rust CLI (`wtw`), VS Code extension | Native WinUI 3 planned *(Phase 8)* |
-| **Android** | Web App in Chrome via trusted local Wi-Fi (PWA-style home screen shortcut) | No native APK yet |
-| **iOS / iPadOS** | Web App in Safari via trusted local Wi-Fi (Add to Home Screen) | No native app yet |
+| **Windows 11** | Native preview `.zip` (GitHub Releases), Docker Web App, CLI, VS Code extension | Preview ready |
+| **Linux** | Native `.deb` / `.tar.gz` (`wtw-linux`, Wayland & X11), Docker Web App, CLI, VS Code | Preview ready |
 
 ---
 
@@ -129,53 +128,28 @@ Build the LSP server with `cargo build --release -p wtw-lsp` and load `extension
 
 ---
 
-## 4. Android
+## 4. Linux
 
-> There is currently **no native Android APK**. Use the Wordsmith Web App on your phone by connecting over your **trusted private home/office Wi-Fi** to a Mac, Windows, or Linux host running `docker compose`.
+### Option A — Download `.deb` or `.tar.gz`
+Grab `wordsmith-linux-amd64.deb` (Debian/Ubuntu) or `wordsmith-linux-x86_64.tar.gz` from [GitHub Releases](https://github.com/SwarajJalkote/Wordsmith/releases/latest).
 
-### Setup
-1. On the host machine running Docker, find its local LAN IP address:
-   - **macOS:** `ipconfig getifaddr en0` (e.g. `192.168.1.42`)
-   - **Windows:** `ipconfig` → **IPv4 Address**
-   - **Linux:** `hostname -I`
-2. Create a local override file **`docker-compose.override.yml`** (do **not** commit it if shared) to expose **only** the app ports on your LAN IP:
-   ```yaml
-   services:
-     sandbox:
-       ports: !override
-         - "127.0.0.1:8080:8080"
-         - "192.168.1.42:8080:8080"   # Replace with your host LAN IP
-     https:
-       ports: !override
-         - "127.0.0.1:8443:443"
-         - "192.168.1.42:8443:443"    # Replace with your host LAN IP
-   ```
-   *(Keep Ollama on `127.0.0.1:11434` — Android only needs to reach `sandbox`/`https`.)*
-3. Start the stack:
-   ```bash
-   docker compose up
-   ```
-   If blocked, allow TCP port `8080` (or `8443`) on your host firewall for your private network only.
-4. On Android **Chrome**, open:
-   - `http://192.168.1.42:8080/app` (or `https://192.168.1.42:8443/app` → **Advanced → Proceed**)
-5. *(Optional)* Tap **⋮ → Add to Home screen** for an app-like shortcut.
+```bash
+# Install .deb (Ubuntu / Debian)
+sudo dpkg -i wordsmith-linux-amd64.deb
 
-> **Security warning:** Only expose LAN ports on a **trusted private Wi-Fi network**. Delete `docker-compose.override.yml` and run `docker compose down` when done (especially before joining public Wi-Fi).
+# Environment check (Wayland/X11, clipboard tools, local Ollama)
+wordsmith-linux doctor
 
----
+# Check text or start background clipboard watcher
+wordsmith-linux check "I think we has a solid plan."
+wordsmith-linux daemon
+```
 
-## 5. iOS / iPadOS
-
-> There is currently **no native iOS app**. Use Safari against your trusted LAN Docker host just like Android.
-
-### Setup
-1. Follow steps **1–3** from the [Android section](#4-android) on your Mac/PC/Linux host to bind `8080` / `8443` to your LAN IP.
-2. On iPhone / iPad **Safari**, open:
-   - `http://192.168.1.42:8080/app` (recommended on private LAN to avoid self-signed cert warnings)
-   - *or* `https://192.168.1.42:8443/app` → tap **Show Details → visit this website** once.
-3. *(Optional)* Tap **Share → Add to Home Screen** to launch Wordsmith full-screen like an app.
-
-> **Alternative for mobile-only viewing:** A statically deployed `dist/website/` build (GitHub Pages / Cloudflare Pages / Vercel) lets you browse the showcase page without a host machine, though live AI rewrites require a reachable `wtw-sandbox` + Ollama backend.
+### Option B — Build from source
+```bash
+cargo test -p wtw-linux
+./scripts/package-linux.sh
+```
 
 ---
 
@@ -186,5 +160,4 @@ Build the LSP server with `cargo build --release -p wtw-lsp` and load `extension
 | Container name conflict (`wtw-ollama` / `wtw-sandbox` already in use) | Stop and remove old standalone containers once: `docker stop wtw-sandbox wtw-https wtw-ollama && docker rm wtw-ollama` |
 | **Ollama Offline** in Local AI Engine | Wait a few seconds for `ollama-pull` to finish on first run, then click **↻ Refresh Status**. Check logs with `docker compose logs ollama ollama-pull`. |
 | Browser shows **"Your connection is not private"** on `:8443` | Expected for the local self-signed cert (your OS Keychain is untouched). Click **Advanced → Proceed** once, or use `http://127.0.0.1:8080/app`. |
-| Phone cannot reach `192.168.x.x:8080` | Confirm both devices are on the same Wi-Fi (not Guest/isolated Wi-Fi), check your host firewall, and verify `docker-compose.override.yml` has the right LAN IP. |
 | Want to verify everything passes locally | Run `./scripts/verify-all.sh` (macOS) or `cargo test --workspace --offline` (any OS). |

@@ -471,8 +471,7 @@
         <div class="roadmap-item"><span class="badge-done">Ready</span><div><strong>Privacy-First Public Showcase</strong><div style="color:var(--muted);font-size:13px;">Fast, static page with zero tracking, zero cookies, and an interactive preview</div></div></div>
         <div class="roadmap-item"><span class="badge-next">Coming Next</span><div><strong>Wordsmith for macOS</strong><div style="color:var(--muted);font-size:13px;">Native menu bar app and floating suggestions across Mail, Slack, Notes, Word, and browsers</div></div></div>
         <div class="roadmap-item"><span class="badge-wip">In Development</span><div><strong>Wordsmith for Windows 11</strong><div style="color:var(--muted);font-size:13px;">Native Windows app with system tray controls, smart app routing, and privacy protection</div></div></div>
-        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Wordsmith for Android</strong><div style="color:var(--muted);font-size:13px;">Offline writing suggestions right on your phone with zero cloud typing logs</div></div></div>
-        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Wordsmith for iOS &amp; iPadOS</strong><div style="color:var(--muted);font-size:13px;">Native iPhone and iPad app with a private, on-device keyboard extension</div></div></div>
+        <div class="roadmap-item"><span class="badge-plan">Planned</span><div><strong>Bundled On-Device AI Runtime</strong><div style="color:var(--muted);font-size:13px;">Built-in local rewrite engine with zero separate installs</div></div></div>
       </div>
       <div class="roadmap-hint">Scroll to view all 8 milestones ↓</div>
     </div>
@@ -642,27 +641,6 @@
         url: "https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/wordsmith-linux-amd64.deb",
         detail: "Lightweight offline checker and desktop notification watcher for Wayland and X11, with automatic password pausing.",
         note: "Debian/Ubuntu .deb package for x86_64. A portable .tar.gz archive is also attached on GitHub Releases."
-      },
-      {
-        id: "android",
-        name: "Android",
-        short: "Android 8.0+ · Sideload APK",
-        badge: "Preview Available",
-        badgeClass: "badge-done",
-        cta: "Download Android APK",
-        url: "https://github.com/SwarajJalkote/Wordsmith/releases/latest/download/Wordsmith-android.apk",
-        detail: "Offline writing assistant with zero internet permission, text-selection checks, and automatic password pausing.",
-        note: "Unsigned debug preview APK. Enable Install from Unknown Apps on your phone to try it."
-      },
-      {
-        id: "ios",
-        name: "iOS & iPadOS",
-        short: "iPhone & iPad",
-        badge: "Planned",
-        badgeClass: "badge-plan",
-        cta: "Planned for iOS",
-        detail: "Native iPhone and iPad app with an on-device keyboard extension for private mobile writing.",
-        note: "Planned after desktop releases. Follow the roadmap above for updates."
       }
     ];
 
@@ -670,11 +648,8 @@
       const uad = navigator.userAgentData;
       const ua = (navigator.userAgent || "").toLowerCase();
       const plat = ((uad && uad.platform) || navigator.platform || "").toLowerCase();
-      const isIPadOS = plat.includes("mac") && navigator.maxTouchPoints > 1;
       let id = "macos";
-      if (/iphone|ipad|ipod/.test(ua) || isIPadOS) id = "ios";
-      else if (/android/.test(ua)) id = "android";
-      else if (plat.includes("win") || ua.includes("windows")) id = "windows";
+      if (plat.includes("win") || ua.includes("windows")) id = "windows";
       else if (plat.includes("mac") || ua.includes("macintosh")) id = "macos";
       else if (plat.includes("linux") || ua.includes("linux")) id = "linux";
 

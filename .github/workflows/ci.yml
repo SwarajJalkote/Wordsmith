@@ -76,24 +76,3 @@ jobs:
           name: Wordsmith-windows-x64
           path: dist/Wordsmith-windows-x64.zip
           retention-days: 30
-
-  android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: "8.14.9"
-      - name: Run Android unit tests and build debug APK
-        working-directory: apps/android
-        run: gradle --no-daemon testDebugUnitTest assembleDebug
-      - name: Upload Android debug APK artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: Wordsmith-android-debug
-          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30

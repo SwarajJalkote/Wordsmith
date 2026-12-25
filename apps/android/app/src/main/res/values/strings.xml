@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Wordsmith</string>
-    <string name="action_check_with_wordsmith">Check with Wordsmith</string>
-    <string name="accessibility_description">Checks focused text fields on-device for spelling, grammar, and style. Password fields and password managers are always ignored. Zero data leaves this phone.</string>
-</resources>
