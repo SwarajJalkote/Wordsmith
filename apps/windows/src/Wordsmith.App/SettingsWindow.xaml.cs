@@ -15,6 +15,7 @@ public sealed partial class SettingsWindow : Window
     private readonly WtwFFIBridge _ffi;
     private readonly WindowsPrivacySettings _privacy;
     private readonly LocalOllamaClient _ollama = new();
+    private readonly IByokSecretStore _secrets = new WindowsCredentialStore();
     private bool _loading;
 
     public SettingsWindow(WtwFFIBridge ffi, WindowsPrivacySettings? privacy = null)
@@ -36,7 +37,61 @@ public sealed partial class SettingsWindow : Window
 
         NavView.SelectedItem = NavView.MenuItems[0];
         RefreshData();
+        RefreshByokKeyStatus();
         _ = CheckOllamaAsync();
+    }
+
+    private string SelectedByokProvider =>
+        (ByokProviderPicker.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "gemini_flash_lite";
+
+    private void RefreshByokKeyStatus()
+    {
+        try
+        {
+            var hasKey = _secrets.HasKey(SelectedByokProvider);
+            ByokStatusLabel.Text = hasKey
+                ? "● Key saved in Windows Credential Manager"
+                : "No key stored · Local: 0 bytes sent";
+        }
+        catch
+        {
+            ByokStatusLabel.Text = "Credential Manager unavailable · Local: 0 bytes sent";
+        }
+    }
+
+    private void OnByokProviderChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        RefreshByokKeyStatus();
+    }
+
+    private void OnByokSaveKeyClicked(object sender, RoutedEventArgs e)
+    {
+        var secret = ByokKeyInput.Password?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(secret)) return;
+        try
+        {
+            _secrets.SetKey(SelectedByokProvider, secret);
+            ByokKeyInput.Password = string.Empty;
+            RefreshByokKeyStatus();
+        }
+        catch (Exception ex)
+        {
+            ByokStatusLabel.Text = $"Could not save key: {ex.Message}";
+        }
+    }
+
+    private void OnByokRemoveKeyClicked(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _secrets.DeleteKey(SelectedByokProvider);
+            RefreshByokKeyStatus();
+        }
+        catch (Exception ex)
+        {
+            ByokStatusLabel.Text = $"Could not remove key: {ex.Message}";
+        }
     }
 
     private async Task CheckOllamaAsync()

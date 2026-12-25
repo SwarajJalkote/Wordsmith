@@ -169,14 +169,19 @@
                                 <ToggleSwitch x:Name="ByokToggle" IsOn="False" OnContent="On" OffContent="Off" HorizontalAlignment="Right" />
                             </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <ComboBox x:Name="ByokProviderPicker" SelectedIndex="0" Width="240">
+                                <ComboBox x:Name="ByokProviderPicker" SelectedIndex="0" Width="220" SelectionChanged="OnByokProviderChanged">
                                     <ComboBoxItem Content="Gemini Flash-Lite" Tag="gemini_flash_lite" />
                                     <ComboBoxItem Content="OpenAI Nano / Mini" Tag="openai_mini" />
                                     <ComboBoxItem Content="Claude Haiku" Tag="claude_haiku" />
                                     <ComboBoxItem Content="Groq (Llama 3.1 8B)" Tag="groq" />
                                     <ComboBoxItem Content="OpenAI-Compatible" Tag="openai_compatible" />
                                 </ComboBox>
-                                <TextBlock Text="Local: 0 bytes sent" Foreground="#047857" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock x:Name="ByokStatusLabel" Text="Local: 0 bytes sent" Foreground="#047857" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <PasswordBox x:Name="ByokKeyInput" PlaceholderText="Paste API key (stored in Credential Manager)" Width="320" />
+                                <Button Content="Save Key" Click="OnByokSaveKeyClicked" Background="#4F46E5" Foreground="White" CornerRadius="8" />
+                                <Button Content="Remove Key" Click="OnByokRemoveKeyClicked" CornerRadius="8" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
