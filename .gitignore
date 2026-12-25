@@ -7,3 +7,36 @@ apps/macos/Frameworks/
 *.DS_Store
 *.gguf
 dist/
+
+# Gradle & Build outputs
+.gradle/
+build/
+**/build/
+*.gradle/
+
+# Android Studio & IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Local configuration & keys
+local.properties
+*.keystore
+*.jks
+
+# Android artifacts & binaries
+*.apk
+*.aab
+*.aar
+*.dex
+*.class
+
+# Native / C++ builds
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Logs & profiling
+*.log
+*.hprof
