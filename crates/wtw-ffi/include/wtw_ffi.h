@@ -20,6 +20,7 @@ void wtw_engine_free(EngineHandle *handle);
 /* Linting */
 char *wtw_lint(EngineHandle *handle, const char *text, const char *pack_ids_json);
 char *wtw_lint_for_app(EngineHandle *handle, const char *text, const char *bundle_id);
+char *wtw_lint_auto_language(EngineHandle *handle, const char *text, const char *language_override);
 
 /* Packs & Rules */
 char *wtw_list_packs(EngineHandle *handle);

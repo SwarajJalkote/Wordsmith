@@ -329,6 +329,41 @@ pub unsafe extern "C" fn wtw_lint_for_app(
     })
 }
 
+/// Lints `text` with offline language detection (`en`, `es`, `zh`, `hi`, `fr`) or an optional
+/// `language_override` (`""` or `null` for auto-detect). Returns `{ ok, data: { language, result } }`.
+///
+/// # Safety
+/// `handle` and `text` must be valid pointers; `language_override` may be null.
+#[no_mangle]
+pub unsafe extern "C" fn wtw_lint_auto_language(
+    handle: *mut EngineHandle,
+    text: *const c_char,
+    language_override: *const c_char,
+) -> *mut c_char {
+    with_state(handle, |state| {
+        let text_str = read_c_str(text, "text")?;
+        let lang_opt = if language_override.is_null() {
+            state.config.language.clone()
+        } else {
+            let raw = read_c_str(language_override, "language_override")?;
+            let trimmed = raw.trim();
+            if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("auto") {
+                None
+            } else {
+                Some(trimmed.to_string())
+            }
+        };
+        let (lang, result) = state
+            .engine
+            .lint_auto_language(text_str, lang_opt.as_deref(), &state.config);
+        state.persist_telemetry()?;
+        Ok(serde_json::json!({
+            "language": format!("{lang:?}").to_lowercase(),
+            "result": result,
+        }))
+    })
+}
+
 // MARK: - Packs & Rules
 
 /// Lists all loaded rule packs and their enabled state.

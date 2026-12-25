@@ -1,5 +1,7 @@
 package dev.wordsmith.android
 
+import org.json.JSONObject
+
 /**
  * Writing suggestion emitted locally on-device (0 bytes sent externally).
  */
@@ -12,18 +14,24 @@ data class WritingIssue(
 )
 
 /**
- * Bridge to the Rust `libwtw_ffi.so` core when compiled via `scripts/build-android-ffi.sh`,
- * with a compact deterministic fallback linter so the UI runs out-of-the-box during dev.
+ * Bridge to the native Rust `libwtw_ffi.so` core (all 11 packs / 59 rules across 5 languages)
+ * via `wtw_jni.c` when built with `scripts/build-android-ffi.sh`.
+ * Gracefully falls back to compact deterministic Kotlin rules if native `.so` libraries aren't bundled.
  */
 object WordsmithEngine {
     val supportedLanguages = listOf("auto", "en", "es", "zh", "hi", "fr")
 
     val nativeLoaded: Boolean = try {
         System.loadLibrary("wtw_ffi")
+        System.loadLibrary("wtw_jni")
         true
     } catch (_: UnsatisfiedLinkError) {
         false
     }
+
+    private external fun nativeVersion(): String
+    private external fun nativeListPacksJson(): String
+    private external fun nativeLintAutoJson(text: String, languageOverride: String?): String
 
     private val fallbackRules = listOf(
         Triple(Regex("\\bwe has\\b", RegexOption.IGNORE_CASE), "we have", WritingIssue("GRM-0142", "grammar", "we has", "we have", "Subject-verb agreement: 'we' takes 'have'.")),
@@ -36,9 +44,22 @@ object WordsmithEngine {
         Triple(Regex("\\bcalender\\b", RegexOption.IGNORE_CASE), "calendar", WritingIssue("GRM-0102", "grammar", "calender", "calendar", "Spelling: 'calender' -> 'calendar'.")),
     )
 
-    fun lint(text: String, dictionary: Set<String> = emptySet()): List<WritingIssue> {
+    fun engineVersion(): String = if (nativeLoaded) nativeVersion() else "kotlin-fallback"
+
+    fun listPacksJson(): String? = if (nativeLoaded) nativeListPacksJson() else null
+
+    fun lint(
+        text: String,
+        dictionary: Set<String> = emptySet(),
+        languageOverride: String? = null,
+    ): List<WritingIssue> {
         if (text.isBlank()) return emptyList()
         val protected = dictionary.map { it.trim().lowercase() }.toSet()
+
+        if (nativeLoaded) {
+            return parseNativeLintJson(nativeLintAutoJson(text, languageOverride), protected)
+        }
+
         return fallbackRules.mapNotNull { (regex, _, issue) ->
             val match = regex.find(text) ?: return@mapNotNull null
             if (match.value.lowercase() in protected) return@mapNotNull null
@@ -47,6 +68,29 @@ object WordsmithEngine {
                 replacement = preserveLeadingCase(match.value, issue.replacement),
             )
         }
+    }
+
+    internal fun parseNativeLintJson(json: String, protectedLowercase: Set<String>): List<WritingIssue> {
+        val root = JSONObject(json)
+        if (!root.optBoolean("ok", false)) return emptyList()
+        val diags = root.optJSONObject("data")?.optJSONObject("result")?.optJSONArray("diagnostics")
+            ?: return emptyList()
+
+        val out = mutableListOf<WritingIssue>()
+        for (i in 0 until diags.length()) {
+            val d = diags.optJSONObject(i) ?: continue
+            val matched = d.optString("matched_text", "")
+            if (matched.isEmpty() || matched.lowercase() in protectedLowercase) continue
+            val replacement = if (d.isNull("replacement")) matched else d.optString("replacement", matched)
+            out += WritingIssue(
+                ruleId = d.optString("rule_id", ""),
+                category = d.optString("category", "grammar"),
+                matched = matched,
+                replacement = preserveLeadingCase(matched, replacement),
+                message = d.optString("message", ""),
+            )
+        }
+        return out
     }
 
     fun applyAllFixes(text: String, issues: List<WritingIssue>): String {
