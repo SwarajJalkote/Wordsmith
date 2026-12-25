@@ -80,6 +80,7 @@ release = {
         "bytes_sent_externally": 0,
     },
     "artifacts": {
+        "macos_dmg": "Wordsmith-macOS.dmg",
         "macos_app": "Wordsmith-macOS.zip",
         "windows_x64": "Wordsmith-windows-x64.zip",
         "linux_deb": "wordsmith-linux-amd64.deb",
