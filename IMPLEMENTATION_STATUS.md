@@ -4,7 +4,7 @@
 > Update this file whenever a task moves between `Not Started`, `In Progress`, `Implemented`, and `Verified`.
 
 **Last updated:** 2026-12-25  
-**Active focus:** Phases 0–11 **Verified in CI** (`v0.1.0` released, GitHub Pages enabled, Windows x64/ARM64 built). Remaining focus: real-device Windows/macOS QA, signing, Windows Credential Manager/BYOK wiring, and bundled `.gguf` runtime.
+**Active focus:** Repo is **Public**; CI builds **Rust, macOS, Windows, Linux, Android** on Node.js 24 actions. Remaining for `v1.0.0`: manual QA, `CHANGELOG.md`, version bump, signing certificates, and native `llama.cpp` binary bundling (post-`1.0`).
 
 ---
 
@@ -149,3 +149,4 @@
 | 2026-12-24 | Public Showcase & Windows 11 Wiring | Made `apps/website/showcase.html` 100% static/public-friendly with auto-detect Downloads, scrollable 4-item device roadmap, local-first SVG background, and placeholder GitHub links (`PLAN.md` Going Public Checklist). Finished Windows 11 app wiring (`TrayHost` `Shell_NotifyIconW`, `GlobalHotkeyHost`, live `App.xaml.cs` loop, Win32 clipboard fallback, `DetectNative()` GPU probing, interactive 6-tab `SettingsWindow`, `Package.appxmanifest`) and added `Wordsmith-windows-x64.zip` EXE artifact upload to `windows-latest` CI. |
 | 2026-12-24 | Frictionless 1-Click Local AI (Windows + macOS) | Added zero-Docker loopback-locked `LocalOllamaClient` (`127.0.0.1:11434`, `/api/tags` probe, streaming `/api/pull` NDJSON progress) and 3-tier progressive Local AI + BYOK UI to both `apps/windows/` and `apps/macos/` (`32/32` Swift tests passing; Windows xUnit tests added). |
 | 2026-12-25 | Windows CI, `v0.1.0` Release & Public Polish | Migrated Windows UIA to `Interop.UIAutomationClient` (`383d635`), fixed `MSB4062` PRI task via `microsoft/setup-msbuild@v3` + `EnableMsixTooling=true` (`a4e58bb`), added `.github/workflows/release.yml` (Windows x64 + macOS Apple Silicon), published `v0.1.0` to Releases, enabled GitHub Pages, updated Homebrew/WinGet manifests (`332f68b`), and passed secrets/path/license audit. |
+| 2026-12-25 | Pre-`v1.0.0` Multi-Platform Push | Repo made **Public** (`560a291`); upgraded all Actions to Node.js 24 (`65e3f59`); wired live macOS app + `AppIcon.icns` + DMG (`4353311`, `86a2775`); added native Linux `wtw-linux` (`3012482`), Android Compose app + `wtw_lint_auto_language` C ABI / JNI shim (`8536d2f`, `1face73`, `b3a99b7`), iOS/iPadOS SwiftUI app + offline keyboard scaffold (`ff7c0d5`), macOS `Security.framework` Keychain BYOK UI (`63318be`), Windows `WindowsCredentialStore` + `WindowsByokClient` (`4db3f22`, `2ab7e26`), and switched showcase macOS link to `.dmg` (`1f1bd99`). |
