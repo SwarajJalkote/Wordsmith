@@ -28,16 +28,24 @@ public sealed class TrayHost : IDisposable
     private const uint NIF_TIP = 0x00000004;
     private const uint WM_TRAYICON = 0x8001;
     private const uint TrayIconId = 1001;
+    private const uint IMAGE_ICON = 1;
+    private const uint LR_LOADFROMFILE = 0x0010;
     private static readonly nint IDI_APPLICATION = new(32512);
 
     private nint _hwnd;
     private bool _added;
+    private nint _customIcon;
 
     public void Attach(nint hwnd)
     {
         _hwnd = hwnd;
         if (_hwnd == IntPtr.Zero || _added) return;
 
+        var icoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
+        if (File.Exists(icoPath))
+        {
+            _customIcon = LoadImageW(IntPtr.Zero, icoPath, IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
+        }
         var data = BuildNotifyData(NIF_MESSAGE | NIF_ICON | NIF_TIP);
         _added = Shell_NotifyIconW(NIM_ADD, ref data);
     }
@@ -54,7 +62,7 @@ public sealed class TrayHost : IDisposable
             uID = TrayIconId,
             uFlags = flags,
             uCallbackMessage = WM_TRAYICON,
-            hIcon = LoadIconW(IntPtr.Zero, IDI_APPLICATION),
+            hIcon = _customIcon != IntPtr.Zero ? _customIcon : LoadIconW(IntPtr.Zero, IDI_APPLICATION),
             szTip = tip,
         };
     }
@@ -77,6 +85,12 @@ public sealed class TrayHost : IDisposable
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern nint LoadIconW(nint hInstance, nint lpIconName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern nint LoadImageW(nint hInst, string name, uint type, int cx, int cy, uint fuLoad);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool DestroyIcon(nint hIcon);
 #endif
 
     public void UpdateStatus(string appLabel, string packLabel, bool paused)
@@ -111,6 +125,11 @@ public sealed class TrayHost : IDisposable
             var data = BuildNotifyData(0);
             Shell_NotifyIconW(NIM_DELETE, ref data);
             _added = false;
+        }
+        if (_customIcon != IntPtr.Zero)
+        {
+            DestroyIcon(_customIcon);
+            _customIcon = IntPtr.Zero;
         }
 #endif
     }

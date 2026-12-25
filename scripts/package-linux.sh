@@ -16,10 +16,15 @@ cargo build --release -p wtw-linux --manifest-path "${ROOT}/Cargo.toml"
 
 echo "2/3 Staging bundle in ${PKG_DIR}..."
 rm -rf "${PKG_DIR}"
-mkdir -p "${PKG_DIR}/bin" "${PKG_DIR}/share/applications" "${PKG_DIR}/config"
+mkdir -p "${PKG_DIR}/bin" "${PKG_DIR}/share/applications" \
+  "${PKG_DIR}/share/icons/hicolor/256x256/apps" \
+  "${PKG_DIR}/share/icons/hicolor/512x512/apps" \
+  "${PKG_DIR}/config"
 cp "${ROOT}/target/release/wordsmith-linux" "${PKG_DIR}/bin/wordsmith-linux"
 chmod +x "${PKG_DIR}/bin/wordsmith-linux"
 cp "${ROOT}/apps/linux/packaging/wordsmith.desktop" "${PKG_DIR}/share/applications/wordsmith.desktop"
+cp "${ROOT}/apps/linux/packaging/wordsmith.png" "${PKG_DIR}/share/icons/hicolor/256x256/apps/wordsmith.png"
+cp "${ROOT}/apps/linux/packaging/wordsmith-512.png" "${PKG_DIR}/share/icons/hicolor/512x512/apps/wordsmith.png"
 cp "${ROOT}/apps/linux/config/linux.toml" "${PKG_DIR}/config/linux.toml"
 
 TARBALL="${ROOT}/dist/wordsmith-linux-${ARCH}.tar.gz"
@@ -31,9 +36,14 @@ if command -v dpkg-deb >/dev/null 2>&1; then
   DEB_ARCH="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
   DEB_ROOT="${ROOT}/dist/deb-${DEB_ARCH}"
   rm -rf "${DEB_ROOT}"
-  mkdir -p "${DEB_ROOT}/DEBIAN" "${DEB_ROOT}/usr/bin" "${DEB_ROOT}/usr/share/applications"
+  mkdir -p "${DEB_ROOT}/DEBIAN" "${DEB_ROOT}/usr/bin" \
+    "${DEB_ROOT}/usr/share/applications" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/512x512/apps"
   cp "${PKG_DIR}/bin/wordsmith-linux" "${DEB_ROOT}/usr/bin/wordsmith-linux"
   cp "${PKG_DIR}/share/applications/wordsmith.desktop" "${DEB_ROOT}/usr/share/applications/wordsmith.desktop"
+  cp "${ROOT}/apps/linux/packaging/wordsmith.png" "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps/wordsmith.png"
+  cp "${ROOT}/apps/linux/packaging/wordsmith-512.png" "${DEB_ROOT}/usr/share/icons/hicolor/512x512/apps/wordsmith.png"
   cat > "${DEB_ROOT}/DEBIAN/control" <<EOF
 Package: wordsmith
 Version: ${VERSION}

@@ -10,6 +10,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <GenerateAppxPackageOnBuild>false</GenerateAppxPackageOnBuild>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Platforms>x64;ARM64</Platforms>
@@ -24,6 +25,7 @@
     <ProjectReference Include="..\Wordsmith.Core\Wordsmith.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\config\windows.toml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\native\x86_64-pc-windows-msvc\wtw_ffi.dll"
           Condition="Exists('..\..\native\x86_64-pc-windows-msvc\wtw_ffi.dll') And '$(Platform)' == 'x64'"
