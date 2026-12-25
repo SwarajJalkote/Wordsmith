@@ -246,7 +246,7 @@ All 8 HTML prototypes and their matching visual renders in `uxpilot/screens/`:
 - [x] **T11.2 — Full Local Web App (`apps/website/app.html`):** Complete interactive web app served at `/app` backed by stateful `wtw-sandbox` (`wtw-core` + local Ollama `qwen3:1.7b`) inside Docker Compose — covering Check & Fix Text (with custom dictionary protection & 5 grammar/tone modes), Overview & Fix History, Rule Packs + TOML import + Scratchpad, live Local AI Engine status, Custom Dictionary + TOML/text import-export, persistent `wtw-data` volume storage, and internal auto-refresh.
 - [x] **T11.3 — Website CI & Deployment:** Static bundler (`scripts/build-website.sh`) generating `dist/website/` (`index.html`, `app/index.html`, `packs.json`, `release.json`, `.nojekyll`) plus `.github/workflows/website.yml` wired to GitHub Releases & Pages (with artifact upload for Cloudflare Pages / Vercel).
 
-### Going Public Checklist *(before changing repo visibility from Private → Public)*
+### Going Public Checklist *(Completed — repository is now Public)*
 - [x] Wired GitHub URL `https://github.com/SwarajJalkote/Wordsmith` (and `/releases/latest/download/...` for `#downloads`) into `apps/website/showcase.html`.
 - [x] Replaced `OWNER` placeholders in `packaging/homebrew/wordsmith.rb` and `packaging/winget/wordsmith.yaml` with real `SwarajJalkote/Wordsmith` URLs (add exact SHA-256 hashes from the release `.sha256` assets before submitting to `homebrew-core` / `winget-pkgs`).
 - [x] Verified root `LICENSE` (Apache-2.0) matches `README.md` and packaging manifests, and confirmed zero secrets, tokens, or personal paths exist in tracked files or git history.
